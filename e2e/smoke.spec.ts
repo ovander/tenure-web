@@ -127,12 +127,16 @@ test('the profile links to Socrate’s two-factor page', async ({ page }) => {
   expect(violations).toEqual([])
 })
 
-// A URL that is not https is not linked (javascript: here).
-test('the profile shows no two-factor link for a URL that is not https', async ({ page }) => {
-  await mock(page)
-  await page.request.post('/__mock/state', { data: { accountSecurityUrl: 'javascript:alert(1)' } })
-  await page.goto('/settings/profile')
-  await expect(page.getByTestId('sci-section')).toBeVisible()
-  await expect(page.getByTestId('mfa-section')).toHaveCount(0)
-  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
-})
+// A URL that is not https is not linked: http, javascript: in any case or
+// padded, relative.
+for (const url of ['http://socrate.example.test/account/security', 'javascript:alert(1)', ' JavaScript:alert(1)', '/account/security']) {
+  test(`the profile shows no two-factor link for ${JSON.stringify(url)}`, async ({ page }) => {
+    await mock(page)
+    await page.request.post('/__mock/state', { data: { accountSecurityUrl: url } })
+    await page.goto('/settings/profile')
+    await expect(page.getByTestId('sci-section')).toBeVisible()
+    await expect(page.getByTestId('mfa-section')).toHaveCount(0)
+    const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))
+    expect(hrefs.filter((h) => h.trim().toLowerCase().startsWith('javascript:') || h.includes('account/security'))).toEqual([])
+  })
+}
