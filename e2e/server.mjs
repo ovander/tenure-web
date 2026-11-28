@@ -110,7 +110,7 @@ function me() {
 
 async function api(req, res, path) {
   const unsafe = !['GET', 'HEAD'].includes(req.method)
-  const entry = { method: req.method, path, csrf: req.headers['x-csrf-token'], scope: req.headers['x-owner-scope'], ifMatch: req.headers['if-match'] }
+  const entry = { method: req.method, path, query: new URL(req.url, 'http://x').search, csrf: req.headers['x-csrf-token'], scope: req.headers['x-owner-scope'], ifMatch: req.headers['if-match'] }
   if (unsafe) entry.body = await body(req)
   state.requests.push(entry)
   if (!state.authenticated) return json(res, 401, { type: 'auth/unauthenticated', status: 401, title: 'Authentification requise.' })
@@ -130,6 +130,28 @@ async function api(req, res, path) {
     const q = new URL(req.url, 'http://x').searchParams
     const items = state.calendar.filter((x) => !q.get('asset_id') || x.asset_id === q.get('asset_id'))
     return json(res, 200, { from: q.get('from') ?? '', to: q.get('to') ?? '', items })
+  }
+  // GET /api/v1/overview/* (tenure-api Q-139, Q-140): the cockpit of
+  // state.overviewMonth[period] (else its default, today's month with
+  // nothing to do), state.overviewSetup (else complete) for the owner only,
+  // state.overviewNext[lease or asset id] (else nothing to do). The API
+  // applies the rules; the mock only serves what a test sets.
+  if (path.startsWith('/overview/') && req.method === 'GET') {
+    const q = new URL(req.url, 'http://x').searchParams
+    if (path === '/overview/month') {
+      const period = q.get('period') ?? new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Paris' }).format(new Date()).slice(0, 7)
+      const v = state.overviewMonth?.[period] ?? state.overviewMonth?.default
+      const steps = ['rent_calls', 'payments', 'receipts', 'bank', 'recovery'].map((key) => ({ key, state: 'nothing', counts: {} }))
+      return json(res, 200, { period, today: '2026-11-28', up_to_date: true, steps, anomalies: [], ...v })
+    }
+    if (path === '/overview/setup') {
+      if (state.role && state.role !== 'owner') return json(res, 403, { type: 'auth/forbidden', status: 403, title: 'Accès refusé.' })
+      return json(res, 200, state.overviewSetup ?? { items: [], done: 9, required: 9, complete: true })
+    }
+    if (path === '/overview/next') {
+      const id = q.get('lease_id') ?? q.get('asset_id') ?? ''
+      return json(res, 200, state.overviewNext?.[id] ?? { actions: [] })
+    }
   }
   if (path === '/me' && req.method === 'PUT') {
     const v = state.owner?.version

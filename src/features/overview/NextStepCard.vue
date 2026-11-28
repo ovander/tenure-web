@@ -34,9 +34,9 @@ const shown = computed(() => (open.value ? actions.value : actions.value.slice(0
     <ul v-if="actions.length" class="divide-y divide-slate-100">
       <OverviewItem v-for="(a, i) in shown" :key="`${a.kind}-${a.ref}-${i}`" :item="a" :text="subjects.text(a)" />
     </ul>
-    <p v-else class="px-4 py-2 text-sm text-slate-600" data-test="next-none">{{ t(leaseId ? 'next.noneLease' : 'next.noneAsset') }}</p>
+    <p v-else class="px-4 py-2 text-sm text-slate-600" data-test="next-step-none">{{ t(leaseId ? 'next.noneLease' : 'next.noneAsset') }}</p>
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-slate-600">
-      <span v-if="view.next_date?.on" data-test="next-date">{{ t('next.date', { on: date(view.next_date.on) }) }}</span>
+      <span v-if="view.next_date?.on" data-test="next-step-date">{{ t('next.date', { on: date(view.next_date.on) }) }}</span>
       <Button v-if="actions.length > 1" :label="open ? t('next.less') : t('next.others', { n: actions.length - 1 })" size="small" text data-test="next-more" @click="open = !open" />
     </div>
   </section>
