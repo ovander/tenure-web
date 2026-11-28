@@ -20,9 +20,17 @@ const s = useSession()
     <p class="mb-6 text-sm leading-6">{{ t('mfa.body') }}</p>
     <div class="flex justify-end gap-2">
       <Button :label="t('stepUp.cancel')" severity="secondary" text @click="s.mfaRequired = false" />
-      <a v-if="s.accountSecurityUrl" :href="s.accountSecurityUrl" target="_blank" rel="noopener noreferrer" data-test="mfa-link">
-        <Button :label="t('mfa.link')" icon="pi pi-external-link" />
-      </a>
+      <!-- One interactive element: the link itself, styled as a button. -->
+      <Button
+        v-if="s.accountSecurityUrl"
+        as="a"
+        :href="s.accountSecurityUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        :label="t('mfa.link')"
+        icon="pi pi-external-link"
+        data-test="mfa-link"
+      />
     </div>
   </Dialog>
 </template>

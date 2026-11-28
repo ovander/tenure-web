@@ -19,7 +19,7 @@ vi.mock('@/api/client', () => ({
   setScope: vi.fn((v?: string) => calls.push(`scope ${v}`)),
 }))
 
-const { useSession } = await import('./session')
+const { useSession, safeHttps } = await import('./session')
 
 const owner = { owner_id: 'o1', legal_name: 'A', role: 'owner' as const }
 const other = { owner_id: 'o2', legal_name: 'B', role: 'accountant' as const }
@@ -61,5 +61,13 @@ describe('session', () => {
     const s2 = useSession()
     await s2.load()
     expect(s2.active?.owner_id).toBe('o1')
+  })
+})
+
+describe('safeHttps', () => {
+  it('keeps an absolute https URL only', () => {
+    expect(safeHttps('https://socrate.example.test/account/security')).toBe('https://socrate.example.test/account/security')
+    for (const bad of [undefined, '', 'http://socrate.example.test/account/security', 'javascript:alert(1)', '/account/security', 'not a url'])
+      expect(safeHttps(bad)).toBe('')
   })
 })
