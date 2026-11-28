@@ -29,6 +29,9 @@ const blank = (): PaymentInput => ({ lease_id: props.leaseId ?? '', amount_cents
 const form = ref<PaymentInput>(blank())
 const owed = ref<number | null>(null)
 const amountTouched = ref(false)
+// proposed is the amount last proposed for a lease: a field still holding it
+// is not the owner's, focused or not, and follows the next lease chosen.
+const proposed = ref<number | undefined>(undefined)
 const badAmount = ref(false)
 const { errors, summary, busy, submit, reset } = useProblemForm()
 
@@ -40,6 +43,7 @@ watch(visible, async (v) => {
   reset()
   form.value = blank()
   amountTouched.value = false
+  proposed.value = undefined
   owed.value = null
   await names.load()
   const only = leases.value.length === 1 ? leases.value[0] : undefined
@@ -54,14 +58,15 @@ watch(visible, async (v) => {
 async function propose(id: string | undefined): Promise<void> {
   owed.value = null
   // The amount proposed for another lease is not this one's: until the owner
-  // touches it, it follows the lease chosen, empty while unknown or nothing is owed.
-  if (!amountTouched.value) form.value.amount_cents = undefined
+  // changes it, it follows the lease chosen, empty while unknown or nothing is owed.
+  if (amountTouched.value && form.value.amount_cents === proposed.value) amountTouched.value = false
+  if (!amountTouched.value) form.value.amount_cents = proposed.value = undefined
   if (!id) return
   try {
     const a = await store.arrears(id)
     if (form.value.lease_id !== id) return
     owed.value = a.outstanding_cents ?? 0
-    if (!amountTouched.value && owed.value > 0) form.value.amount_cents = owed.value
+    if (!amountTouched.value && owed.value > 0) form.value.amount_cents = proposed.value = owed.value
   } catch {
     owed.value = null
   }

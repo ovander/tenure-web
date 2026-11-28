@@ -46,6 +46,9 @@ test('a box has its diagnostics, with no kind proposed for it', async ({ page })
   await expect(page.getByTestId('diagnostics-section')).toBeVisible()
   await page.getByTestId('add-diagnostic').click()
   await expect(page.locator('#diag_kind')).not.toContainText('DPE')
+  await page.locator('#diag_kind').click()
+  await expect(page.getByRole('option', { name: 'DPE' })).toHaveCount(0)
+  await expect(page.getByRole('option', { name: /ERP/ })).toHaveCount(1)
   expect(violations).toEqual([])
 })
 
@@ -106,10 +109,20 @@ test('switching to a lease that owes nothing clears the amount proposed for the 
   await page.locator('#pay_lease').click()
   await page.getByRole('option', { name: /99 rue du Test/ }).click()
   await expect(page.locator('input#pay_amount').first()).toHaveValue('')
+  // Focused but not changed, the amount still follows the lease chosen.
+  await page.locator('#pay_lease').click()
+  await page.getByRole('option', { name: /12 rue des Lilas/ }).click()
+  await expect(page.locator('input#pay_amount').first()).toHaveValue(/850/)
+  await page.locator('input#pay_amount').first().focus()
+  await page.locator('#pay_lease').click()
+  await page.getByRole('option', { name: /99 rue du Test/ }).click()
+  await expect(page.locator('input#pay_amount').first()).toHaveValue('')
 })
 
-test('a next date of a kind the calendar does not name shows the date alone', async ({ page }) => {
-  await mock(page, { overviewNext: { l1: { actions: [], next_date: { on: '2027-03-01', kind: 'something_new' } } } })
+test('a next date of a kind the calendar does not name, or of none, shows the date alone', async ({ page }) => {
+  await mock(page, { overviewNext: { l1: { actions: [], next_date: { on: '2027-03-01', kind: 'something_new' } }, a1: { actions: [], next_date: { on: '2027-04-01' } } } })
   await page.goto('/leases/l1/overview')
   await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/03/2027')
+  await page.goto('/assets/a1/overview')
+  await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/04/2027')
 })

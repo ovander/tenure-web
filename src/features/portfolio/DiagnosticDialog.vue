@@ -34,7 +34,8 @@ const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['
   not_required_reason: d?.not_required_reason ?? '',
 })
 const notRequired = ref(!!d?.not_required_reason)
-const kinds = (['dpe', 'erp', 'electricity', 'gas', 'lead', 'asbestos'] as const).map((k) => ({ value: k, label: t(`diag.kind.${k}` as Key) }))
+// A DPE is a dwelling's energy rating: a box has none to record.
+const kinds = (['dpe', 'erp', 'electricity', 'gas', 'lead', 'asbestos'] as const).filter((k) => !props.box || k !== 'dpe').map((k) => ({ value: k, label: t(`diag.kind.${k}` as Key) }))
 const dpeClasses = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((c) => ({ value: c, label: c }))
 const isDPE = computed(() => form.kind === 'dpe')
 
