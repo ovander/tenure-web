@@ -126,3 +126,59 @@ test('a next date of a kind the calendar does not name, or of none, shows the da
   await page.goto('/assets/a1/overview')
   await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/04/2027')
 })
+
+// The retest of v0.34.1 (#121): a dialog never shifts sideways as the focus
+// moves, the next date names its diagnostic, the asset's card reloads after a
+// diagnostic is saved, a kind chosen clears its error.
+async function noSideways(page: Page, dialog: ReturnType<Page['getByTestId']>): Promise<void> {
+  const content = dialog.locator('.p-dialog-content')
+  expect(await content.evaluate((c) => c.scrollLeft)).toBe(0)
+  expect(await content.evaluate((c) => c.scrollWidth <= c.clientWidth + 1)).toBe(true)
+}
+
+test('the payment dialog does not shift as the focus moves through its fields', async ({ page }) => {
+  await mock(page, { billingDocs: [{ id: 'd1', kind: 'rent_call', lease_id: 'l1', period: '2026-11', number: 'AL-00000001-2026-0001', generation: 1, total_cents: 85000, document_id: 'f1', issued_at: '2026-11-01T05:00:00Z' }] })
+  await page.goto('/leases/l1/billing')
+  await page.getByTestId('add-payment').click()
+  const dialog = page.getByTestId('payment-dialog')
+  await expect(dialog).toContainText('Le bail doit 850,00')
+  await page.locator('input#pay_amount').first().click()
+  await page.locator('#pay_reference').click()
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab')
+  await noSideways(page, dialog)
+})
+
+test('the diagnostic dialog does not shift after an error, and a kind chosen clears it', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/b1/overview')
+  await page.getByTestId('add-diagnostic').click()
+  const dialog = page.getByTestId('diagnostic-dialog')
+  await dialog.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(dialog).toContainText('Choisissez le diagnostic.')
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab')
+  await noSideways(page, dialog)
+  // Tabbing through may have opened a date's calendar: close it first.
+  await page.keyboard.press('Escape')
+  if (!(await dialog.isVisible())) await page.getByTestId('add-diagnostic').click()
+  if (!(await dialog.getByText('Choisissez le diagnostic.').isVisible())) await dialog.getByRole('button', { name: 'Enregistrer' }).click()
+  await page.locator('#diag_kind').click()
+  await page.getByRole('option', { name: /ERP/ }).click()
+  await expect(dialog).not.toContainText('Choisissez le diagnostic.')
+})
+
+test('the next date names its diagnostic, and the asset card reloads after a diagnostic is saved', async ({ page }) => {
+  await mock(page, { overviewNext: { b1: { actions: [{ kind: 'diagnostic_missing', severity: 'to_act', asset_id: 'b1', ref: 'erp', diagnostic: 'erp', since: '2026-11-28', days: 0 }],
+    next_date: { on: '2027-04-27', kind: 'diagnostic_expiry', ref: 'erp' } } } })
+  await page.goto('/assets/b1/overview')
+  await expect(page.getByTestId('next-step-date')).toHaveText(/Prochaine date : 27\/04\/2027 — .*État des risques \(ERP\)/)
+  const asked = async () => ((await (await page.request.get('/__mock/requests')).json()) as { path: string; query?: string }[]).filter((r) => r.path === '/overview/next').length
+  const before = await asked()
+  await page.getByTestId('add-diagnostic').click()
+  await page.locator('#diag_kind').click()
+  await page.getByRole('option', { name: /ERP/ }).click()
+  await page.locator('input#diag_done').fill('28/10/2026')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  await expect.poll(asked).toBeGreaterThan(before)
+})

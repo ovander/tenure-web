@@ -2,7 +2,7 @@
 // Add or edit a diagnostic of a dwelling (RENT-SPEC-002): kind, date done,
 // validity stated by the report, result (the class for a DPE), or the reason
 // it is not required. The legal validity is applied by the API.
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Dialog from 'primevue/dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
@@ -41,6 +41,11 @@ const isDPE = computed(() => form.kind === 'dpe')
 
 const { errors, summary, busy, submit } = useProblemForm(async () => {
   await store.loadDiagnostics(props.assetId)
+})
+
+// A kind chosen clears its error, as the owner fixed what was asked.
+watch(() => form.kind, (k) => {
+  if (k && errors.value.kind) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
 })
 
 async function save(): Promise<void> {

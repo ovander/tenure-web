@@ -18,6 +18,12 @@ const props = defineProps<{ asset: Asset }>()
 const store = useAssets()
 const s = useSession()
 const editing = ref<Diagnostic | null | undefined>(undefined) // undefined: closed; null: new
+// A diagnostic saved moves the asset's next steps: the card reloads.
+const nextRefresh = ref(0)
+function diagnosticClosed(): void {
+  editing.value = undefined
+  nextRefresh.value++
+}
 const diagnostics = computed(() => store.diagnostics[props.asset.id ?? ''] ?? [])
 const parent = computed(() => (props.asset.parent_asset_id ? store.byId[props.asset.parent_asset_id] : undefined))
 const dwelling = computed(() => props.asset.kind !== 'box')
@@ -49,7 +55,7 @@ const details = computed(() => {
 </script>
 
 <template>
-  <NextStepCard :asset-id="asset.id" class="mb-6" />
+  <NextStepCard :asset-id="asset.id" :refresh="nextRefresh" class="mb-6" />
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       <section class="rounded-md border border-slate-200 bg-white p-5">
@@ -121,7 +127,7 @@ const details = computed(() => {
       :asset-id="asset.id"
       :diagnostic="editing"
       :box="!dwelling"
-      @close="editing = undefined"
+      @close="diagnosticClosed"
     />
   </div>
 </template>
