@@ -66,7 +66,8 @@ const details = computed(() => {
         </dl>
       </section>
 
-      <section v-if="dwelling" class="rounded-md border border-slate-200 bg-white p-5">
+      <!-- Every asset has its diagnostics: a box has the ones legal_params requires of it (an ERP). -->
+      <section class="rounded-md border border-slate-200 bg-white p-5" data-test="diagnostics-section">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="font-medium">{{ t('diag.title') }}</h2>
           <Button v-if="s.canWrite" :label="t('diag.add')" icon="pi pi-plus" size="small" severity="secondary" data-test="add-diagnostic" @click="editing = null" />
@@ -119,6 +120,7 @@ const details = computed(() => {
       v-if="editing !== undefined && asset.id"
       :asset-id="asset.id"
       :diagnostic="editing"
+      :box="!dwelling"
       @close="editing = undefined"
     />
   </div>

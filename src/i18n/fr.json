@@ -2014,7 +2014,6 @@
   "next.less": "Réduire",
   "next.noneLease": "Rien à faire sur ce bail.",
   "next.noneAsset": "Rien à faire sur ce bien.",
-  "next.date": "Prochaine date : {on}",
   "blocker.unknown": "un point reste à régler.",
   "blocker.lease/deposit-above-cap": "Le dépôt de garantie dépasse le plafond légal pour ce type de bail.",
   "blocker.lease/deposit-not-allowed": "Aucun dépôt de garantie ne peut être exigé pour ce type de bail.",
@@ -2047,5 +2046,10 @@
   "blocker.guarantee/surety-expired": "Une caution est expirée ou révoquée.",
   "blocker.inventory/completion-pending": "Une demande de complément de l’état des lieux d’entrée attend votre décision.",
   "blocker.subject": "Un bail",
-  "cockpit.retry": "Réessayer"
+  "cockpit.retry": "Réessayer",
+  "overview.kind.activate.later": "Ensuite : activer le bail, une fois ces points réglés.",
+  "next.dateWhat": "Prochaine date : {on} — {what}",
+  "home.runs.hour": "{day}, {hour} h",
+  "diag.kindRequired": "Choisissez le diagnostic.",
+  "next.dateOnly": "Prochaine date : {on}"
 }

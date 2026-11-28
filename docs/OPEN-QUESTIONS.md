@@ -824,3 +824,19 @@ RENT-FE-001 §4b and §4c (tenure-api Q-139, Q-140). Every rule is the API's:
   date.
 - **Blocker words** are tenure's own titles of its lease rules, kept in `fr.json` and `en.json`
   under `blocker.<type>`. An unknown type reads « un point reste à régler ».
+
+**Q-W47 Cockpit test findings (v0.34.0) — Provisional (#119).** The browser test of the cockpit:
+- **The step cards** sit two by two on a tablet and five in a row from 1280 px; a state tag wraps
+  instead of overflowing.
+- **A box has its Diagnostics section**: `legal_params` requires an ERP of a box, and the box
+  overview had none to record it, so a draft on a box was stuck. No kind is proposed for a box
+  (no DPE): the owner picks the one the lease rules ask.
+- **The payment dialog** opened on a lease proposes what the lease owes, as its help says (the
+  lease id did not change, so its watcher never ran), and its fields fit the window.
+- **Words**: a blocker about a diagnostic names it (tenure-api #285's `diagnostic`); a draft's
+  closing step reads « Ensuite : activer le bail » while something still blocks it; the next date
+  says what it is (the calendar's words); an hourly run reads « 28/11/2026, 20 h ».
+- **Left as they are**:
+  - the counts keep « (s) » (no plural rules in the dictionary yet);
+  - an asset's card shows the asset's own steps, its leases' being on the lease cards;
+  - the cockpit's bank, recovery and anomalies stand as of today on any month (tenure-api Q-139).

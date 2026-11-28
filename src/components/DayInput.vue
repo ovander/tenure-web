@@ -6,7 +6,8 @@ import DatePicker from 'primevue/datepicker'
 import { isoDay, localDay } from '@/i18n/format'
 
 const model = defineModel<string | null | undefined>()
-defineProps<{ id: string; invalid?: boolean; disabled?: boolean }>()
+// fluid: the field takes its column's width (a dialog's two-column grid).
+defineProps<{ id: string; invalid?: boolean; disabled?: boolean; fluid?: boolean }>()
 
 const value = computed<Date | null>({
   get: () => localDay(model.value),
@@ -15,5 +16,5 @@ const value = computed<Date | null>({
 </script>
 
 <template>
-  <DatePicker v-model="value" :input-id="id" date-format="dd/mm/yy" show-icon show-button-bar :invalid="invalid" :disabled="disabled" />
+  <DatePicker v-model="value" :input-id="id" date-format="dd/mm/yy" show-icon show-button-bar :invalid="invalid" :disabled="disabled" :fluid="fluid" />
 </template>

@@ -161,9 +161,12 @@ export function itemKey(
     case 'lease_warning':
     case 'blocker':
       params.what = f.blocker(a.ref ?? '')
+      if (a.diagnostic) params.what = `${params.what} (${f.diag(a.diagnostic)})`
       break
   }
   let key = `overview.kind.${a.kind}`
+  // The activation closes a draft's steps: « then » while something blocks it.
+  if (a.kind === 'activate' && a.severity === 'to_watch') key += '.later'
   // A day still to come reads « dans N jours », a past one « depuis N jours ».
   if ((a.kind === 'diagnostic_expiring' || a.kind === 'deposit_deadline' || a.kind === 'exit_inventory' || a.kind === 'deposit_settle') && (a.days ?? 0) < 0) key += '.ahead'
   return { key: key as Key, params }

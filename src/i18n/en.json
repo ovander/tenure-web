@@ -2014,7 +2014,6 @@
   "next.less": "Show less",
   "next.noneLease": "Nothing to do on this lease.",
   "next.noneAsset": "Nothing to do on this asset.",
-  "next.date": "Next date: {on}",
   "blocker.unknown": "something is still to settle.",
   "blocker.lease/deposit-above-cap": "The deposit exceeds the legal cap for this lease kind.",
   "blocker.lease/deposit-not-allowed": "No deposit may be required for this lease kind.",
@@ -2047,5 +2046,10 @@
   "blocker.guarantee/surety-expired": "A surety has expired or been revoked.",
   "blocker.inventory/completion-pending": "A request to complete the entry inventory waits for your decision.",
   "blocker.subject": "A lease",
-  "cockpit.retry": "Try again"
+  "cockpit.retry": "Try again",
+  "overview.kind.activate.later": "Then: activate the lease, once these points are settled.",
+  "next.dateWhat": "Next date: {on} — {what}",
+  "home.runs.hour": "{day}, {hour}:00",
+  "diag.kindRequired": "Choose the diagnostic.",
+  "next.dateOnly": "Next date: {on}"
 }

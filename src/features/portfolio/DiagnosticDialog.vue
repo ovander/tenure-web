@@ -17,21 +17,25 @@ import { useProblemForm } from '@/app/form'
 import { useAssets, type Diagnostic, type DiagnosticInput } from './store'
 import { t, type Key } from '@/i18n'
 
-const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null }>()
+// box: a box has no DPE, so no kind is proposed for it; the owner picks the
+// one the lease rules ask (an ERP).
+const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null; box?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const store = useAssets()
 const toast = useToast()
 const visible = ref(true)
 const d = props.diagnostic
-const form = reactive<DiagnosticInput>({
-  kind: d?.kind ?? 'dpe',
+// form.kind is empty for a box until the owner picks one: save says so.
+const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['kind'] }>({
+  kind: d?.kind ?? (props.box ? undefined : 'dpe'),
   done_on: d?.done_on || undefined,
   valid_until: d?.valid_until || undefined,
   result: d?.result ?? '',
   not_required_reason: d?.not_required_reason ?? '',
 })
 const notRequired = ref(!!d?.not_required_reason)
-const kinds = (['dpe', 'erp', 'electricity', 'gas', 'lead', 'asbestos'] as const).map((k) => ({ value: k, label: t(`diag.kind.${k}` as Key) }))
+// A DPE is a dwelling's energy rating: a box has none to record.
+const kinds = (['dpe', 'erp', 'electricity', 'gas', 'lead', 'asbestos'] as const).filter((k) => !props.box || k !== 'dpe').map((k) => ({ value: k, label: t(`diag.kind.${k}` as Key) }))
 const dpeClasses = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((c) => ({ value: c, label: c }))
 const isDPE = computed(() => form.kind === 'dpe')
 
@@ -40,9 +44,14 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 })
 
 async function save(): Promise<void> {
+  const kind = form.kind
+  if (!kind) {
+    await submit(async () => undefined, { kind: t('diag.kindRequired') })
+    return
+  }
   const body: DiagnosticInput = notRequired.value
-    ? { kind: form.kind, not_required_reason: form.not_required_reason }
-    : { kind: form.kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
+    ? { kind, not_required_reason: form.not_required_reason }
+    : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
   if (await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))) {
     toast.add({ severity: 'success', summary: t('common.saved'), life: 3000 })
     close()
