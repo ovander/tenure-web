@@ -13256,6 +13256,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/overview/month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The month cockpit
+         * @description Where a period stands and what is wrong (RENT-FE-001 §4b, Q-139), read only, for every role of the scope. Five steps in order (rent_calls, payments, receipts, bank, recovery), each with its state and counts; the anomalies by severity (blocking, to_act, to_watch), then since when. The rent calls, payments and receipts are the period's; the bank, the recovery and the anomalies stand as of today, except the missing rent calls, which are the period's. The thresholds come from legal_params (overview.cockpit). The period is the current month in Europe/Paris by default.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description period, YYYY-MM */
+                    period?: string;
+                };
+                header?: {
+                    /** @description owner scope */
+                    "X-Owner-Scope"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["overview.View"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/params": {
         parameters: {
             query?: never;
@@ -18478,6 +18550,40 @@ export interface components {
             /** Format: date */
             done_on?: string;
             notes?: string;
+        };
+        "overview.Anomaly": {
+            amount_cents?: number;
+            asset_id?: string;
+            days?: number;
+            document_id?: string;
+            /** @enum {string} */
+            kind?: "rent_call_missing" | "job_failed" | "payment_overdue" | "bank_line_stale" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline";
+            lease_id?: string;
+            ref?: string;
+            /** @enum {string} */
+            severity?: "blocking" | "to_act" | "to_watch";
+            /** Format: date */
+            since?: string;
+        };
+        "overview.StepView": {
+            counts?: {
+                [key: string]: number;
+            };
+            /** @enum {string} */
+            key?: "rent_calls" | "payments" | "receipts" | "bank" | "recovery";
+            /** Format: date */
+            on?: string;
+            /** @enum {string} */
+            state?: "done" | "to_do" | "waiting" | "nothing";
+        };
+        "overview.View": {
+            anomalies?: components["schemas"]["overview.Anomaly"][];
+            /** @example 2026-11 */
+            period?: string;
+            steps?: components["schemas"]["overview.StepView"][];
+            /** Format: date */
+            today?: string;
+            up_to_date?: boolean;
         };
         "params.Entry": {
             /** Format: date */
