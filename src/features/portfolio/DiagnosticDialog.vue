@@ -25,8 +25,9 @@ const store = useAssets()
 const toast = useToast()
 const visible = ref(true)
 const d = props.diagnostic
-const form = reactive<DiagnosticInput>({
-  kind: d?.kind ?? (props.box ? (undefined as unknown as DiagnosticInput['kind']) : 'dpe'),
+// form.kind is empty for a box until the owner picks one: save says so.
+const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['kind'] }>({
+  kind: d?.kind ?? (props.box ? undefined : 'dpe'),
   done_on: d?.done_on || undefined,
   valid_until: d?.valid_until || undefined,
   result: d?.result ?? '',
@@ -42,9 +43,14 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 })
 
 async function save(): Promise<void> {
+  const kind = form.kind
+  if (!kind) {
+    await submit(async () => undefined, { kind: t('diag.kindRequired') })
+    return
+  }
   const body: DiagnosticInput = notRequired.value
-    ? { kind: form.kind, not_required_reason: form.not_required_reason }
-    : { kind: form.kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
+    ? { kind, not_required_reason: form.not_required_reason }
+    : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
   if (await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))) {
     toast.add({ severity: 'success', summary: t('common.saved'), life: 3000 })
     close()

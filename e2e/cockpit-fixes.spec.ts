@@ -84,3 +84,32 @@ test('an hourly run reads as its day and hour', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('run-period')).toHaveText('28/11/2026, 20 h')
 })
+
+test('a box diagnostic with no kind chosen is refused before it is sent', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/b1/overview')
+  await page.getByTestId('add-diagnostic').click()
+  await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByTestId('diagnostic-dialog')).toContainText('Choisissez le diagnostic.')
+  const posted = ((await (await page.request.get('/__mock/requests')).json()) as { method: string; path: string }[]).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics'))
+  expect(posted).toHaveLength(0)
+})
+
+test('switching to a lease that owes nothing clears the amount proposed for the previous one', async ({ page }) => {
+  const l3 = { id: 'l3', kind: 'box', state: 'active', asset_ids: ['b1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-01-01', term_months: 12, rent_cents: 5000, provision_cents: 0, due_day: 5, version: 2 }
+  await mock(page, { leases: [base.leases[0], l3], billingDocs: [{ id: 'd1', kind: 'rent_call', lease_id: 'l1', period: '2026-11', number: 'AL-00000001-2026-0001', generation: 1, total_cents: 85000, document_id: 'f1', issued_at: '2026-11-01T05:00:00Z' }] })
+  await page.goto('/billing/payments')
+  await page.getByTestId('add-payment').click()
+  await page.locator('#pay_lease').click()
+  await page.getByRole('option', { name: /12 rue des Lilas/ }).click()
+  await expect(page.locator('input#pay_amount').first()).toHaveValue(/850/)
+  await page.locator('#pay_lease').click()
+  await page.getByRole('option', { name: /99 rue du Test/ }).click()
+  await expect(page.locator('input#pay_amount').first()).toHaveValue('')
+})
+
+test('a next date of a kind the calendar does not name shows the date alone', async ({ page }) => {
+  await mock(page, { overviewNext: { l1: { actions: [], next_date: { on: '2027-03-01', kind: 'something_new' } } } })
+  await page.goto('/leases/l1/overview')
+  await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/03/2027')
+})

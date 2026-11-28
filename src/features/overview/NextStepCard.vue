@@ -34,7 +34,9 @@ const nextDate = computed(() => {
   const n = view.value?.next_date
   if (!n?.on) return ''
   const k = calendarKey({ kind: n.kind as never, ref: n.ref })
-  return t('next.dateWhat', { on: date(n.on), what: t(k.key, k.params) })
+  const what = t(k.key, k.params)
+  // A kind the calendar has no words for shows the date alone, never a key.
+  return what === k.key ? t('next.dateOnly', { on: date(n.on) }) : t('next.dateWhat', { on: date(n.on), what })
 })
 const shown = computed(() => (open.value ? actions.value : actions.value.slice(0, 1)))
 </script>

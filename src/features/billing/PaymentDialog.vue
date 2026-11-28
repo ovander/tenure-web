@@ -53,6 +53,9 @@ watch(visible, async (v) => {
 // lands while the owner types never replaces what they typed.
 async function propose(id: string | undefined): Promise<void> {
   owed.value = null
+  // The amount proposed for another lease is not this one's: until the owner
+  // touches it, it follows the lease chosen, empty while unknown or nothing is owed.
+  if (!amountTouched.value) form.value.amount_cents = undefined
   if (!id) return
   try {
     const a = await store.arrears(id)

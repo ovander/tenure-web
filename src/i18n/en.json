@@ -2049,5 +2049,7 @@
   "cockpit.retry": "Try again",
   "overview.kind.activate.later": "Then: activate the lease, once these points are settled.",
   "next.dateWhat": "Next date: {on} — {what}",
-  "home.runs.hour": "{day}, {hour}:00"
+  "home.runs.hour": "{day}, {hour}:00",
+  "diag.kindRequired": "Choose the diagnostic.",
+  "next.dateOnly": "Next date: {on}"
 }

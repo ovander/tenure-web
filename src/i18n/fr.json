@@ -2049,5 +2049,7 @@
   "cockpit.retry": "Réessayer",
   "overview.kind.activate.later": "Ensuite : activer le bail, une fois ces points réglés.",
   "next.dateWhat": "Prochaine date : {on} — {what}",
-  "home.runs.hour": "{day}, {hour} h"
+  "home.runs.hour": "{day}, {hour} h",
+  "diag.kindRequired": "Choisissez le diagnostic.",
+  "next.dateOnly": "Prochaine date : {on}"
 }
