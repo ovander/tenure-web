@@ -13,6 +13,7 @@ import OverviewItem from './OverviewItem.vue'
 
 const props = defineProps<{ leaseId?: string; assetId?: string }>()
 const view = ref<NextView | null>(null)
+const failed = ref(false)
 const open = ref(false)
 const subjects = useSubjects()
 const latest = useLatest()
@@ -20,7 +21,9 @@ async function load(): Promise<void> {
   const token = latest.next()
   const q = props.leaseId ? { lease_id: props.leaseId } : { asset_id: props.assetId ?? '' }
   const v = await getNext(q).catch(() => null)
-  if (latest.isLatest(token)) view.value = v
+  if (!latest.isLatest(token)) return
+  failed.value = v === null
+  if (v) view.value = v
 }
 onMounted(load)
 watch(() => [props.leaseId, props.assetId], load)
@@ -29,6 +32,7 @@ const shown = computed(() => (open.value ? actions.value : actions.value.slice(0
 </script>
 
 <template>
+  <p v-if="failed && !view" class="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800" data-test="next-step-failed">{{ t('error.network') }}</p>
   <section v-if="view" class="rounded-md border border-slate-200 bg-white" data-test="next-step">
     <h2 class="border-b border-slate-200 px-4 py-2 font-medium">{{ t('next.title') }}</h2>
     <ul v-if="actions.length" class="divide-y divide-slate-100">

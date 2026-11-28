@@ -37,6 +37,9 @@ const setup = ref<SetupView | null>(null)
 const hidden = ref(false)
 const cal = ref<CalendarItem[] | null>(null)
 const failed = ref(false)
+// monthFailed is the latest month's load failing: the cockpit says so instead
+// of loading forever, and a later success clears it.
+const monthFailed = ref(false)
 const latest = useLatest()
 
 // The period is the URL's (/?period=2026-11), the current month otherwise.
@@ -55,11 +58,11 @@ function monthLabel(p: string): string {
 async function loadMonth(): Promise<void> {
   const token = latest.next()
   month.value = null
-  const v = await getMonth(period.value).catch(() => {
-    failed.value = true
-    return null
-  })
-  if (latest.isLatest(token)) month.value = v
+  monthFailed.value = false
+  const v = await getMonth(period.value).catch(() => null)
+  if (!latest.isLatest(token)) return
+  month.value = v
+  monthFailed.value = v === null
 }
 
 const stateTone: Record<string, string> = { done: 'success', to_do: 'warn', waiting: 'secondary', nothing: 'secondary' }
@@ -147,7 +150,11 @@ function calSubject(it: CalendarItem): string {
           <h2 class="min-w-48 text-center font-medium" data-test="period">{{ monthLabel(period) }}</h2>
           <Button icon="pi pi-chevron-right" text rounded :aria-label="t('cockpit.next')" data-test="period-next" @click="go(1)" />
         </div>
-        <div v-if="month === null" class="grid gap-3 md:grid-cols-5" data-test="cockpit-loading">
+        <Message v-if="monthFailed" severity="error" :closable="false" data-test="cockpit-failed">
+          {{ t('error.network') }}
+          <Button :label="t('cockpit.retry')" size="small" text data-test="cockpit-retry" @click="loadMonth" />
+        </Message>
+        <div v-else-if="month === null" class="grid gap-3 md:grid-cols-5" data-test="cockpit-loading">
           <Skeleton v-for="i in 5" :key="i" height="8rem" />
         </div>
         <template v-else>

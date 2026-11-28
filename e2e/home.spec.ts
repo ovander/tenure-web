@@ -217,3 +217,22 @@ test('the lease and asset overviews show their next step, the others on demand',
   await expect(page).toHaveURL(/\/leases\/new\?asset_id=a2$/)
   expect(violations).toEqual([])
 })
+
+test('a month that fails to load says so, and a retry or another month clears it', async ({ page }) => {
+  await mock(page, { ...portfolio, overviewMonth: { [period]: inProgress } })
+  await page.route('**/api/v1/overview/month**', (r) => r.fulfill({ status: 503, contentType: 'application/problem+json', body: '{"type":"http/unavailable","status":503,"title":"Indisponible."}' }))
+  await page.goto('/')
+  await expect(page.getByTestId('cockpit-failed')).toBeVisible()
+  await expect(page.getByTestId('cockpit-loading')).toHaveCount(0)
+  await page.unroute('**/api/v1/overview/month**')
+  await page.getByTestId('cockpit-retry').click()
+  await expect(page.getByTestId('cockpit-failed')).toHaveCount(0)
+  await expect(page.getByTestId('step')).toHaveCount(5)
+})
+
+test('a next step that fails to load says so instead of vanishing', async ({ page }) => {
+  await mock(page, portfolio)
+  await page.route('**/api/v1/overview/next**', (r) => r.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"type":"http/internal","status":500,"title":"Erreur interne."}' }))
+  await page.goto('/leases/l1/overview')
+  await expect(page.getByTestId('next-step-failed')).toBeVisible()
+})

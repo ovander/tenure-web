@@ -54,6 +54,9 @@ describe('links', () => {
     }
     expect(itemLink({ kind: 'rent_call_missing', since: '2026-11-01' })).toBe('/billing/2026-11')
     expect(itemLink({ kind: 'payment_unmatched' })).toBe('/billing/payments?unmatched=1')
+    // No lease, no lease link (never /leases/undefined).
+    for (const kind of ['blocker', 'contract_generate', 'activate', 'deposit_settle', 'lease_warning'] as const) expect(itemLink({ kind }), kind).toBeNull()
+    expect(itemLink({ kind: 'blocker', asset_id: 'a1', ref: 'lease/diagnostic-missing' })).toBeNull()
     expect(itemLink({ kind: 'lease_create', asset_id: 'a1' })).toBe('/leases/new?asset_id=a1')
     expect(itemLink({ kind: 'blocker', lease_id: 'l1', asset_id: 'a1', ref: 'lease/diagnostic-missing' })).toBe('/assets/a1/overview')
     expect(itemLink({ kind: 'blocker', lease_id: 'l1', ref: 'lease/owner-profile-incomplete' })).toBe('/settings/profile')

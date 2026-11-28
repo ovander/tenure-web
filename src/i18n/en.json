@@ -2046,5 +2046,6 @@
   "blocker.lease/box-deposit-high": "The box deposit exceeds two months of rent.",
   "blocker.guarantee/surety-expired": "A surety has expired or been revoked.",
   "blocker.inventory/completion-pending": "A request to complete the entry inventory waits for your decision.",
-  "blocker.subject": "A lease"
+  "blocker.subject": "A lease",
+  "cockpit.retry": "Try again"
 }

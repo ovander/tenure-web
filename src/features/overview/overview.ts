@@ -86,10 +86,15 @@ export function blockerLink(type: string | undefined, leaseId: string | undefine
   return `${lease}/contract`
 }
 
+const LEASE_KINDS = new Set(['payment_overdue', 'receipt_missing', 'irl_revision_due', 'activate', 'close', 'inventory_missing', 'exit_inventory',
+  'deposit_deadline', 'deposit_settle', 'lease_blocked', 'lease_warning', 'blocker', 'contract_generate', 'contract_upload'])
+
 // itemLink is where an anomaly or a next step is dealt with; null for what
 // has no screen of its own (a failed job run, listed below the cockpit).
 export function itemLink(a: Anomaly | Action): string | null {
   const lease = `/leases/${a.lease_id}`
+  // A kind dealt with on its lease has no link without one.
+  if (!a.lease_id && LEASE_KINDS.has(a.kind ?? '')) return null
   switch (a.kind) {
     case 'rent_call_missing':
       return `/billing/${(a.since ?? '').slice(0, 7)}`
