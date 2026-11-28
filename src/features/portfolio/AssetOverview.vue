@@ -13,6 +13,7 @@ import { basisPoints, date, money, surface } from '@/i18n/format'
 import DiagnosticDialog from './DiagnosticDialog.vue'
 import AssetVacancy from './AssetVacancy.vue'
 
+import NextStepCard from '@/features/overview/NextStepCard.vue'
 const props = defineProps<{ asset: Asset }>()
 const store = useAssets()
 const s = useSession()
@@ -48,6 +49,7 @@ const details = computed(() => {
 </script>
 
 <template>
+  <NextStepCard :asset-id="asset.id" class="mb-6" />
   <div class="grid gap-6 lg:grid-cols-3">
     <div class="space-y-6 lg:col-span-2">
       <section class="rounded-md border border-slate-200 bg-white p-5">

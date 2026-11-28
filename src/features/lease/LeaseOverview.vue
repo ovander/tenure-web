@@ -16,6 +16,7 @@ import { useAssets, assetLabel } from '@/features/portfolio/store'
 import { t, type Key } from '@/i18n'
 import { date, hundredths, money } from '@/i18n/format'
 import { getNotice, type Notice } from './notice'
+import NextStepCard from '@/features/overview/NextStepCard.vue'
 
 const props = defineProps<{ lease: Lease }>()
 const emit = defineEmits<{ changed: [] }>()
@@ -47,6 +48,7 @@ const monthly = computed(() => (l.value.rent_cents ?? 0) + (l.value.provision_ce
 </script>
 
 <template>
+  <NextStepCard :lease-id="l.id" class="mb-6" />
   <div class="grid gap-6 lg:grid-cols-2">
     <section class="rounded-md border border-slate-200 bg-white p-5">
       <h2 class="mb-3 font-medium">{{ t('lease.assets') }}</h2>

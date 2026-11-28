@@ -1,0 +1,43 @@
+<script setup lang="ts">
+// The « Prochaine étape » card of the asset and lease overviews (RENT-FE-001
+// §4c, Q-W46): the first next action, « et N autres » opening the rest, or
+// « Rien à faire » with the next date. The API orders them.
+import { computed, onMounted, ref, watch } from 'vue'
+import Button from 'primevue/button'
+import { t } from '@/i18n'
+import { date } from '@/i18n/format'
+import { useLatest } from '@/lib/async'
+import { getNext, type NextView } from './overview'
+import { useSubjects } from './subjects'
+import OverviewItem from './OverviewItem.vue'
+
+const props = defineProps<{ leaseId?: string; assetId?: string }>()
+const view = ref<NextView | null>(null)
+const open = ref(false)
+const subjects = useSubjects()
+const latest = useLatest()
+async function load(): Promise<void> {
+  const token = latest.next()
+  const q = props.leaseId ? { lease_id: props.leaseId } : { asset_id: props.assetId ?? '' }
+  const v = await getNext(q).catch(() => null)
+  if (latest.isLatest(token)) view.value = v
+}
+onMounted(load)
+watch(() => [props.leaseId, props.assetId], load)
+const actions = computed(() => view.value?.actions ?? [])
+const shown = computed(() => (open.value ? actions.value : actions.value.slice(0, 1)))
+</script>
+
+<template>
+  <section v-if="view" class="rounded-md border border-slate-200 bg-white" data-test="next-step">
+    <h2 class="border-b border-slate-200 px-4 py-2 font-medium">{{ t('next.title') }}</h2>
+    <ul v-if="actions.length" class="divide-y divide-slate-100">
+      <OverviewItem v-for="(a, i) in shown" :key="`${a.kind}-${a.ref}-${i}`" :item="a" :text="subjects.text(a)" />
+    </ul>
+    <p v-else class="px-4 py-2 text-sm text-slate-600" data-test="next-none">{{ t(leaseId ? 'next.noneLease' : 'next.noneAsset') }}</p>
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-slate-600">
+      <span v-if="view.next_date?.on" data-test="next-date">{{ t('next.date', { on: date(view.next_date.on) }) }}</span>
+      <Button v-if="actions.length > 1" :label="open ? t('next.less') : t('next.others', { n: actions.length - 1 })" size="small" text data-test="next-more" @click="open = !open" />
+    </div>
+  </section>
+</template>
