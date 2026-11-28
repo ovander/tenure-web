@@ -78,3 +78,12 @@ describe('links', () => {
     expect(setupLink({ key: 'associates' })).toBe('/sci')
   })
 })
+
+describe('test findings (#119)', () => {
+  it('a blocker names its diagnostic; the activation waits in words of its own', () => {
+    expect(itemKey({ kind: 'blocker', ref: 'lease/diagnostic-missing', diagnostic: 'erp' }, fmt).params.what).toBe('lease/diagnostic-missing (ERP)')
+    expect(itemKey({ kind: 'activate', severity: 'to_watch' }, fmt).key).toBe('overview.kind.activate.later')
+    expect(itemKey({ kind: 'activate', severity: 'to_act' }, fmt).key).toBe('overview.kind.activate')
+    for (const d of [dictionariesForTest.fr, dictionariesForTest.en]) for (const k of ['overview.kind.activate.later', 'next.dateWhat', 'home.runs.hour']) expect(d[k], k).toBeTruthy()
+  })
+})

@@ -114,6 +114,17 @@ onMounted(async () => {
   ])
 })
 
+// runPeriod is a run's period in words: a month, a day, or an hourly run's
+// day and hour (YYYY-MM-DD-HH); anything else as it is.
+function runPeriod(p: string | undefined): string {
+  const v = p ?? ''
+  let m = /^(\d{4})-(\d{2})-(\d{2})-(\d{2})$/.exec(v)
+  if (m) return t('home.runs.hour', { day: date(`${m[1]}-${m[2]}-${m[3]}`), hour: Number(m[4]) })
+  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v)
+  if (m) return date(v)
+  if (PERIOD.test(v)) return monthLabel(v)
+  return v
+}
 function jobName(job: string | undefined): string {
   const key = `job.${job}` as Key
   const name = t(key)
@@ -154,13 +165,13 @@ function calSubject(it: CalendarItem): string {
           {{ t('error.network') }}
           <Button :label="t('cockpit.retry')" size="small" text data-test="cockpit-retry" @click="loadMonth" />
         </Message>
-        <div v-else-if="month === null" class="grid gap-3 md:grid-cols-5" data-test="cockpit-loading">
+        <div v-else-if="month === null" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" data-test="cockpit-loading">
           <Skeleton v-for="i in 5" :key="i" height="8rem" />
         </div>
         <template v-else>
-          <ol class="grid gap-3 md:grid-cols-5">
+          <ol class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" data-test="steps">
             <li v-for="st in month.steps ?? []" :key="st.key" class="flex flex-col gap-2 rounded-md border border-slate-200 bg-white p-3" data-test="step" :data-key="st.key" :data-state="st.state">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-medium">{{ t(`cockpit.step.${st.key}` as Key) }}</h3>
                 <Tag :severity="stateTone[st.state ?? 'nothing']" :value="t(`cockpit.state.${st.state ?? 'nothing'}` as Key)" data-test="step-state" />
               </div>
@@ -206,7 +217,9 @@ function calSubject(it: CalendarItem): string {
           <Column :header="t('home.runs.job')">
             <template #body="{ data }"><span data-test="run-job">{{ jobName(data.job) }}</span></template>
           </Column>
-          <Column field="period" :header="t('home.runs.period')" />
+          <Column :header="t('home.runs.period')">
+            <template #body="{ data }"><span data-test="run-period">{{ runPeriod(data.period) }}</span></template>
+          </Column>
           <Column :header="t('home.runs.status')">
             <template #body="{ data }"><StatusTag :status="data.status" /></template>
           </Column>

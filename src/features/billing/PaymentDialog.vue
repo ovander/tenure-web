@@ -44,25 +44,26 @@ watch(visible, async (v) => {
   await names.load()
   const only = leases.value.length === 1 ? leases.value[0] : undefined
   if (!form.value.lease_id && only) form.value.lease_id = only.value
+  // Opened on a lease, its id does not change, so the watcher does not run:
+  // propose what it owes here.
+  else if (form.value.lease_id) await propose(form.value.lease_id)
 })
 // The amount follows what the chosen lease still owes until the owner touches
 // the field: focusing it or typing in it is enough, so an arrears answer that
 // lands while the owner types never replaces what they typed.
-watch(
-  () => form.value.lease_id,
-  async (id) => {
+async function propose(id: string | undefined): Promise<void> {
+  owed.value = null
+  if (!id) return
+  try {
+    const a = await store.arrears(id)
+    if (form.value.lease_id !== id) return
+    owed.value = a.outstanding_cents ?? 0
+    if (!amountTouched.value && owed.value > 0) form.value.amount_cents = owed.value
+  } catch {
     owed.value = null
-    if (!id) return
-    try {
-      const a = await store.arrears(id)
-      if (form.value.lease_id !== id) return
-      owed.value = a.outstanding_cents ?? 0
-      if (!amountTouched.value && owed.value > 0) form.value.amount_cents = owed.value
-    } catch {
-      owed.value = null
-    }
-  },
-)
+  }
+}
+watch(() => form.value.lease_id, propose)
 function touch(): void {
   amountTouched.value = true
 }
@@ -92,7 +93,7 @@ async function save(): Promise<void> {
       <FormField id="pay_lease" :help="t('help.payment.lease')" :label="t('billing.lease')" :error="errors.lease_id">
         <Select v-model="form.lease_id" input-id="pay_lease" :options="leases" option-label="label" option-value="value" :placeholder="t('payments.chooseLease')" class="w-full" />
       </FormField>
-      <div class="grid gap-4 md:grid-cols-2">
+      <div class="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <FormField
           id="pay_amount" :help="t('help.payment.amount')" :label="t('payments.amount')" :error="errors.amount_cents"
           :hint="owed != null ? t('payments.owed', { amount: money(owed) }) : undefined"
@@ -103,13 +104,13 @@ async function save(): Promise<void> {
           </div>
         </FormField>
         <FormField id="pay_on" :help="t('help.payment.paidOn')" :label="t('payments.paidOn')" :error="errors.paid_on">
-          <DayInput id="pay_on" v-model="form.paid_on" :invalid="!!errors.paid_on" />
+          <DayInput id="pay_on" v-model="form.paid_on" :invalid="!!errors.paid_on" fluid />
         </FormField>
         <FormField id="pay_method" :help="t('help.payment.method')" :label="t('payments.methodLabel')" :error="errors.method">
           <Select v-model="form.method" input-id="pay_method" :options="methods" option-label="label" option-value="value" class="w-full" />
         </FormField>
         <FormField id="pay_reference" :help="t('help.payment.reference')" :label="`${t('payments.reference')} (${t('common.optional')})`" :error="errors.reference">
-          <InputText id="pay_reference" v-model="form.reference" :placeholder="t('payments.referencePlaceholder')" />
+          <InputText id="pay_reference" v-model="form.reference" :placeholder="t('payments.referencePlaceholder')" class="w-full" />
         </FormField>
       </div>
       <div class="flex items-center gap-2">

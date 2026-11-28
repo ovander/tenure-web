@@ -17,14 +17,16 @@ import { useProblemForm } from '@/app/form'
 import { useAssets, type Diagnostic, type DiagnosticInput } from './store'
 import { t, type Key } from '@/i18n'
 
-const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null }>()
+// box: a box has no DPE, so no kind is proposed for it; the owner picks the
+// one the lease rules ask (an ERP).
+const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null; box?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const store = useAssets()
 const toast = useToast()
 const visible = ref(true)
 const d = props.diagnostic
 const form = reactive<DiagnosticInput>({
-  kind: d?.kind ?? 'dpe',
+  kind: d?.kind ?? (props.box ? (undefined as unknown as DiagnosticInput['kind']) : 'dpe'),
   done_on: d?.done_on || undefined,
   valid_until: d?.valid_until || undefined,
   result: d?.result ?? '',

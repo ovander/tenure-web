@@ -8,6 +8,7 @@ import { t } from '@/i18n'
 import { date } from '@/i18n/format'
 import { useLatest } from '@/lib/async'
 import { getNext, type NextView } from './overview'
+import { itemKey as calendarKey } from '@/features/calendar/calendar'
 import { useSubjects } from './subjects'
 import OverviewItem from './OverviewItem.vue'
 
@@ -28,6 +29,13 @@ async function load(): Promise<void> {
 onMounted(load)
 watch(() => [props.leaseId, props.assetId], load)
 const actions = computed(() => view.value?.actions ?? [])
+// What the next date is: the calendar's own words for its kind.
+const nextDate = computed(() => {
+  const n = view.value?.next_date
+  if (!n?.on) return ''
+  const k = calendarKey({ kind: n.kind as never, ref: n.ref })
+  return t('next.dateWhat', { on: date(n.on), what: t(k.key, k.params) })
+})
 const shown = computed(() => (open.value ? actions.value : actions.value.slice(0, 1)))
 </script>
 
@@ -40,7 +48,7 @@ const shown = computed(() => (open.value ? actions.value : actions.value.slice(0
     </ul>
     <p v-else class="px-4 py-2 text-sm text-slate-600" data-test="next-step-none">{{ t(leaseId ? 'next.noneLease' : 'next.noneAsset') }}</p>
     <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm text-slate-600">
-      <span v-if="view.next_date?.on" data-test="next-step-date">{{ t('next.date', { on: date(view.next_date.on) }) }}</span>
+      <span v-if="nextDate" data-test="next-step-date">{{ nextDate }}</span>
       <Button v-if="actions.length > 1" :label="open ? t('next.less') : t('next.others', { n: actions.length - 1 })" size="small" text data-test="next-more" @click="open = !open" />
     </div>
   </section>

@@ -18698,6 +18698,11 @@ export interface components {
             amount_cents?: number;
             asset_id?: string;
             days?: number;
+            /**
+             * @description Diagnostic is the diagnostic kind a blocker is about.
+             * @enum {string}
+             */
+            diagnostic?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
             document_id?: string;
             /** @enum {string} */
             kind?: "blocker" | "contract_generate" | "contract_upload" | "activate" | "exit_inventory" | "deposit_settle" | "close" | "lease_create" | "diagnostic_missing" | "layout" | "rent_call_missing" | "payment_overdue" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
@@ -18712,6 +18717,11 @@ export interface components {
             amount_cents?: number;
             asset_id?: string;
             days?: number;
+            /**
+             * @description Diagnostic is the diagnostic kind a blocker is about (lease_blocked).
+             * @enum {string}
+             */
+            diagnostic?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
             document_id?: string;
             /** @enum {string} */
             kind?: "rent_call_missing" | "job_failed" | "payment_overdue" | "bank_line_stale" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
