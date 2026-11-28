@@ -803,3 +803,24 @@ Settings › Profil links to it in a « Double authentification » section, and 
 opens a dialog with the same link instead of the sign-in to Socrate (opened in a new tab). The
 link is one element (a link styled as a button, no button inside a link), and only an absolute
 `https:` address is linked: anything else is no link, and the text is shown without a button.
+
+**Q-W46 S01 as the month cockpit, getting started and next steps — Provisional (#117).**
+RENT-FE-001 §4b and §4c (tenure-api Q-139, Q-140). Every rule is the API's:
+- **S01** is built on `GET /overview/month`: the five steps (state in words, counts, one
+  action), « {mois} est à jour », and the anomalies by severity, each with its words (« Bloquant »,
+  « À traiter », « À surveiller ») and a link to its screen. A failed job run has no screen of its
+  own: it is listed without a link, and the job runs below say more.
+- **The period** is in the URL (`/?period=YYYY-MM`). The arrows move it; a malformed one is the
+  current month. Only the latest answer is shown (`useLatest`).
+- **The old to-dos computed in the browser are removed.** The leases' own next dates stay only
+  as the fallback when the calendar cannot be read (an accountant).
+- **« Bien démarrer »** (`GET /overview/setup`) is asked for the owner role only. It is shown
+  while a required item is not done, each item linking where it is done. « Masquer » hides it
+  for the tab's session only, not for good in the browser as RENT-FE-001 §4c says: the app keeps
+  nothing durable in the browser (`sessionStorage` only, CONTRIBUTING). « Revoir la mise en
+  route » shows it again.
+- **« Prochaine étape »** (`GET /overview/next`) sits at the top of the asset and lease
+  overviews: the first action, « et N autres » for the rest, or « Rien à faire » with the next
+  date.
+- **Blocker words** are tenure's own titles of its lease rules, kept in `fr.json` and `en.json`
+  under `blocker.<type>`. An unknown type reads « un point reste à régler ».

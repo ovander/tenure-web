@@ -11563,6 +11563,177 @@
                 }
             }
         },
+        "/overview/month": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Where a period stands and what is wrong (RENT-FE-001 §4b, Q-139), read only, for every role of the scope. Five steps in order (rent_calls, payments, receipts, bank, recovery), each with its state and counts; the anomalies by severity (blocking, to_act, to_watch), then since when. The rent calls, payments and receipts are the period's; the bank, the recovery and the anomalies stand as of today, except the missing rent calls, which are the period's. The thresholds come from legal_params (overview.cockpit). The period is the current month in Europe/Paris by default.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "overview"
+                ],
+                "summary": "The month cockpit",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "period, YYYY-MM",
+                        "name": "period",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "owner scope",
+                        "name": "X-Owner-Scope",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/overview.View"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/overview/next": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The next actions on one lease (lease_id) or one asset (asset_id), one of the two (RENT-FE-001 §4c, Q-140), read only, for every role of the scope, the first one first: a draft's blockers, its contract and its activation; a running lease's anomalies (the month cockpit's rules), its exit inventory under notice; an ended lease's deposit, then its closing; an asset's diagnostics, regularisations, a lease to create, its layout. With the next calendar date. An id outside the scope is 404.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "overview"
+                ],
+                "summary": "Next steps on a lease or an asset",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "a lease",
+                        "name": "lease_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "an asset",
+                        "name": "asset_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "owner scope",
+                        "name": "X-Owner-Scope",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/overview.NextView"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/overview/setup": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The « Bien démarrer » checklist of the active scope (RENT-FE-001 §4c, Q-140), for its owner only (403 otherwise): nine required items in the order a lease is set up (profile, asset, diagnostics, lease, ready, contract, entry_inventory, activation, rent_call), associates for an SCI, the bank optional; each done or not, with the first asset or lease concerned and what is missing (ref). Computed, never stored: complete once every required item is done.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "overview"
+                ],
+                "summary": "Getting started",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "owner scope",
+                        "name": "X-Owner-Scope",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/overview.SetupView"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/problem.Body"
+                        }
+                    }
+                }
+            }
+        },
         "/params": {
             "get": {
                 "security": [
@@ -20672,6 +20843,279 @@
                 },
                 "notes": {
                     "type": "string"
+                }
+            }
+        },
+        "overview.Action": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "asset_id": {
+                    "type": "string"
+                },
+                "days": {
+                    "type": "integer"
+                },
+                "document_id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "blocker",
+                        "contract_generate",
+                        "contract_upload",
+                        "activate",
+                        "exit_inventory",
+                        "deposit_settle",
+                        "close",
+                        "lease_create",
+                        "diagnostic_missing",
+                        "layout",
+                        "rent_call_missing",
+                        "payment_overdue",
+                        "receipt_missing",
+                        "irl_revision_due",
+                        "regularisation_due",
+                        "inventory_missing",
+                        "diagnostic_expiring",
+                        "deposit_deadline",
+                        "lease_blocked",
+                        "payment_unmatched",
+                        "lease_warning"
+                    ]
+                },
+                "lease_id": {
+                    "type": "string"
+                },
+                "ref": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "string",
+                    "enum": [
+                        "blocking",
+                        "to_act",
+                        "to_watch"
+                    ]
+                },
+                "since": {
+                    "type": "string",
+                    "format": "date"
+                }
+            }
+        },
+        "overview.Anomaly": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "asset_id": {
+                    "type": "string"
+                },
+                "days": {
+                    "type": "integer"
+                },
+                "document_id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "rent_call_missing",
+                        "job_failed",
+                        "payment_overdue",
+                        "bank_line_stale",
+                        "receipt_missing",
+                        "irl_revision_due",
+                        "regularisation_due",
+                        "inventory_missing",
+                        "diagnostic_expiring",
+                        "deposit_deadline",
+                        "lease_blocked",
+                        "payment_unmatched",
+                        "lease_warning"
+                    ]
+                },
+                "lease_id": {
+                    "type": "string"
+                },
+                "ref": {
+                    "type": "string"
+                },
+                "severity": {
+                    "type": "string",
+                    "enum": [
+                        "blocking",
+                        "to_act",
+                        "to_watch"
+                    ]
+                },
+                "since": {
+                    "type": "string",
+                    "format": "date"
+                }
+            }
+        },
+        "overview.DateItem": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "on": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "ref": {
+                    "type": "string"
+                }
+            }
+        },
+        "overview.Item": {
+            "type": "object",
+            "properties": {
+                "asset_id": {
+                    "type": "string"
+                },
+                "diagnostic": {
+                    "type": "string",
+                    "enum": [
+                        "dpe",
+                        "erp",
+                        "electricity",
+                        "gas",
+                        "lead",
+                        "asbestos"
+                    ]
+                },
+                "done": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": "string",
+                    "enum": [
+                        "profile",
+                        "asset",
+                        "diagnostics",
+                        "lease",
+                        "ready",
+                        "contract",
+                        "entry_inventory",
+                        "activation",
+                        "rent_call",
+                        "associates",
+                        "bank"
+                    ]
+                },
+                "lease_id": {
+                    "type": "string"
+                },
+                "optional": {
+                    "type": "boolean"
+                },
+                "ref": {
+                    "description": "Ref is the type of what is missing (a blocker's type); Diagnostic\nthe diagnostic kind it is about, for the diagnostics item.",
+                    "type": "string"
+                }
+            }
+        },
+        "overview.NextView": {
+            "type": "object",
+            "properties": {
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/overview.Action"
+                    }
+                },
+                "next_date": {
+                    "$ref": "#/definitions/overview.DateItem"
+                }
+            }
+        },
+        "overview.SetupView": {
+            "type": "object",
+            "properties": {
+                "complete": {
+                    "type": "boolean"
+                },
+                "done": {
+                    "type": "integer"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/overview.Item"
+                    }
+                },
+                "required": {
+                    "type": "integer"
+                }
+            }
+        },
+        "overview.StepView": {
+            "type": "object",
+            "properties": {
+                "counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "key": {
+                    "type": "string",
+                    "enum": [
+                        "rent_calls",
+                        "payments",
+                        "receipts",
+                        "bank",
+                        "recovery"
+                    ]
+                },
+                "on": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "done",
+                        "to_do",
+                        "waiting",
+                        "nothing"
+                    ]
+                }
+            }
+        },
+        "overview.View": {
+            "type": "object",
+            "properties": {
+                "anomalies": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/overview.Anomaly"
+                    }
+                },
+                "period": {
+                    "type": "string",
+                    "example": "2026-11"
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/overview.StepView"
+                    }
+                },
+                "today": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "up_to_date": {
+                    "type": "boolean"
                 }
             }
         },

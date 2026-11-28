@@ -59,9 +59,15 @@ test('a request is recorded, warned on the home, then decided line by line into 
   await expect(c.getByTestId('completion-line').nth(0)).toContainText('Bon état')
   await expect(c.getByTestId('completion-line').nth(0)).toContainText('État d’usage')
 
-  // The home lists the pending request.
+  // The home lists the pending request: the cockpit's lease_warning, as
+  // tenure-api serves it (Q-140), opens the lease's inventories.
+  const month = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Paris' }).format(new Date()).slice(0, 7)
+  await page.request.post('/__mock/state', { data: { overviewMonth: { [month]: { up_to_date: false, anomalies: [
+    { kind: 'lease_warning', severity: 'to_watch', lease_id: 'l1', ref: 'inventory/completion-pending', since: iso, days: 0 }] } } } })
   await page.goto('/')
   await expect(page.getByText('Une demande de complément de l’état des lieux d’entrée attend votre décision.')).toBeVisible()
+  await page.getByTestId('anomalies').getByTestId('item-link').click()
+  await expect(page).toHaveURL(/\/leases\/l1\/inventories$/)
   await page.goto('/leases/l1/inventories')
   await expect(page.getByTestId('tab-pending')).toHaveText('1 demande(s) à trancher')
   await page.getByTestId('open-completions').click()

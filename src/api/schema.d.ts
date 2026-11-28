@@ -13256,6 +13256,221 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/overview/month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The month cockpit
+         * @description Where a period stands and what is wrong (RENT-FE-001 §4b, Q-139), read only, for every role of the scope. Five steps in order (rent_calls, payments, receipts, bank, recovery), each with its state and counts; the anomalies by severity (blocking, to_act, to_watch), then since when. The rent calls, payments and receipts are the period's; the bank, the recovery and the anomalies stand as of today, except the missing rent calls, which are the period's. The thresholds come from legal_params (overview.cockpit). The period is the current month in Europe/Paris by default.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description period, YYYY-MM */
+                    period?: string;
+                };
+                header?: {
+                    /** @description owner scope */
+                    "X-Owner-Scope"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["overview.View"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overview/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Next steps on a lease or an asset
+         * @description The next actions on one lease (lease_id) or one asset (asset_id), one of the two (RENT-FE-001 §4c, Q-140), read only, for every role of the scope, the first one first: a draft's blockers, its contract and its activation; a running lease's anomalies (the month cockpit's rules), its exit inventory under notice; an ended lease's deposit, then its closing; an asset's diagnostics, regularisations, a lease to create, its layout. With the next calendar date. An id outside the scope is 404.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description an asset */
+                    asset_id?: string;
+                    /** @description a lease */
+                    lease_id?: string;
+                };
+                header?: {
+                    /** @description owner scope */
+                    "X-Owner-Scope"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["overview.NextView"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overview/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Getting started
+         * @description The « Bien démarrer » checklist of the active scope (RENT-FE-001 §4c, Q-140), for its owner only (403 otherwise): nine required items in the order a lease is set up (profile, asset, diagnostics, lease, ready, contract, entry_inventory, activation, rent_call), associates for an SCI, the bank optional; each done or not, with the first asset or lease concerned and what is missing (ref). Computed, never stored: complete once every required item is done.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description owner scope */
+                    "X-Owner-Scope"?: string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["overview.SetupView"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/params": {
         parameters: {
             query?: never;
@@ -18478,6 +18693,85 @@ export interface components {
             /** Format: date */
             done_on?: string;
             notes?: string;
+        };
+        "overview.Action": {
+            amount_cents?: number;
+            asset_id?: string;
+            days?: number;
+            document_id?: string;
+            /** @enum {string} */
+            kind?: "blocker" | "contract_generate" | "contract_upload" | "activate" | "exit_inventory" | "deposit_settle" | "close" | "lease_create" | "diagnostic_missing" | "layout" | "rent_call_missing" | "payment_overdue" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
+            lease_id?: string;
+            ref?: string;
+            /** @enum {string} */
+            severity?: "blocking" | "to_act" | "to_watch";
+            /** Format: date */
+            since?: string;
+        };
+        "overview.Anomaly": {
+            amount_cents?: number;
+            asset_id?: string;
+            days?: number;
+            document_id?: string;
+            /** @enum {string} */
+            kind?: "rent_call_missing" | "job_failed" | "payment_overdue" | "bank_line_stale" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
+            lease_id?: string;
+            ref?: string;
+            /** @enum {string} */
+            severity?: "blocking" | "to_act" | "to_watch";
+            /** Format: date */
+            since?: string;
+        };
+        "overview.DateItem": {
+            kind?: string;
+            /** Format: date */
+            on?: string;
+            ref?: string;
+        };
+        "overview.Item": {
+            asset_id?: string;
+            /** @enum {string} */
+            diagnostic?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
+            done?: boolean;
+            /** @enum {string} */
+            key?: "profile" | "asset" | "diagnostics" | "lease" | "ready" | "contract" | "entry_inventory" | "activation" | "rent_call" | "associates" | "bank";
+            lease_id?: string;
+            optional?: boolean;
+            /**
+             * @description Ref is the type of what is missing (a blocker's type); Diagnostic
+             *     the diagnostic kind it is about, for the diagnostics item.
+             */
+            ref?: string;
+        };
+        "overview.NextView": {
+            actions?: components["schemas"]["overview.Action"][];
+            next_date?: components["schemas"]["overview.DateItem"];
+        };
+        "overview.SetupView": {
+            complete?: boolean;
+            done?: number;
+            items?: components["schemas"]["overview.Item"][];
+            required?: number;
+        };
+        "overview.StepView": {
+            counts?: {
+                [key: string]: number;
+            };
+            /** @enum {string} */
+            key?: "rent_calls" | "payments" | "receipts" | "bank" | "recovery";
+            /** Format: date */
+            on?: string;
+            /** @enum {string} */
+            state?: "done" | "to_do" | "waiting" | "nothing";
+        };
+        "overview.View": {
+            anomalies?: components["schemas"]["overview.Anomaly"][];
+            /** @example 2026-11 */
+            period?: string;
+            steps?: components["schemas"]["overview.StepView"][];
+            /** Format: date */
+            today?: string;
+            up_to_date?: boolean;
         };
         "params.Entry": {
             /** Format: date */
