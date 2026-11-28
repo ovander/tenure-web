@@ -800,4 +800,6 @@ tenure v0.1.40 showed screens that misled the owner:
 with a second factor, turned on at Socrate's `/account/security`. The app takes that address
 from `GET /bff/session` (`account_security_url`, tenure-api #270), never from its own code:
 Settings › Profil links to it in a « Double authentification » section, and `auth/mfa-required`
-opens a dialog with the same link instead of the sign-in to Socrate (opened in a new tab).
+opens a dialog with the same link instead of the sign-in to Socrate (opened in a new tab). The
+link is one element (a link styled as a button, no button inside a link), and only an absolute
+`https:` address is linked: anything else is no link, and the text is shown without a button.

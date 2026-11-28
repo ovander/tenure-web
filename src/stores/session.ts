@@ -32,7 +32,10 @@ export const useSession = defineStore('session', () => {
   const activeOwnerId = ref<string | undefined>()
   const stepUpPending = ref(false)
   const mfaRequired = ref(false)
-  const accountSecurityUrl = computed(() => session.value?.account_security_url ?? '')
+  // The link to Socrate's second factor page, as the session gives it: only an
+  // https URL is kept, anything else (missing, relative, javascript:, http:) is
+  // no link at all, and the screens then show the text without a button.
+  const accountSecurityUrl = computed(() => safeHttps(session.value?.account_security_url))
 
   const scopes = computed<Scope[]>(() => me.value?.scopes ?? [])
   const active = computed<Scope | undefined>(
@@ -92,3 +95,14 @@ export const useSession = defineStore('session', () => {
 
   return { session, me, scopes, active, role, canWrite, isSCI, displayName, stepUpPending, mfaRequired, accountSecurityUrl, load, refreshMe, selectScope, logout }
 })
+
+/** safeHttps returns the URL when it is an absolute https URL, '' otherwise. */
+export function safeHttps(raw: string | undefined): string {
+  if (!raw) return ''
+  try {
+    const u = new URL(raw)
+    return u.protocol === 'https:' ? u.href : ''
+  } catch {
+    return ''
+  }
+}

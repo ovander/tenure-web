@@ -121,5 +121,18 @@ test('the profile links to Socrate’s two-factor page', async ({ page }) => {
   await expect(page.getByTestId('mfa-section')).toContainText('Double authentification')
   await expect(link).toHaveAttribute('href', 'https://socrate.example.test/account/security')
   await expect(link).toHaveAttribute('target', '_blank')
+  // One interactive element: the link itself, no button inside it.
+  expect(await link.evaluate((el) => el.tagName)).toBe('A')
+  await expect(link.locator('button')).toHaveCount(0)
   expect(violations).toEqual([])
+})
+
+// A URL that is not https is not linked (javascript: here).
+test('the profile shows no two-factor link for a URL that is not https', async ({ page }) => {
+  await mock(page)
+  await page.request.post('/__mock/state', { data: { accountSecurityUrl: 'javascript:alert(1)' } })
+  await page.goto('/settings/profile')
+  await expect(page.getByTestId('sci-section')).toBeVisible()
+  await expect(page.getByTestId('mfa-section')).toHaveCount(0)
+  await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0)
 })

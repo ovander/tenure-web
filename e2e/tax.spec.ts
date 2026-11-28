@@ -141,7 +141,10 @@ test('a sign-in without a second factor says MFA is needed, without looping to S
   // A dialog says so and links to Socrate's second factor page (tenure-api #270).
   const dialog = page.getByTestId('mfa-required')
   await expect(dialog).toContainText('Double authentification requise')
-  await expect(dialog.getByTestId('mfa-link')).toHaveAttribute('href', 'https://socrate.example.test/account/security')
+  const link = dialog.getByTestId('mfa-link')
+  await expect(link).toHaveAttribute('href', 'https://socrate.example.test/account/security')
+  expect(await link.evaluate((el) => el.tagName)).toBe('A')
+  await expect(link.locator('button')).toHaveCount(0)
   await expect(page.getByTestId('step-up')).toHaveCount(0)
   expect((await requests(page)).filter((r) => r.path === '/bff/login')).toHaveLength(0)
   expect(violations).toEqual([])
