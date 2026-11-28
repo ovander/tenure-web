@@ -181,4 +181,10 @@ test('the next date names its diagnostic, and the asset card reloads after a dia
   await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Enregistrer' }).click()
   await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
   await expect.poll(asked).toBeGreaterThan(before)
+  // A cancelled dialog changes nothing: no reload.
+  const after = await asked()
+  await page.getByTestId('add-diagnostic').click()
+  await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  expect(await asked()).toBe(after)
 })

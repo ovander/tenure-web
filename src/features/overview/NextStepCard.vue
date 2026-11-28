@@ -38,7 +38,10 @@ const nextDate = computed(() => {
   if (!n.kind) return t('next.dateOnly', { on: date(n.on) })
   const k = calendarKey({ kind: n.kind as never, ref: n.ref })
   // The calendar names a diagnostic by its kind (diag.kind.*), as its list does.
-  const params = n.kind === 'diagnostic_expiry' && n.ref ? { ...k.params, what: t(`diag.kind.${n.ref}` as Key) } : k.params
+  const diagKey = `diag.kind.${n.ref}` as Key
+  // A kind with no words of its own reads as tenure sends it, never as a key.
+  const diagName = t(diagKey) === diagKey ? (n.ref ?? '') : t(diagKey)
+  const params = n.kind === 'diagnostic_expiry' && n.ref ? { ...k.params, what: diagName } : k.params
   const what = t(k.key, params)
   // A kind the calendar has no words for shows the date alone, never a key.
   return what === k.key ? t('next.dateOnly', { on: date(n.on) }) : t('next.dateWhat', { on: date(n.on), what })

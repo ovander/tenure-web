@@ -20,7 +20,7 @@ import { t, type Key } from '@/i18n'
 // box: a box has no DPE, so no kind is proposed for it; the owner picks the
 // one the lease rules ask (an ERP).
 const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null; box?: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
 const store = useAssets()
 const toast = useToast()
 const visible = ref(true)
@@ -59,6 +59,7 @@ async function save(): Promise<void> {
     : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
   if (await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))) {
     toast.add({ severity: 'success', summary: t('common.saved'), life: 3000 })
+    emit('saved')
     close()
   }
 }
