@@ -878,3 +878,10 @@ rehearsal of tenure-api's `docs/gates/phase-1.md` found these, fixed as follows:
 échéance(s), depuis {jours} jour(s) », from its `count` and its oldest due date, and links to
 the lease's billing tab. The same words show on the asset's « Prochaine étape » card, for each
 lease covering the asset.
+**Q-W51 The deposit's receipt — Answered 2026-11-29 (#127).** tenure-api records the deposit's
+receipt as a dated fact (Q-143). The deposit screen shows « Dépôt prévu au bail » apart from
+what was received (« 700,00 € versé le … »), or « Pas encore encaissé » with « Encaisser le
+dépôt », which opens the deposit guarantee's dialog (a new one if none is held) with its
+receipt date and method. The guarantees list shows the receipt under the deposit's amount; a
+deposit recorded before the receipt was dated reads « encaissé (date non renseignée) ». The
+cockpit's `deposit_not_received` opens the lease's guarantees.

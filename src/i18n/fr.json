@@ -2054,5 +2054,17 @@
   "next.dateOnly": "Prochaine date : {on}",
   "period.week": "semaine {week} de {year}",
   "docs.class.partial_receipt": "Reçu partiel",
-  "recon.noLease": "Aucun bail ne couvre cet exercice : il n’y a pas de décompte à émettre. Les charges de la vacance restent à votre charge."
+  "recon.noLease": "Aucun bail ne couvre cet exercice : il n’y a pas de décompte à émettre. Les charges de la vacance restent à votre charge.",
+  "deposit.planned": "Dépôt prévu au bail",
+  "deposit.receivedOn": "{amount} versé le {date}",
+  "deposit.notReceived": "Pas encore encaissé",
+  "deposit.receive": "Encaisser le dépôt",
+  "guarantee.receivedOn": "Encaissé le",
+  "guarantee.receivedAt": "encaissé le {date}",
+  "guarantee.notReceived": "pas encore encaissé",
+  "guarantee.receivedLegacy": "encaissé (date non renseignée)",
+  "help.guarantee.receivedOn": "Le jour où le dépôt a été reçu. Le journal l’inscrit à cette date ; laissez vide tant qu’il n’est pas reçu.",
+  "help.guarantee.receivedMethod": "Comment le dépôt a été versé.",
+  "overview.kind.deposit_not_received": "{subject} : dépôt de garantie non encaissé ({amount} à recevoir).",
+  "deposit.receivedUndated": "{amount} versé (date non renseignée)"
 }

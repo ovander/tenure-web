@@ -30,7 +30,8 @@ export function depositRoutes(ctx) {
   function statement(l, f, b) {
     if (!f.exit || f.exit.state !== 'issued' || !f.exit.keys_returned_on)
       return { error: { type: 'inventory/settlement-unavailable', status: 409, title: 'La restitution suit l’état des lieux de sortie émis, avec la date de remise des clés.' } }
-    const deposit = l.deposit_cents ?? 0
+    // The statement starts from what was received (tenure-api Q-143).
+    const deposit = (state.guarantees ?? []).filter((g) => g.lease_id === l.id && g.kind === 'deposit' && (g.received_on || g.received_legacy)).reduce((n, g) => n + (g.amount_cents ?? 0), 0)
     if (b.release) {
       const first = f.d.statements.find((s) => s.kind === 'initial')
       if (!first?.holdback_cents) return { error: { type: 'inventory/settlement-unavailable', status: 409, title: 'Aucune provision à libérer.' } }
@@ -53,7 +54,15 @@ export function depositRoutes(ctx) {
     const first = f.d.statements.find((s) => s.kind === 'initial')
     const next = !first ? (f.exit?.state === 'issued' && f.exit.keys_returned_on ? 'initial' : 'wait_exit')
       : first.holdback_cents && !f.d.statements.some((s) => s.kind === 'release') ? 'release' : 'done'
-    const v = { lease_id: l.id, deposit_cents: l.deposit_cents ?? 0, rent_cents: l.rent_cents, collective_building: f.collective, grid: f.grid,
+    // What was received of the deposit: its deposit guarantees with a receipt
+    // date (tenure-api Q-143).
+    const got = (state.guarantees ?? []).filter((g) => g.lease_id === l.id && g.kind === 'deposit' && (g.received_on || g.received_legacy))
+    // A legacy deposit reads as received on its lease's start once the lease
+    // runs, as tenure-api's DepositLease does.
+    const on = (g) => g.received_on ?? (g.received_legacy && l.state !== 'draft' ? (g.valid_from ?? l.start_on) : undefined)
+    const counted = got.filter(on)
+    const received = { received_cents: counted.reduce((n, g) => n + (g.amount_cents ?? 0), 0), received_on: counted.map(on).sort()[0] }
+    const v = { lease_id: l.id, deposit_cents: l.deposit_cents ?? 0, ...received, rent_cents: l.rent_cents, collective_building: f.collective, grid: f.grid,
       exit_inventory_id: f.exit?.id, flagged: (f.cmp?.items ?? []).filter((r) => r.result === 'worse' || r.result === 'missing'),
       missing_keys: (f.cmp?.keys ?? []).filter((k) => k.result === 'missing'), deductions: f.d.deductions, next, statements: f.d.statements }
     if (next === 'initial' || next === 'release') v.preview = statement(l, f, { release: next === 'release' }).st
