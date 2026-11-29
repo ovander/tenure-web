@@ -840,3 +840,18 @@ RENT-FE-001 §4b and §4c (tenure-api Q-139, Q-140). Every rule is the API's:
   - the counts keep « (s) » (no plural rules in the dictionary yet);
   - an asset's card shows the asset's own steps, its leases' being on the lease cards;
   - the cockpit's bank, recovery and anomalies stand as of today on any month (tenure-api Q-139).
+
+**Q-W48 Retest findings (v0.34.1) — Provisional (#121).** The second browser test of the cockpit:
+- **Dialogs shifted sideways** as the focus moved: a hidden help tip (`invisible`, 288 px wide)
+  was still laid out past the dialog's edge, and a date field's calendar button overflowed its
+  column. Now:
+  - a hidden tip takes no room (display none) and a shown one stays within the viewport;
+  - a date field fits its column;
+  - a dialog's grid columns can shrink;
+  - a dialog's content never scrolls sideways.
+
+  This covers every dialog, not only the two reported.
+- **The next date names its diagnostic** as the calendar's list does (« État des risques
+  (ERP) », not « erp »).
+- **The asset's « Prochaine étape » card reloads** once a diagnostic is saved.
+- **« Choisissez le diagnostic. »** goes once a kind is chosen.

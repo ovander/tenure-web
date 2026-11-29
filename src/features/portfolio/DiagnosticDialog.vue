@@ -2,7 +2,7 @@
 // Add or edit a diagnostic of a dwelling (RENT-SPEC-002): kind, date done,
 // validity stated by the report, result (the class for a DPE), or the reason
 // it is not required. The legal validity is applied by the API.
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Dialog from 'primevue/dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
@@ -20,7 +20,7 @@ import { t, type Key } from '@/i18n'
 // box: a box has no DPE, so no kind is proposed for it; the owner picks the
 // one the lease rules ask (an ERP).
 const props = defineProps<{ assetId: string; diagnostic: Diagnostic | null; box?: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; saved: [] }>()
 const store = useAssets()
 const toast = useToast()
 const visible = ref(true)
@@ -43,6 +43,14 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
   await store.loadDiagnostics(props.assetId)
 })
 
+// A kind chosen clears its error, as the owner fixed what was asked, and the
+// banner with it once no field error is left.
+watch(() => form.kind, (k) => {
+  if (!k || !errors.value.kind) return
+  errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
+  if (!Object.keys(errors.value).length) summary.value = ''
+})
+
 async function save(): Promise<void> {
   const kind = form.kind
   if (!kind) {
@@ -52,7 +60,11 @@ async function save(): Promise<void> {
   const body: DiagnosticInput = notRequired.value
     ? { kind, not_required_reason: form.not_required_reason }
     : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
-  if (await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))) {
+  const ok = await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))
+  // The write may have gone through even when the list's reload after it
+  // failed: the asset's next steps reload either way.
+  emit('saved')
+  if (ok) {
     toast.add({ severity: 'success', summary: t('common.saved'), life: 3000 })
     close()
   }

@@ -19,3 +19,14 @@ body {
 .amount.negative {
   color: #dc2626;
 }
+
+/* A dialog's content never scrolls sideways: a field or a tip wider than the
+   window would otherwise shift every label as the focus moves (Q-W48). The
+   columns of its grids can shrink below their content's width, so a field
+   fits its column instead of pushing past the edge. */
+.p-dialog-content {
+  overflow-x: clip;
+}
+.p-dialog-content .grid > * {
+  min-width: 0;
+}

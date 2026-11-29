@@ -2,6 +2,8 @@
 // A help tip beside a field label: what is asked and why. Shown on hover and
 // on keyboard focus, read by screen readers through aria-describedby. CSS
 // only, so nothing writes a style attribute the CSP would refuse (Q-W1).
+// Hidden, it takes no room (display none, not visibility): a tip wider than a
+// dialog's edge made the dialog scroll sideways as the focus moved (Q-W48).
 defineProps<{ id: string; text: string }>()
 </script>
 
@@ -13,7 +15,7 @@ defineProps<{ id: string; text: string }>()
     <span
       :id="`${id}-help`"
       role="tooltip"
-      class="invisible absolute bottom-full left-1/2 z-50 mb-2 w-72 -translate-x-1/2 rounded-md bg-slate-800 px-3 py-2 text-xs font-normal leading-5 text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+      class="absolute bottom-full left-1/2 z-50 mb-2 hidden w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md bg-slate-800 px-3 py-2 text-xs font-normal leading-5 text-white shadow-lg group-focus-within:block group-hover:block"
       :data-test="`help-text-${id}`"
     >{{ text }}</span>
   </span>
