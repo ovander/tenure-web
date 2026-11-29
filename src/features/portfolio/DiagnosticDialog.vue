@@ -6,6 +6,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import Dialog from 'primevue/dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
+import InputNumber from 'primevue/inputnumber'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ToggleSwitch from 'primevue/toggleswitch'
@@ -13,6 +14,7 @@ import { useToast } from 'primevue/usetoast'
 import FormField from '@/components/FormField.vue'
 import HelpTip from '@/components/HelpTip.vue'
 import DayInput from '@/components/DayInput.vue'
+import DecimalInput from '@/components/DecimalInput.vue'
 import { useProblemForm } from '@/app/form'
 import { useAssets, type Diagnostic, type DiagnosticInput } from './store'
 import { t, type Key } from '@/i18n'
@@ -32,6 +34,12 @@ const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['
   done_on: d?.done_on || undefined,
   valid_until: d?.valid_until || undefined,
   result: d?.result ?? '',
+  // A DPE's GES class and its estimate of annual energy costs, which a
+  // listing shows (tenure-api Q-144).
+  ges_class: d?.ges_class ?? undefined,
+  energy_cost_low_cents: d?.energy_cost_low_cents ?? undefined,
+  energy_cost_high_cents: d?.energy_cost_high_cents ?? undefined,
+  energy_cost_year: d?.energy_cost_year ?? undefined,
   not_required_reason: d?.not_required_reason ?? '',
 })
 const notRequired = ref(!!d?.not_required_reason)
@@ -46,6 +54,15 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 
 // A kind chosen clears its error, as the owner fixed what was asked, and the
 // banner with it once no field error is left.
+// A DPE of another date is another report: the GES class and estimate of
+// the one it replaces are not carried over unasked (Graphify, #130).
+watch(() => form.done_on, (on) => {
+  if (!d || d.kind !== 'dpe' || on === d.done_on) return
+  form.ges_class = undefined
+  form.energy_cost_low_cents = undefined
+  form.energy_cost_high_cents = undefined
+  form.energy_cost_year = undefined
+})
 watch(() => form.kind, (k) => {
   if (!k || !errors.value.kind) return
   errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
@@ -58,9 +75,30 @@ async function save(): Promise<void> {
     await submit(async () => undefined, { kind: t('diag.kindRequired') })
     return
   }
+  // tenure-api keeps a DPE's GES class and estimate that an update of the
+  // same report does not restate (Q-144): an emptied figure would stay
+  // recorded, so the dialog says it can be corrected, not erased (Graphify,
+  // #130). A new date is another report, which starts without them.
+  if (kind === 'dpe' && d && !notRequired.value && form.done_on === d.done_on) {
+    const kept: Record<string, string> = {}
+    if (d.ges_class && !form.ges_class) kept.ges_class = t('diag.figureKept')
+    if (d.energy_cost_low_cents != null && form.energy_cost_low_cents == null) kept.energy_cost_low_cents = t('diag.figureKept')
+    if (d.energy_cost_high_cents != null && form.energy_cost_high_cents == null) kept.energy_cost_high_cents = t('diag.figureKept')
+    if (d.energy_cost_year != null && form.energy_cost_year == null) kept.energy_cost_year = t('diag.figureKept')
+    if (Object.keys(kept).length) {
+      await submit(async () => undefined, kept)
+      return
+    }
+  }
   const body: DiagnosticInput = notRequired.value
     ? { kind, not_required_reason: form.not_required_reason }
-    : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
+    : {
+        kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined,
+        ...(kind === 'dpe'
+          ? { ges_class: form.ges_class || undefined, energy_cost_low_cents: form.energy_cost_low_cents ?? undefined,
+              energy_cost_high_cents: form.energy_cost_high_cents ?? undefined, energy_cost_year: form.energy_cost_year ?? undefined }
+          : {}),
+      }
   const ok = await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))
   // The write may have gone through even when the list's reload after it
   // failed: the asset's next steps reload either way.
@@ -104,6 +142,22 @@ function close(): void {
           <Select v-if="isDPE" v-model="form.result" input-id="diag_result" :options="dpeClasses" option-label="label" option-value="value" class="w-40" :invalid="!!errors.result" />
           <InputText v-else id="diag_result" v-model="form.result" />
         </FormField>
+        <template v-if="isDPE">
+          <FormField id="diag_ges" :help="t('help.diag.ges')" :label="t('diag.ges')" :error="errors.ges_class">
+            <Select v-model="form.ges_class" input-id="diag_ges" :options="dpeClasses" option-label="label" option-value="value" :show-clear="!d?.ges_class" class="w-40" :invalid="!!errors.ges_class" />
+          </FormField>
+          <div class="grid grid-cols-3 gap-4">
+            <FormField id="diag_cost_low" :help="t('help.diag.energyCost')" :label="t('diag.costLow')" :error="errors.energy_cost_low_cents">
+              <DecimalInput id="diag_cost_low" v-model="form.energy_cost_low_cents" suffix="€" :invalid="!!errors.energy_cost_low_cents" />
+            </FormField>
+            <FormField id="diag_cost_high" :label="t('diag.costHigh')" :error="errors.energy_cost_high_cents">
+              <DecimalInput id="diag_cost_high" v-model="form.energy_cost_high_cents" suffix="€" :invalid="!!errors.energy_cost_high_cents" />
+            </FormField>
+            <FormField id="diag_cost_year" :label="t('diag.costYear')" :error="errors.energy_cost_year">
+              <InputNumber v-model="form.energy_cost_year" input-id="diag_cost_year" :use-grouping="false" :min="1" :invalid="!!errors.energy_cost_year" />
+            </FormField>
+          </div>
+        </template>
       </template>
       <div class="flex justify-end gap-2">
         <Button :label="t('common.cancel')" severity="secondary" text @click="close" />

@@ -6,6 +6,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import InputText from 'primevue/inputtext'
+import InputNumber from 'primevue/inputnumber'
 import Textarea from 'primevue/textarea'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
@@ -91,6 +92,9 @@ async function save(): Promise<void> {
         </FormField>
         <FormField v-if="form.kind !== 'box'" id="surface" :help="t('help.asset.surface')" :label="t('form.surface')" :error="errors.surface_hundredths_m2">
           <DecimalInput id="surface" v-model="form.surface_hundredths_m2" suffix="m²" :invalid="!!errors.surface_hundredths_m2" @invalid-input="(b) => (badNumber.surface = b)" />
+        </FormField>
+        <FormField v-if="form.kind !== 'box'" id="main_rooms" :help="t('help.asset.mainRooms')" :label="t('form.mainRooms')" :error="errors.main_rooms">
+          <InputNumber v-model="form.main_rooms" input-id="main_rooms" :min="1" :max="99" :use-grouping="false" :invalid="!!errors.main_rooms" />
         </FormField>
         <FormField v-else id="parent" :help="t('help.asset.parent')" :label="t('form.parent')" :error="errors.parent_asset_id">
           <Select v-model="parent" input-id="parent" :options="parents" option-label="label" option-value="value" :invalid="!!errors.parent_asset_id" />

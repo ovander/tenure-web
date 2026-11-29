@@ -72,7 +72,13 @@ async function receive(): Promise<void> {
 }
 async function received(): Promise<void> {
   receiving.value = undefined
-  await reload()
+  // The receipt is saved; a failed reload says so instead of showing the
+  // deposit as it was (carried from #128).
+  try {
+    await reload()
+  } catch (e) {
+    summary.value = e instanceof ApiError ? e.problem.title ?? t('error.title') : t('error.network')
+  }
 }
 const settled = computed(() => (dep.value?.statements?.length ?? 0) > 0)
 const canWrite = computed(() => s.canWrite && !settled.value)
