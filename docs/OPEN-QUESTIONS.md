@@ -872,3 +872,9 @@ rehearsal of tenure-api's `docs/gates/phase-1.md` found these, fixed as follows:
 - **Small words**: « Ajouter » a diagnostic presets no kind (it may be for any missing one); a
   new charge belongs to the exercise the ledger shows; a settlement reads lower-case after its
   comma.
+
+**Q-W50 Overdue rent per lease — Answered 2026-11-29 (#125).** tenure-api groups
+`payment_overdue` by lease (Q-142): the item reads « {sujet} : {montant} en retard sur {n}
+échéance(s), depuis {jours} jour(s) », from its `count` and its oldest due date, and links to
+the lease's billing tab. The same words show on the asset's « Prochaine étape » card, for each
+lease covering the asset.

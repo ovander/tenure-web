@@ -18702,6 +18702,8 @@ export interface components {
         "overview.Action": {
             amount_cents?: number;
             asset_id?: string;
+            /** @description Count is the number of overdue rent calls a payment_overdue groups. */
+            count?: number;
             days?: number;
             /**
              * @description Diagnostic is the diagnostic kind a blocker is about.
@@ -18721,6 +18723,11 @@ export interface components {
         "overview.Anomaly": {
             amount_cents?: number;
             asset_id?: string;
+            /**
+             * @description Count is the number of rent calls a payment_overdue groups: one item
+             *     per lease, its total outstanding, since its oldest due date (Q-142).
+             */
+            count?: number;
             days?: number;
             /**
              * @description Diagnostic is the diagnostic kind a blocker is about (lease_blocked).

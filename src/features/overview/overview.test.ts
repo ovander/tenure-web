@@ -87,3 +87,13 @@ describe('test findings (#119)', () => {
     for (const d of [dictionariesForTest.fr, dictionariesForTest.en]) for (const k of ['overview.kind.activate.later', 'next.dateWhat', 'home.runs.hour']) expect(d[k], k).toBeTruthy()
   })
 })
+
+describe('overdue per lease (Q-142, #125)', () => {
+  it('names the number of rent calls an overdue item groups', () => {
+    const k = itemKey({ kind: 'payment_overdue', amount_cents: 150000, days: 55, count: 2, lease_id: 'l1' }, fmt)
+    expect(k.params).toEqual(expect.objectContaining({ count: 2, days: 55, amount: '1500 €' }))
+    expect(dictionariesForTest.fr[k.key]).toContain('{count} échéance')
+    expect(dictionariesForTest.en[k.key]).toContain('{count} rent call')
+    expect(itemLink({ kind: 'payment_overdue', lease_id: 'l1' })).toBe('/leases/l1/billing')
+  })
+})

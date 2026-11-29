@@ -145,7 +145,8 @@ export function itemKey(
   f: { subject: string; money: (c: number) => string; diag: (k: string) => string; job: (j: string) => string; blocker: (t: string) => string },
 ): { key: Key; params: Record<string, string | number> } {
   const days = Math.abs(a.days ?? 0)
-  const params: Record<string, string | number> = { subject: f.subject, amount: f.money(a.amount_cents ?? 0), days }
+  // count: the rent calls a lease's overdue item groups (tenure-api Q-142).
+  const params: Record<string, string | number> = { subject: f.subject, amount: f.money(a.amount_cents ?? 0), days, count: a.count ?? 1 }
   switch (a.kind) {
     case 'job_failed':
       params.job = f.job(a.ref ?? '')
