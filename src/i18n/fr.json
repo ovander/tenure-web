@@ -1968,7 +1968,7 @@
   "overview.severity.to_watch": "À surveiller",
   "overview.kind.rent_call_missing": "{subject} : l’appel de loyer du mois n’est pas émis.",
   "overview.kind.job_failed": "Le traitement « {job} » a échoué.",
-  "overview.kind.payment_overdue": "{subject} : {amount} en retard depuis {days} jour(s).",
+  "overview.kind.payment_overdue": "{subject} : {amount} en retard sur {count} échéance(s), depuis {days} jour(s).",
   "overview.kind.payment_unmatched": "{subject} : un paiement de {amount} n’est affecté à aucun appel de loyer.",
   "overview.kind.bank_line_stale": "Une opération bancaire de {amount} n’est pas rapprochée depuis {days} jour(s).",
   "overview.kind.receipt_missing": "{subject} : la quittance d’un loyer payé n’est pas émise.",

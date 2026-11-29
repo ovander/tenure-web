@@ -873,6 +873,11 @@ rehearsal of tenure-api's `docs/gates/phase-1.md` found these, fixed as follows:
   new charge belongs to the exercise the ledger shows; a settlement reads lower-case after its
   comma.
 
+**Q-W50 Overdue rent per lease — Answered 2026-11-29 (#125).** tenure-api groups
+`payment_overdue` by lease (Q-142): the item reads « {sujet} : {montant} en retard sur {n}
+échéance(s), depuis {jours} jour(s) », from its `count` and its oldest due date, and links to
+the lease's billing tab. The same words show on the asset's « Prochaine étape » card, for each
+lease covering the asset.
 **Q-W51 The deposit's receipt — Answered 2026-11-29 (#127).** tenure-api records the deposit's
 receipt as a dated fact (Q-143). The deposit screen shows « Dépôt prévu au bail » apart from
 what was received (« 700,00 € versé le … »), or « Pas encore encaissé » with « Encaisser le

@@ -1968,7 +1968,7 @@
   "overview.severity.to_watch": "To watch",
   "overview.kind.rent_call_missing": "{subject}: this month's rent call is not issued.",
   "overview.kind.job_failed": "The « {job} » run failed.",
-  "overview.kind.payment_overdue": "{subject}: {amount} overdue for {days} day(s).",
+  "overview.kind.payment_overdue": "{subject}: {amount} overdue on {count} rent call(s), for {days} day(s).",
   "overview.kind.payment_unmatched": "{subject}: a payment of {amount} is applied to no rent call.",
   "overview.kind.bank_line_stale": "A bank line of {amount} has not been reconciled for {days} day(s).",
   "overview.kind.receipt_missing": "{subject}: the receipt of a paid rent is not issued.",
