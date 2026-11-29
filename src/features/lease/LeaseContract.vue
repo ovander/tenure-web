@@ -29,6 +29,7 @@ const uploads = ref<DocumentMeta[]>([])
 const file = ref<File | null>(null)
 const busy = ref(false)
 const error = ref('')
+const loadFailed = ref(false)
 const amending = ref(false)
 async function amended(r: AmendmentResult): Promise<void> {
   toast.add({ severity: 'success', summary: t('amendment.done', { number: r.amendment?.number ?? '' }), life: 5000 })
@@ -43,8 +44,19 @@ const latest = useLatest()
 async function load(): Promise<void> {
   if (!props.lease.id) return
   const token = latest.next()
-  const got = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
-  if (latest.isLatest(token)) [docs.value, uploads.value] = got
+  try {
+    const got = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
+    if (!latest.isLatest(token)) return
+    ;[docs.value, uploads.value] = got
+    loadFailed.value = false
+  } catch {
+    if (!latest.isLatest(token)) return
+    // A list that could not be read is not shown as it was: the signed copy
+    // must never be linked to an outdated contract.
+    docs.value = []
+    uploads.value = []
+    loadFailed.value = true
+  }
 }
 onMounted(load)
 watch(() => props.refresh, load)
@@ -74,7 +86,8 @@ async function uploadSigned(): Promise<void> {
         <h2 class="font-medium">{{ t('contract.documents') }}</h2>
         <Button v-if="s.canWrite && amendable(lease)" :label="t('amendment.open')" icon="pi pi-file-edit" size="small" severity="secondary" data-test="amend" @click="amending = true" />
       </div>
-      <p v-if="docs.length === 0" class="text-sm text-slate-500" data-test="no-documents">{{ t('contract.none') }}</p>
+      <Message v-if="loadFailed" severity="error" :closable="false" class="mb-3" data-test="contract-load-failed">{{ t('error.network') }}</Message>
+      <p v-else-if="docs.length === 0" class="text-sm text-slate-500" data-test="no-documents">{{ t('contract.none') }}</p>
       <div class="space-y-2">
         <DocumentCard v-for="d in docs" :key="d.id" :label="t(`doc.kind.${d.kind}` as Key)" :number="d.number" :issued-at="d.issued_at" :sha256="d.sha256" :document-id="d.document_id" />
       </div>

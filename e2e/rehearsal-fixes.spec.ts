@@ -42,6 +42,18 @@ test('a contract generated from the header shows in the contract tab at once', a
   expect(violations).toEqual([])
 })
 
+test('a refresh that cannot read the documents says so and shows no stale contract (Graphify, #124)', async ({ page }) => {
+  await mock(page)
+  await page.goto('/leases/l1/contract')
+  await expect(page.getByTestId('generate')).toBeEnabled()
+  // From now on the lease's documents cannot be read.
+  await page.route('**/api/v1/leases/l1/documents', (r) => r.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"status":500,"title":"Erreur"}' }))
+  await page.getByTestId('generate').click()
+  await confirm(page)
+  await expect(page.getByTestId('contract-load-failed')).toBeVisible()
+  await expect(page.getByText(/CT-00000001-2026-/)).toHaveCount(0)
+})
+
 test('the next steps read again after an action of the header', async ({ page }) => {
   await mock(page, {
     leaseDocs: [{ id: 'ld1', lease_id: 'l1', kind: 'contract', number: 'CT-00000001-2026-0001', document_id: 'doc1', issued_at: '2026-11-20T09:00:00Z', sha256: 'a'.repeat(64), lease_version: 1 }],
