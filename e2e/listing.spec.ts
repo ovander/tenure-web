@@ -202,6 +202,6 @@ test('a photo whose link expired asks for a new one, once (Graphify, #130)', asy
   await page.route('**/photo/00000000-0000-7000-8000-0000000000f1', (r) => (++served === 1 ? r.fulfill({ status: 403, body: '' }) : r.continue()))
   await page.goto('/assets/a1/photos')
   await expect.poll(async () => (await requests(page)).filter((r) => r.path.endsWith('/content')).length).toBe(2)
-  // The image loaded from its new link (the test photo is 1 × 1).
-  await expect(page.getByTestId('gallery-img')).toHaveJSProperty('naturalWidth', 1)
+  // The image loaded from its new link (the mock archive serves a 40 × 30 image).
+  await expect(page.getByTestId('gallery-img')).toHaveJSProperty('naturalWidth', 40)
 })
