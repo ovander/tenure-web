@@ -94,7 +94,7 @@ test('the anomalies come by severity, each in words and with its link', async ({
   await expect(items.nth(4).getByTestId('severity')).toHaveText('À surveiller')
   await expect(items.nth(0)).toContainText('« Quittances » a échoué')
   await expect(items.nth(0).getByTestId('item-link')).toHaveCount(0)
-  await expect(items.nth(1)).toContainText('Jeanne Martin — 12 rue des Lilas, Lyon : 850,00 € en retard depuis 23 jour(s)')
+  await expect(items.nth(1)).toContainText('Jeanne Martin — 12 rue des Lilas, Lyon : 850,00 € en retard sur 1 échéance(s), depuis 23 jour(s)')
   await expect(items.nth(2)).toContainText('Paul Durand — 3 chemin Vert, Nîmes : le bail en brouillon est bloqué — Le dépôt de garantie dépasse le plafond légal')
   await expect(items.nth(3)).toContainText('un paiement de 300,00 € n’est affecté à aucun appel de loyer')
   await expect(items.nth(4)).toContainText('DPE expire dans 22 jour(s)')
