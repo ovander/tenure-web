@@ -2065,5 +2065,6 @@
   "guarantee.receivedLegacy": "received (date not recorded)",
   "help.guarantee.receivedOn": "The day the deposit was received. The journal books it on that day; leave empty until it is received.",
   "help.guarantee.receivedMethod": "How the deposit was paid.",
-  "overview.kind.deposit_not_received": "{subject}: deposit not received ({amount} to receive)."
+  "overview.kind.deposit_not_received": "{subject}: deposit not received ({amount} to receive).",
+  "deposit.receivedUndated": "{amount} received (date not recorded)"
 }

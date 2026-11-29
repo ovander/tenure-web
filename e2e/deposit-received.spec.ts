@@ -63,3 +63,30 @@ test('the cockpit lists a deposit not received and opens the lease\'s guarantees
   await expect(item).toContainText(/700,00\s€ à recevoir/)
   await expect(item.getByRole('link').first()).toHaveAttribute('href', '/leases/l1/guarantees')
 })
+
+test('a deposit recorded before its receipt was dated reads as received (Graphify, #128)', async ({ page }) => {
+  await mock(page, { guarantees: [{ id: 'g1', lease_id: 'l1', kind: 'deposit', amount_cents: 70000, status: 'held', received_legacy: true, version: 1 }] })
+  await page.goto('/leases/l1/deposit')
+  await expect(page.getByTestId('deposit-received')).toHaveText(/700,00\s€ versé le 01\/10\/2026/)
+  await expect(page.getByTestId('deposit-not-received')).toHaveCount(0)
+  await expect(page.getByTestId('deposit-receive')).toHaveCount(0)
+})
+
+test('a failed read of the guarantees says so rather than open nothing (Graphify, #128)', async ({ page }) => {
+  await mock(page)
+  await page.route('**/api/v1/leases/l1/guarantees', (r) => r.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"status":500,"title":"Erreur du serveur."}' }))
+  await page.goto('/leases/l1/deposit')
+  await page.getByTestId('deposit-receive').click()
+  await expect(page.getByTestId('deposit-error')).toContainText('Erreur du serveur.')
+  await expect(page.getByTestId('guarantee-dialog')).toHaveCount(0)
+})
+
+test('a settled deposit offers no receipt to record (Graphify, #128)', async ({ page }) => {
+  await mock(page, { deposits: { l1: { deductions: [], grid_id: undefined, statements: [
+    { kind: 'initial', settled_on: '2026-11-20', deadline: '2027-01-20', deposit_cents: 0, lines: [], deductions_cents: 0, arrears_cents: 0, holdback_cents: 0,
+      regularisation_cents: 0, balance_cents: 0, penalty_months: 0, penalty_cents: 0, total_cents: 0, new_address_given: true, document_id: 'd1' },
+  ] } } })
+  await page.goto('/leases/l1/deposit')
+  await expect(page.getByTestId('deposit-summary')).toBeVisible()
+  await expect(page.getByTestId('deposit-receive')).toHaveCount(0)
+})

@@ -2065,5 +2065,6 @@
   "guarantee.receivedLegacy": "encaissé (date non renseignée)",
   "help.guarantee.receivedOn": "Le jour où le dépôt a été reçu. Le journal l’inscrit à cette date ; laissez vide tant qu’il n’est pas reçu.",
   "help.guarantee.receivedMethod": "Comment le dépôt a été versé.",
-  "overview.kind.deposit_not_received": "{subject} : dépôt de garantie non encaissé ({amount} à recevoir)."
+  "overview.kind.deposit_not_received": "{subject} : dépôt de garantie non encaissé ({amount} à recevoir).",
+  "deposit.receivedUndated": "{amount} versé (date non renseignée)"
 }

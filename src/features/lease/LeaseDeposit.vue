@@ -61,8 +61,14 @@ onMounted(async () => {
 // new one, its receipt dated (Q-143).
 const receiving = ref<Guarantee | null | undefined>(undefined)
 async function receive(): Promise<void> {
-  const gs = await leases.guarantees(leaseId.value)
-  receiving.value = gs.find((g) => g.kind === 'deposit' && g.status !== 'settled') ?? null
+  summary.value = ''
+  try {
+    const gs = await leases.guarantees(leaseId.value)
+    receiving.value = gs.find((g) => g.kind === 'deposit' && g.status !== 'settled') ?? null
+  } catch (e) {
+    // The guarantees cannot be read: say so rather than open nothing.
+    summary.value = e instanceof ApiError ? e.problem.title ?? t('error.title') : t('error.network')
+  }
 }
 async function received(): Promise<void> {
   receiving.value = undefined
@@ -176,9 +182,10 @@ async function issue(): Promise<void> {
       <div class="flex flex-wrap items-center gap-4 rounded-md border border-slate-200 bg-white p-4 text-sm" data-test="deposit-summary">
         <!-- What the lease sets, and what was received of it (tenure-api Q-143). -->
         <span>{{ t('deposit.planned') }} <strong data-test="deposit-held">{{ money(dep.deposit_cents ?? 0) }}</strong></span>
-        <span v-if="dep.received_on" data-test="deposit-received">{{ t('deposit.receivedOn', { amount: money(dep.received_cents ?? 0), date: date(dep.received_on) }) }}</span>
+        <!-- What was received counts, dated or not (a legacy deposit, Graphify #128). -->
+        <span v-if="(dep.received_cents ?? 0) > 0" data-test="deposit-received">{{ dep.received_on ? t('deposit.receivedOn', { amount: money(dep.received_cents ?? 0), date: date(dep.received_on) }) : t('deposit.receivedUndated', { amount: money(dep.received_cents ?? 0) }) }}</span>
         <Tag v-else-if="(dep.deposit_cents ?? 0) > 0" severity="warn" :value="t('deposit.notReceived')" data-test="deposit-not-received" />
-        <Button v-if="s.canWrite && (dep.received_cents ?? 0) < (dep.deposit_cents ?? 0)" :label="t('deposit.receive')" icon="pi pi-euro" size="small" severity="secondary" data-test="deposit-receive" @click="receive" />
+        <Button v-if="canWrite && (dep.received_cents ?? 0) < (dep.deposit_cents ?? 0)" :label="t('deposit.receive')" icon="pi pi-euro" size="small" severity="secondary" data-test="deposit-receive" @click="receive" />
         <Tag v-if="dep.collective_building" :value="t('deposit.collective')" severity="info" data-test="collective" />
         <RouterLink v-if="dep.exit_inventory_id" :to="`/inventories/${dep.exit_inventory_id}/compare`" class="text-emerald-800 underline" data-test="to-compare">{{ t('deposit.seeComparison') }}</RouterLink>
         <HelpTip id="deposit" :text="t('help.deposit')" />

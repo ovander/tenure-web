@@ -57,7 +57,11 @@ export function depositRoutes(ctx) {
     // What was received of the deposit: its deposit guarantees with a receipt
     // date (tenure-api Q-143).
     const got = (state.guarantees ?? []).filter((g) => g.lease_id === l.id && g.kind === 'deposit' && (g.received_on || g.received_legacy))
-    const received = { received_cents: got.reduce((n, g) => n + (g.amount_cents ?? 0), 0), received_on: got.map((g) => g.received_on).filter(Boolean).sort()[0] }
+    // A legacy deposit reads as received on its lease's start once the lease
+    // runs, as tenure-api's DepositLease does.
+    const on = (g) => g.received_on ?? (g.received_legacy && l.state !== 'draft' ? (g.valid_from ?? l.start_on) : undefined)
+    const counted = got.filter(on)
+    const received = { received_cents: counted.reduce((n, g) => n + (g.amount_cents ?? 0), 0), received_on: counted.map(on).sort()[0] }
     const v = { lease_id: l.id, deposit_cents: l.deposit_cents ?? 0, ...received, rent_cents: l.rent_cents, collective_building: f.collective, grid: f.grid,
       exit_inventory_id: f.exit?.id, flagged: (f.cmp?.items ?? []).filter((r) => r.result === 'worse' || r.result === 'missing'),
       missing_keys: (f.cmp?.keys ?? []).filter((k) => k.result === 'missing'), deductions: f.d.deductions, next, statements: f.d.statements }
