@@ -114,10 +114,15 @@ async function save(): Promise<void> {
   const l = draft.value
   if (!l || !form.value) return
   busy.value = true
+  // What is sent: an edit made while the save runs stays in the form, unsaved
+  // (Graphify, #130).
+  const sent = JSON.stringify(form.value)
   try {
-    listing.value = await saveDraft(l, form.value)
-    form.value = draftInput(listing.value)
-    dirty.value = false
+    listing.value = await saveDraft(l, JSON.parse(sent) as DraftInput)
+    if (JSON.stringify(form.value) === sent) {
+      form.value = draftInput(listing.value)
+      dirty.value = false
+    }
     emit('changed')
   } catch (e) {
     if (e instanceof ApiError && e.status === 412) {

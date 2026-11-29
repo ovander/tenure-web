@@ -2153,5 +2153,6 @@
   "diag.costLow": "Coût annuel estimé, bas",
   "diag.costHigh": "Coût annuel estimé, haut",
   "diag.costYear": "Année des prix",
-  "help.diag.energyCost": "L’estimation des dépenses annuelles d’énergie du DPE (fourchette basse et haute) et l’année des prix sur laquelle elle repose ; l’annonce l’affiche."
+  "help.diag.energyCost": "L’estimation des dépenses annuelles d’énergie du DPE (fourchette basse et haute) et l’année des prix sur laquelle elle repose ; l’annonce l’affiche.",
+  "diag.figureKept": "Ce chiffre du DPE se corrige mais ne s’efface pas ; un DPE d’une autre date repart sans lui."
 }

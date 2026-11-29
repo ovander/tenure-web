@@ -66,6 +66,21 @@ async function save(): Promise<void> {
     await submit(async () => undefined, { kind: t('diag.kindRequired') })
     return
   }
+  // tenure-api keeps a DPE's GES class and estimate that an update of the
+  // same report does not restate (Q-144): an emptied figure would stay
+  // recorded, so the dialog says it can be corrected, not erased (Graphify,
+  // #130). A new date is another report, which starts without them.
+  if (kind === 'dpe' && d && !notRequired.value && form.done_on === d.done_on) {
+    const kept: Record<string, string> = {}
+    if (d.ges_class && !form.ges_class) kept.ges_class = t('diag.figureKept')
+    if (d.energy_cost_low_cents != null && form.energy_cost_low_cents == null) kept.energy_cost_low_cents = t('diag.figureKept')
+    if (d.energy_cost_high_cents != null && form.energy_cost_high_cents == null) kept.energy_cost_high_cents = t('diag.figureKept')
+    if (d.energy_cost_year != null && form.energy_cost_year == null) kept.energy_cost_year = t('diag.figureKept')
+    if (Object.keys(kept).length) {
+      await submit(async () => undefined, kept)
+      return
+    }
+  }
   const body: DiagnosticInput = notRequired.value
     ? { kind, not_required_reason: form.not_required_reason }
     : {
@@ -120,7 +135,7 @@ function close(): void {
         </FormField>
         <template v-if="isDPE">
           <FormField id="diag_ges" :help="t('help.diag.ges')" :label="t('diag.ges')" :error="errors.ges_class">
-            <Select v-model="form.ges_class" input-id="diag_ges" :options="dpeClasses" option-label="label" option-value="value" show-clear class="w-40" :invalid="!!errors.ges_class" />
+            <Select v-model="form.ges_class" input-id="diag_ges" :options="dpeClasses" option-label="label" option-value="value" :show-clear="!d?.ges_class" class="w-40" :invalid="!!errors.ges_class" />
           </FormField>
           <div class="grid grid-cols-3 gap-4">
             <FormField id="diag_cost_low" :help="t('help.diag.energyCost')" :label="t('diag.costLow')" :error="errors.energy_cost_low_cents">

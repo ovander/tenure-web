@@ -205,3 +205,41 @@ test('a photo whose link expired asks for a new one, once (Graphify, #130)', asy
   // The image loaded from its new link (the mock archive serves a 40 × 30 image).
   await expect(page.getByTestId('gallery-img')).toHaveJSProperty('naturalWidth', 40)
 })
+
+test('an edit made while the listing saves stays in the form, unsaved (Graphify, #130)', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: '', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
+  await page.goto('/assets/a1/listing')
+  let release: () => void = () => {}
+  const held = new Promise<void>((ok) => (release = ok))
+  await page.route('**/api/v1/listings/l1', async (r) => {
+    if (r.request().method() === 'PUT') await held
+    await r.continue()
+  })
+  await page.getByTestId('l-title').fill('T2')
+  await page.getByTestId('l-save').click()
+  // While the save runs, the owner goes on typing.
+  await page.getByTestId('l-body').fill('Écrit pendant l’enregistrement')
+  release()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT').length).toBe(1)
+  await expect(page.getByTestId('l-body')).toHaveValue('Écrit pendant l’enregistrement')
+  await expect(page.getByTestId('l-dirty')).toBeVisible()
+  await expect(page.getByTestId('l-save')).toBeEnabled()
+})
+
+test('a DPE figure emptied on the same report is not silently kept (Graphify, #130)', async ({ page }) => {
+  await mock(page, { diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', ges_class: 'E',
+    energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023, version: 1 }] })
+  await page.goto('/assets/a1/overview')
+  await page.getByTestId('edit-diagnostic').click()
+  await expect(page.locator('#diag_cost_low')).toHaveValue('900,00')
+  await page.locator('#diag_cost_low').fill('')
+  await page.locator('#diag_cost_low').press('Tab')
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('error-diag_cost_low')).toContainText('se corrige mais ne s’efface pas')
+  expect((await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1')).toHaveLength(0)
+  // Corrected rather than erased, it saves.
+  await page.locator('#diag_cost_low').fill('950')
+  await page.locator('#diag_cost_low').press('Tab')
+  await page.getByTestId('save-diagnostic').click()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1').at(-1)?.body?.energy_cost_low_cents).toBe(95000)
+})

@@ -908,5 +908,9 @@ tenure-api RENT-SPEC-023 slice 1 (Q-144). Readings taken here:
 - **Next steps.** `rent_check` and `listing` open the listing, `photos` the gallery.
 - **Facts the mentions need.** The asset form takes the number of main rooms; the DPE dialog
   takes the GES class and the estimate of annual energy costs (low, high, year of the prices).
+  tenure-api keeps a figure an update of the same report (same date) does not restate, so an
+  emptied figure would silently stay: the dialog refuses it (« se corrige mais ne s'efface
+  pas ») and offers no clearing of a GES class already recorded. Erasing one needs an explicit
+  clear in the API (to propose there); a DPE of another date starts without them.
 - **Carried from #128.** A receipt saved whose reload fails says so; `deposit_not_received`
   opens the deposit tab.
