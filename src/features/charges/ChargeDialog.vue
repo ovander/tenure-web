@@ -20,7 +20,8 @@ import { isoDay, money } from '@/i18n/format'
 import { categories, toChargeInput, useCharges, type Charge, type ChargeInput } from './store'
 
 const visible = defineModel<boolean>('visible')
-const props = defineProps<{ charge?: Charge | null; assetId?: string }>()
+// year: the ledger's exercise filter, the exercise of a new charge (#123).
+const props = defineProps<{ charge?: Charge | null; assetId?: string; year?: number }>()
 const emit = defineEmits<{ saved: [c: Charge] }>()
 const store = useCharges()
 const assets = useAssets()
@@ -46,6 +47,11 @@ watch(visible, (v) => {
     ? toChargeInput(props.charge)
     : { asset_id: props.assetId ?? '', category: 'copro_statement', label: '', amount_cents: undefined, recoverable_cents: 0, charged_on: today, exercise_year: Number(today.slice(0, 4)), status: 'confirmed' }
   if (props.charge) yearTouched.value = true
+  // A new charge belongs to the exercise the ledger shows, whatever its day.
+  else if (props.year) {
+    form.value.exercise_year = props.year
+    yearTouched.value = true
+  }
 })
 // The exercise follows the day of the charge until the owner sets one.
 watch(

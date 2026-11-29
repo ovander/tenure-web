@@ -728,7 +728,7 @@
   "docs.numberPlaceholder": "E.g. AL-1A2B3C4D-2026-0003",
   "docs.search": "Search",
   "docs.empty": "No document matches these criteria.",
-  "docs.generated": "Generated document (template {version})",
+  "docs.generated": "Generated document",
   "docs.more": "{shown} documents shown of {total}: narrow the filters to see the others.",
   "docs.notCancellable": "This rent call no longer stands: it was already cancelled.",
   "docs.export": "Export as ZIP",
@@ -2051,5 +2051,8 @@
   "next.dateWhat": "Next date: {on} — {what}",
   "home.runs.hour": "{day}, {hour}:00",
   "diag.kindRequired": "Choose the diagnostic.",
-  "next.dateOnly": "Next date: {on}"
+  "next.dateOnly": "Next date: {on}",
+  "period.week": "week {week} of {year}",
+  "docs.class.partial_receipt": "Partial receipt",
+  "recon.noLease": "No lease covers this exercise: there is no statement to issue. The charges of the vacancy stay yours."
 }

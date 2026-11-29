@@ -156,6 +156,10 @@ function balanceText(cents: number): string {
   if (cents < 0) return t('recon.refund', { amount: money(-cents) })
   return t('recon.even')
 }
+// lowerFirst: a settlement's words after a comma (« , sur le prochain appel »).
+function lowerFirst(s: string): string {
+  return s.charAt(0).toLocaleLowerCase('fr-FR') + s.slice(1)
+}
 const written = computed(() => lines.value.map((l) => ({ l, provision: l.apply_provision ? provisionOf(l) : undefined })))
 </script>
 
@@ -285,12 +289,13 @@ const written = computed(() => lines.value.map((l) => ({ l, provision: l.apply_p
               <p class="text-sm text-slate-600">{{ t('recon.issueBody') }}</p>
               <ul class="space-y-2 text-sm" data-test="to-write">
                 <li v-for="w in written" :key="w.l.id" class="rounded-md border border-slate-200 bg-white px-4 py-2">
-                  <strong>{{ names.label(w.l.lease_id) }}</strong> — {{ t('recon.statement') }} : {{ balanceText(w.l.balance_cents ?? 0) }}
-                  <span v-if="(w.l.balance_cents ?? 0) !== 0">, {{ t(`recon.settlement.${w.l.settlement}` as Key) }}<span v-if="w.l.spread"> ({{ t('recon.spreadShort', { n: w.l.instalments?.length ?? 0 }) }})</span></span>
+                  <strong>{{ names.label(w.l.lease_id) }}</strong> — {{ t('recon.statement') }} : {{ balanceText(w.l.balance_cents ?? 0) }}<span v-if="(w.l.balance_cents ?? 0) !== 0">, {{ lowerFirst(t(`recon.settlement.${w.l.settlement}` as Key)) }}<span v-if="w.l.spread"> ({{ t('recon.spreadShort', { n: w.l.instalments?.length ?? 0 }) }})</span></span>
                   <span class="block text-slate-600">{{ w.provision != null ? t('recon.provisionFrom', { amount: money(w.provision) }) : t('recon.provisionKept') }}</span>
                 </li>
               </ul>
-              <div v-if="s.canWrite" class="flex justify-end"><Button :label="t('recon.issue')" icon="pi pi-send" data-test="issue-recon" @click="ask('issue')" /></div>
+              <!-- No lease, no statement: nothing to issue (tenure-api Q-141). -->
+              <Message v-if="lines.length === 0" severity="info" :closable="false" data-test="recon-no-lease">{{ t('recon.noLease') }}</Message>
+              <div v-else-if="s.canWrite" class="flex justify-end"><Button :label="t('recon.issue')" icon="pi pi-send" data-test="issue-recon" @click="ask('issue')" /></div>
             </template>
             <template v-else-if="state === 'issued' || state === 'settled' || state === 'cancelled'">
               <Message v-if="state === 'cancelled'" severity="info" :closable="false" data-test="recon-cancelled">{{ t('recon.cancelledBody', { numbers: (recon.totals?.cancellations ?? []).join(', ') }) }}</Message>

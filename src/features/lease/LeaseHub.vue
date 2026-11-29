@@ -54,6 +54,10 @@ function named(b: Blocker | undefined): string | undefined {
 }
 const firstAsset = computed(() => (lease.value?.asset_ids?.[0] ? assets.byId[lease.value.asset_ids[0]] : undefined))
 
+// refresh is bumped after each load, so the tabs that read more than the
+// lease (the contract's documents, the next steps) read again after an
+// action of the header or of a tab (#123).
+const refresh = ref(0)
 async function load(): Promise<void> {
   missing.value = false
   try {
@@ -70,6 +74,7 @@ async function load(): Promise<void> {
     ...(lease.value.asset_ids ?? []).filter((a) => !assets.byId[a]).map((a) => assets.get(a).catch(() => undefined)),
     store.loadTenants().catch(() => []),
   ])
+  refresh.value++
 }
 onMounted(load)
 watch(id, load)
@@ -198,8 +203,8 @@ const confirmBody = computed(() => (confirming.value ? t(`confirm.${confirming.v
           {{ t(`tab.${x}` as Key) }}
         </RouterLink>
       </nav>
-      <LeaseOverview v-if="tab === 'overview'" :lease="lease" @changed="load" />
-      <LeaseContract v-else-if="tab === 'contract'" :lease="lease" @changed="load" />
+      <LeaseOverview v-if="tab === 'overview'" :lease="lease" :refresh="refresh" @changed="load" />
+      <LeaseContract v-else-if="tab === 'contract'" :lease="lease" :refresh="refresh" @changed="load" />
       <LeaseGuarantees v-else-if="tab === 'guarantees'" :lease="lease" @changed="load" />
       <LeaseInventories v-else-if="tab === 'inventories'" :lease="lease" @changed="load" />
       <LeaseDeposit v-else-if="tab === 'deposit'" :lease="lease" />

@@ -90,6 +90,10 @@ test('an owner creates an apartment, edits it after a concurrent change, adds a 
 
   // A DPE needs its class.
   await page.getByTestId('add-diagnostic').click()
+  // No kind is preset (#123): the owner picks the DPE.
+  await expect(page.locator('#diag_kind')).not.toContainText('DPE')
+  await page.locator('#diag_kind').click()
+  await page.getByRole('option', { name: /DPE/ }).click()
   await page.locator('#diag_done').fill('15/03/2025')
   await page.locator('#diag_done').press('Tab')
   await page.getByTestId('save-diagnostic').click()

@@ -3,7 +3,8 @@
 // amendments, DG, CA) as DocumentCards, and the signed copy of the contract,
 // uploaded (scanned) and linked to the document it signs (Q-69). A current
 // lease is amended from here (AmendmentDialog, Q-W23).
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useLatest } from '@/lib/async'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { useToast } from 'primevue/usetoast'
@@ -16,7 +17,9 @@ import { useLeases, amendable, type AmendmentResult, type DocumentMeta, type Lea
 import { useSession } from '@/stores/session'
 import { t, type Key } from '@/i18n'
 
-const props = defineProps<{ lease: Lease }>()
+// refresh: bumped by the hub after it reloads (a contract generated from the
+// header), so the documents are read again.
+const props = defineProps<{ lease: Lease; refresh?: number }>()
 const emit = defineEmits<{ changed: [] }>()
 const store = useLeases()
 const s = useSession()
@@ -26,6 +29,7 @@ const uploads = ref<DocumentMeta[]>([])
 const file = ref<File | null>(null)
 const busy = ref(false)
 const error = ref('')
+const loadFailed = ref(false)
 const amending = ref(false)
 async function amended(r: AmendmentResult): Promise<void> {
   toast.add({ severity: 'success', summary: t('amendment.done', { number: r.amendment?.number ?? '' }), life: 5000 })
@@ -34,11 +38,28 @@ async function amended(r: AmendmentResult): Promise<void> {
 }
 const contract = computed(() => docs.value.filter((d) => d.kind === 'contract').at(-1))
 
+// An answer to an older load never replaces a newer one (the mount and the
+// hub's refresh can overlap).
+const latest = useLatest()
 async function load(): Promise<void> {
   if (!props.lease.id) return
-  ;[docs.value, uploads.value] = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
+  const token = latest.next()
+  try {
+    const got = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
+    if (!latest.isLatest(token)) return
+    ;[docs.value, uploads.value] = got
+    loadFailed.value = false
+  } catch {
+    if (!latest.isLatest(token)) return
+    // A list that could not be read is not shown as it was: the signed copy
+    // must never be linked to an outdated contract.
+    docs.value = []
+    uploads.value = []
+    loadFailed.value = true
+  }
 }
 onMounted(load)
+watch(() => props.refresh, load)
 
 async function uploadSigned(): Promise<void> {
   if (!file.value || !contract.value?.document_id) return
@@ -65,7 +86,8 @@ async function uploadSigned(): Promise<void> {
         <h2 class="font-medium">{{ t('contract.documents') }}</h2>
         <Button v-if="s.canWrite && amendable(lease)" :label="t('amendment.open')" icon="pi pi-file-edit" size="small" severity="secondary" data-test="amend" @click="amending = true" />
       </div>
-      <p v-if="docs.length === 0" class="text-sm text-slate-500" data-test="no-documents">{{ t('contract.none') }}</p>
+      <Message v-if="loadFailed" severity="error" :closable="false" class="mb-3" data-test="contract-load-failed">{{ t('error.network') }}</Message>
+      <p v-else-if="docs.length === 0" class="text-sm text-slate-500" data-test="no-documents">{{ t('contract.none') }}</p>
       <div class="space-y-2">
         <DocumentCard v-for="d in docs" :key="d.id" :label="t(`doc.kind.${d.kind}` as Key)" :number="d.number" :issued-at="d.issued_at" :sha256="d.sha256" :document-id="d.document_id" />
       </div>

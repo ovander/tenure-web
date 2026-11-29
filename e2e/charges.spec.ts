@@ -126,7 +126,7 @@ test('flow 3: a syndic statement imported, reconciled, issued, then corrected', 
   // Issue: exactly what will be written, then the statement.
   await page.getByTestId('next').click()
   await expect(page.getByTestId('to-write')).toContainText(/Provision portée à 60,00\s€/)
-  await expect(page.getByTestId('to-write')).toContainText('Sur le prochain appel de loyer')
+  await expect(page.getByTestId('to-write')).toContainText('112,30 €, sur le prochain appel de loyer')
   await page.getByTestId('issue-recon').click()
   await expect(page.getByTestId('confirm-dialog')).toContainText('1 décompte(s)')
   await page.getByTestId('confirm').click()

@@ -190,7 +190,7 @@ function assetName(id: string | undefined): string {
       <span>{{ t('charges.recoverableTotal') }} {{ money(sum.recoverable) }}</span>
     </div>
 
-    <ChargeDialog v-model:visible="adding" :asset-id="asset" @saved="saved" />
+    <ChargeDialog v-model:visible="adding" :asset-id="asset" :year="year" @saved="saved" />
     <ChargeDialog v-model:visible="editVisible" :charge="editing" @saved="saved" />
     <ImportDialog v-model:visible="importing" :asset-id="asset" :year="year" @imported="imported" />
     <ConfirmDialog v-model:visible="starting" :title="t('charges.startRecon')" :body="t('charges.startBody', { asset: assetName(asset) })" :confirm="t('charges.startRecon')" :busy="busy" :disabled="!start || !end" @confirm="startRecon">

@@ -855,3 +855,20 @@ RENT-FE-001 §4b and §4c (tenure-api Q-139, Q-140). Every rule is the API's:
   (ERP) », not « erp »).
 - **The asset's « Prochaine étape » card reloads** once a diagnostic is saved.
 - **« Choisissez le diagnostic. »** goes once a kind is chosen.
+
+**Q-W49 Findings of the 1.0 gate rehearsal — Answered 2026-11-29 (#123).** The browser
+rehearsal of tenure-api's `docs/gates/phase-1.md` found these, fixed as follows:
+- **The lease hub's tabs read again after an action.** After « Générer le contrat » or a
+  transition from the header, the contract tab lists the new document and the next-step card
+  shows the API's new steps, without a reload: the hub bumps a counter after each load, and both
+  watch it.
+- **A partial receipt reads « Reçu partiel »**, from tenure-api's `partial` flag (Q-141); a
+  quittance stays « Quittance ».
+- **A reconciliation with no lease** says there is nothing to issue, and has no « Émettre »
+  button (tenure-api refuses it, `reconciliation/no-lease`).
+- **Documents shows no template code** (« Document généré »), a period in words (« novembre
+  2026 »), and its actions scroll with the table at tablet width rather than being cut. The home
+  screen's job runs name a weekly period the same way (« semaine 48 de 2026 »).
+- **Small words**: « Ajouter » a diagnostic presets no kind (it may be for any missing one); a
+  new charge belongs to the exercise the ledger shows; a settlement reads lower-case after its
+  comma.

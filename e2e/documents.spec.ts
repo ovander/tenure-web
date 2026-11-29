@@ -52,7 +52,7 @@ test('S13: filter and search the archive, download, export a year after step-up,
   const violations = await watchCSP(page)
   await page.goto('/documents')
   await expect(page.getByTestId('doc-class')).toHaveText(['Appel de loyer', 'Quittance', 'Contrat'])
-  await expect(page.getByTestId('doc-name')).toContainText(['Document généré (modèle v1)', 'Document généré (modèle v1)', 'bail-signé.pdf'])
+  await expect(page.getByTestId('doc-name')).toContainText(['Document généré', 'Document généré', 'bail-signé.pdf'])
 
   // Filters and the number search live in the URL.
   await page.locator('#d_class').click()
