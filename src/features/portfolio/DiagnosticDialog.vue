@@ -43,9 +43,12 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
   await store.loadDiagnostics(props.assetId)
 })
 
-// A kind chosen clears its error, as the owner fixed what was asked.
+// A kind chosen clears its error, as the owner fixed what was asked, and the
+// banner with it once no field error is left.
 watch(() => form.kind, (k) => {
-  if (k && errors.value.kind) errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
+  if (!k || !errors.value.kind) return
+  errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
+  if (!Object.keys(errors.value).length) summary.value = ''
 })
 
 async function save(): Promise<void> {
@@ -57,9 +60,12 @@ async function save(): Promise<void> {
   const body: DiagnosticInput = notRequired.value
     ? { kind, not_required_reason: form.not_required_reason }
     : { kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined }
-  if (await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))) {
+  const ok = await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))
+  // The write may have gone through even when the list's reload after it
+  // failed: the asset's next steps reload either way.
+  emit('saved')
+  if (ok) {
     toast.add({ severity: 'success', summary: t('common.saved'), life: 3000 })
-    emit('saved')
     close()
   }
 }

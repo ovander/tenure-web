@@ -120,7 +120,10 @@ test('switching to a lease that owes nothing clears the amount proposed for the 
 })
 
 test('a next date of a kind the calendar does not name, or of none, shows the date alone', async ({ page }) => {
-  await mock(page, { overviewNext: { l1: { actions: [], next_date: { on: '2027-03-01', kind: 'something_new' } }, a1: { actions: [], next_date: { on: '2027-04-01' } } } })
+  await mock(page, { overviewNext: { l1: { actions: [], next_date: { on: '2027-03-01', kind: 'something_new' } }, a1: { actions: [], next_date: { on: '2027-04-01' } },
+    b1: { actions: [], next_date: { on: '2027-05-01', kind: 'diagnostic_expiry' } } } })
+  await page.goto('/assets/b1/overview')
+  await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/05/2027')
   await page.goto('/leases/l1/overview')
   await expect(page.getByTestId('next-step-date')).toHaveText('Prochaine date : 01/03/2027')
   await page.goto('/assets/a1/overview')
@@ -164,6 +167,7 @@ test('the diagnostic dialog does not shift after an error, and a kind chosen cle
   await page.locator('#diag_kind').click()
   await page.getByRole('option', { name: /ERP/ }).click()
   await expect(dialog).not.toContainText('Choisissez le diagnostic.')
+  await expect(dialog.getByTestId('diag-error')).toHaveCount(0)
 })
 
 test('the next date names its diagnostic, and the asset card reloads after a diagnostic is saved', async ({ page }) => {
@@ -187,4 +191,19 @@ test('the next date names its diagnostic, and the asset card reloads after a dia
   await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Annuler' }).click()
   await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
   expect(await asked()).toBe(after)
+})
+
+test('a reload that fails after a diagnostic is saved says so above the steps last shown', async ({ page }) => {
+  await mock(page, { overviewNext: { b1: { actions: [{ kind: 'lease_create', severity: 'to_act', asset_id: 'b1', since: '2026-11-28', days: 0 }] } } })
+  await page.goto('/assets/b1/overview')
+  await expect(page.getByTestId('next-step')).toBeVisible()
+  await page.route('**/api/v1/overview/next**', (r) => r.fulfill({ status: 503, contentType: 'application/problem+json', body: '{"type":"http/unavailable","status":503,"title":"Indisponible."}' }))
+  await page.getByTestId('add-diagnostic').click()
+  await page.locator('#diag_kind').click()
+  await page.getByRole('option', { name: /ERP/ }).click()
+  await page.locator('input#diag_done').fill('28/10/2026')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('diagnostic-dialog').getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByTestId('next-step-failed')).toBeVisible()
+  await expect(page.getByTestId('next-step')).toBeVisible()
 })
