@@ -884,4 +884,29 @@ what was received (« 700,00 € versé le … »), or « Pas encore encaissé �
 dépôt », which opens the deposit guarantee's dialog (a new one if none is held) with its
 receipt date and method. The guarantees list shows the receipt under the deposit's amount; a
 deposit recorded before the receipt was dated reads « encaissé (date non renseignée) ». The
-cockpit's `deposit_not_received` opens the lease's guarantees.
+cockpit's `deposit_not_received` opens the lease's deposit tab (Q-W52), where « Encaisser le
+dépôt » is.
+
+**Q-W52 Asset photos, the listing and the reletting steps — Answered 2026-11-29 (S21).**
+tenure-api RENT-SPEC-023 slice 1 (Q-144). Readings taken here:
+- **Tabs.** The asset hub gets « Photos » and « Annonce », after « Baux », hidden for an
+  accountant (the API refuses them). A co-owner reads them; only the owner changes them.
+- **Gallery.** Photos are resized on the device as for an inventory, sent one by one, and shown
+  through their 10-minute signed links. The first one is the cover; a caption saves on Enter or
+  when the field is left, once. Order moves one step at a time; removing asks first and says
+  the archived file stays.
+- **Listing.** One draft at a time. Its checks are the API's, named one by one: a code without
+  an amount has French and English words here, one with an amount (the deposit cap, the
+  ceilings, the DPE class) reads as the API words it. Warnings (the relocation rule) show apart
+  and do not stop the issue. « Émettre l'annonce » waits until the draft is saved and ready,
+  and asks first: the AN does not change afterwards. A 412 reloads the draft and keeps what was
+  typed.
+- **Photos of a listing.** Chosen among the gallery's; the photos of the last exit inventory
+  the API allows are kept when already chosen but not offered here yet (no route lists them).
+- **Export.** The text written at issue, to copy, and the photos' links, valid ten minutes;
+  Tenure publishes nowhere.
+- **Next steps.** `rent_check` and `listing` open the listing, `photos` the gallery.
+- **Facts the mentions need.** The asset form takes the number of main rooms; the DPE dialog
+  takes the GES class and the estimate of annual energy costs (low, high, year of the prices).
+- **Carried from #128.** A receipt saved whose reload fails says so; `deposit_not_received`
+  opens the deposit tab.

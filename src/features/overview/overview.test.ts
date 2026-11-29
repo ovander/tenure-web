@@ -5,7 +5,7 @@ import { blockerKey, itemKey, itemLink, setupLink, severityKey, shiftPeriod, ste
 const ANOMALIES = ['rent_call_missing', 'job_failed', 'payment_overdue', 'bank_line_stale', 'receipt_missing', 'irl_revision_due', 'regularisation_due',
   'inventory_missing', 'diagnostic_expiring', 'deposit_deadline', 'lease_blocked', 'payment_unmatched', 'lease_warning'] as const
 const ACTIONS = ['blocker', 'contract_generate', 'contract_upload', 'activate', 'exit_inventory', 'deposit_settle', 'close', 'lease_create',
-  'diagnostic_missing', 'layout'] as const
+  'diagnostic_missing', 'layout', 'rent_check', 'photos', 'listing'] as const
 const fmt = { subject: 'Léa — 1 rue A', money: (c: number) => `${c / 100} €`, diag: (k: string) => k.toUpperCase(), job: (j: string) => j, blocker: (b: string) => b }
 
 describe('shiftPeriod', () => {
@@ -58,6 +58,10 @@ describe('links', () => {
     for (const kind of ['blocker', 'contract_generate', 'activate', 'deposit_settle', 'lease_warning'] as const) expect(itemLink({ kind }), kind).toBeNull()
     expect(itemLink({ kind: 'blocker', asset_id: 'a1', ref: 'lease/diagnostic-missing' })).toBeNull()
     expect(itemLink({ kind: 'lease_create', asset_id: 'a1' })).toBe('/leases/new?asset_id=a1')
+    // The reletting steps open the asset's gallery and listing (tenure-api Q-144).
+    expect(itemLink({ kind: 'photos', asset_id: 'a1' })).toBe('/assets/a1/photos')
+    expect(itemLink({ kind: 'rent_check', asset_id: 'a1' })).toBe('/assets/a1/listing')
+    expect(itemLink({ kind: 'listing', asset_id: 'a1' })).toBe('/assets/a1/listing')
     expect(itemLink({ kind: 'blocker', lease_id: 'l1', asset_id: 'a1', ref: 'lease/diagnostic-missing' })).toBe('/assets/a1/overview')
     expect(itemLink({ kind: 'blocker', lease_id: 'l1', ref: 'lease/owner-profile-incomplete' })).toBe('/settings/profile')
     expect(itemLink({ kind: 'lease_warning', lease_id: 'l1', ref: 'inventory/completion-pending' })).toBe('/leases/l1/inventories')

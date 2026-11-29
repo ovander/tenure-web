@@ -53,7 +53,7 @@ test('the guarantees list shows when the deposit was received', async ({ page })
   await expect(page.getByTestId('guarantee-received')).toHaveText('encaissé le 03/10/2026')
 })
 
-test('the cockpit lists a deposit not received and opens the lease\'s guarantees', async ({ page }) => {
+test('the cockpit lists a deposit not received and opens the lease\'s deposit tab', async ({ page }) => {
   await mock(page, { overviewMonth: { [period]: { up_to_date: false, anomalies: [
     { kind: 'deposit_not_received', severity: 'to_act', lease_id: 'l1', asset_id: 'a1', amount_cents: 70000, since: '2026-10-01', days: 59 },
   ] } } })
@@ -61,7 +61,8 @@ test('the cockpit lists a deposit not received and opens the lease\'s guarantees
   const item = page.getByTestId('overview-item').filter({ hasText: 'dépôt de garantie non encaissé' })
   await expect(item).toHaveCount(1)
   await expect(item).toContainText(/700,00\s€ à recevoir/)
-  await expect(item.getByRole('link').first()).toHaveAttribute('href', '/leases/l1/guarantees')
+  // The deposit tab shows what was received and offers « Encaisser le dépôt ».
+  await expect(item.getByRole('link').first()).toHaveAttribute('href', '/leases/l1/deposit')
 })
 
 test('a deposit recorded before its receipt was dated reads as received (Graphify, #128)', async ({ page }) => {
@@ -89,4 +90,21 @@ test('a settled deposit offers no receipt to record (Graphify, #128)', async ({ 
   await page.goto('/leases/l1/deposit')
   await expect(page.getByTestId('deposit-summary')).toBeVisible()
   await expect(page.getByTestId('deposit-receive')).toHaveCount(0)
+})
+
+test('a receipt saved whose reload fails says so (carried from #128)', async ({ page }) => {
+  await mock(page)
+  await page.goto('/leases/l1/deposit')
+  await expect(page.getByTestId('deposit-not-received')).toBeVisible()
+  await page.getByTestId('deposit-receive').click()
+  await expect(page.getByTestId('guarantee-dialog')).toBeVisible()
+  await page.locator('#g_received').fill('03/10/2026')
+  await page.locator('#g_received').press('Tab')
+  await page.locator('#g_method').click()
+  await page.getByRole('option', { name: 'Virement' }).click()
+  // From now on the deposit cannot be read.
+  await page.route('**/api/v1/leases/l1/deposit', (r) => r.fulfill({ status: 500, contentType: 'application/problem+json', body: '{"status":500,"title":"Erreur du serveur."}' }))
+  await page.getByTestId('save-guarantee').click()
+  await expect(page.getByTestId('guarantee-dialog')).toBeHidden()
+  await expect(page.getByTestId('deposit-error')).toContainText('Erreur du serveur.')
 })

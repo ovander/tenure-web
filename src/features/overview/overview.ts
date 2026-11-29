@@ -121,9 +121,9 @@ export function itemLink(a: Anomaly | Action): string | null {
       return `/assets/${a.asset_id}/overview`
     case 'deposit_deadline':
     case 'deposit_settle':
-      return `${lease}/deposit`
+    // The deposit tab shows what was received and offers « Encaisser le dépôt ».
     case 'deposit_not_received':
-      return `${lease}/guarantees`
+      return `${lease}/deposit`
     case 'lease_blocked':
     case 'lease_warning':
     case 'blocker':
@@ -135,6 +135,12 @@ export function itemLink(a: Anomaly | Action): string | null {
       return `/leases/new?asset_id=${a.asset_id}`
     case 'layout':
       return `/assets/${a.asset_id}/layout`
+    // The reletting steps of a vacant asset (tenure-api RENT-SPEC-023, Q-144).
+    case 'photos':
+      return `/assets/${a.asset_id}/photos`
+    case 'rent_check':
+    case 'listing':
+      return `/assets/${a.asset_id}/listing`
     default:
       return null
   }
