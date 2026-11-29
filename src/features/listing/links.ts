@@ -1,7 +1,7 @@
 // Signed links to archived photos (10 minutes, tenure-api): asked once per
 // photo, and asked again when an image fails to load, its link having
-// expired while the screen stayed open; once only, so a photo that cannot be
-// read never loops.
+// expired while the screen stayed open; once per expiry, so a photo that
+// cannot be read never loops, and one that showed may expire again.
 import { reactive } from 'vue'
 
 export interface SignedLinks {
@@ -11,6 +11,8 @@ export interface SignedLinks {
   want: (id: string | undefined) => Promise<void>
   // failed asks again for the link of a photo whose image did not load.
   failed: (id: string | undefined) => Promise<void>
+  // loaded says a photo's image showed: a later expiry may ask again.
+  loaded: (id: string | undefined) => void
 }
 
 export function useSignedLinks(fetch: (id: string) => Promise<{ url: string }>): SignedLinks {
@@ -36,6 +38,9 @@ export function useSignedLinks(fetch: (id: string) => Promise<{ url: string }>):
       if (!id || retried.has(id) || links[id] === 'loading') return
       retried.add(id)
       await ask(id)
+    },
+    loaded: (id) => {
+      if (id) retried.delete(id)
     },
   }
 }

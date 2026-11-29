@@ -69,7 +69,12 @@ async function load(keepForm = false): Promise<void> {
     if (latest.isLatest(token)) failed.value = true
   }
 }
-watch(() => props.assetId, () => load(), { immediate: true })
+watch(() => props.assetId, () => {
+  listing.value = undefined
+  gallery.value = []
+  form.value = null
+  void load()
+}, { immediate: true })
 watch(gallery, async (ps) => {
   for (const p of ps ?? []) void links.want(p.id)
 })
@@ -254,7 +259,7 @@ async function copy(): Promise<void> {
                 type="button" class="relative h-20 w-28 overflow-hidden rounded border-2" :class="chosenIds.has(p.id ?? '') ? 'border-emerald-600' : 'border-transparent opacity-60'"
                 :aria-pressed="chosenIds.has(p.id ?? '')" :aria-label="p.caption || t('listing.photo')" :disabled="!canWrite" data-test="l-photo" @click="toggle(p.id)"
               >
-                <img v-if="src(p.id)" :src="src(p.id)" alt="" class="h-full w-full object-cover" @error="links.failed(p.id)" />
+                <img v-if="src(p.id)" :src="src(p.id)" alt="" class="h-full w-full object-cover" @error="links.failed(p.id)" @load="links.loaded(p.id)" />
                 <span v-if="chosenIds.has(p.id ?? '')" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white">{{ (form.photos ?? []).findIndex((x) => x.photo_id === p.id) + 1 }}</span>
               </button>
             </li>

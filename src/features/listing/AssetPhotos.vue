@@ -42,7 +42,12 @@ async function load(): Promise<void> {
     if (latest.isLatest(token)) failed.value = true
   }
 }
-watch(() => props.assetId, load, { immediate: true })
+// Another asset: its photos only, never the last one's while they load
+// (Graphify, #130).
+watch(() => props.assetId, () => {
+  photos.value = null
+  void load()
+}, { immediate: true })
 
 // Each photo gets its 10-minute signed link once.
 watch(photos, async (ps) => {
@@ -135,7 +140,7 @@ onBeforeUnmount(() => latest.next())
     <ul v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="(p, i) in photos" :key="p.id" class="rounded-md border border-slate-200 bg-white" data-test="gallery-photo">
         <div class="relative aspect-[4/3] overflow-hidden rounded-t-md bg-slate-100">
-          <img v-if="src(p.id)" :src="src(p.id)" :alt="p.caption || t('photos.alt', { n: i + 1 })" class="h-full w-full object-cover" data-test="gallery-img" @error="links.failed(p.id)" />
+          <img v-if="src(p.id)" :src="src(p.id)" :alt="p.caption || t('photos.alt', { n: i + 1 })" class="h-full w-full object-cover" data-test="gallery-img" @error="links.failed(p.id)" @load="links.loaded(p.id)" />
           <span v-if="p.cover" class="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-0.5 text-xs text-white" data-test="cover-badge">{{ t('photos.cover') }}</span>
         </div>
         <div class="space-y-2 p-3">

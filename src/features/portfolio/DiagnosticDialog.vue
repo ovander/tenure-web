@@ -54,6 +54,15 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 
 // A kind chosen clears its error, as the owner fixed what was asked, and the
 // banner with it once no field error is left.
+// A DPE of another date is another report: the GES class and estimate of
+// the one it replaces are not carried over unasked (Graphify, #130).
+watch(() => form.done_on, (on) => {
+  if (!d || d.kind !== 'dpe' || on === d.done_on) return
+  form.ges_class = undefined
+  form.energy_cost_low_cents = undefined
+  form.energy_cost_high_cents = undefined
+  form.energy_cost_year = undefined
+})
 watch(() => form.kind, (k) => {
   if (!k || !errors.value.kind) return
   errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))

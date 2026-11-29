@@ -13,6 +13,10 @@ describe('useSignedLinks', () => {
     // A photo that cannot be read never loops.
     await l.failed('p1')
     expect(n).toBe(2)
+    // Once its image showed, a later expiry asks again (Graphify, #130).
+    l.loaded('p1')
+    await l.failed('p1')
+    expect(n).toBe(3)
   })
   it('forgets a link it could not get, to ask again later', async () => {
     let fail = true
