@@ -12,6 +12,7 @@ import { ApiError } from '@/api/client'
 import { t } from '@/i18n'
 import { useSession } from '@/stores/session'
 import { useLatest } from '@/lib/async'
+import { useSignedLinks } from './links'
 import { resize } from '@/features/inventory/capture'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { galleryLink, getGallery, moveTo, removePhoto, updatePhoto, uploadAssetPhoto, type GalleryPhoto } from './listing'
@@ -23,7 +24,7 @@ const latest = useLatest()
 const photos = ref<GalleryPhoto[] | null>(null)
 const failed = ref(false)
 const busy = ref(false)
-const links = reactive<Record<string, string>>({})
+const links = useSignedLinks(galleryLink)
 const captions = reactive<Record<string, string>>({})
 const removing = ref<GalleryPhoto | null>(null)
 const confirming = computed({ get: () => removing.value !== null, set: (v: boolean) => { if (!v) removing.value = null } })
@@ -45,20 +46,9 @@ watch(() => props.assetId, load, { immediate: true })
 
 // Each photo gets its 10-minute signed link once.
 watch(photos, async (ps) => {
-  for (const p of ps ?? []) {
-    if (!p.id || links[p.id]) continue
-    links[p.id] = 'loading'
-    try {
-      links[p.id] = (await galleryLink(p.id)).url
-    } catch {
-      delete links[p.id]
-    }
-  }
+  for (const p of ps ?? []) void links.want(p.id)
 })
-function src(id: string | undefined): string | undefined {
-  const l = id ? links[id] : undefined
-  return l && l !== 'loading' ? l : undefined
-}
+const src = links.src
 
 function problem(e: unknown): string {
   return e instanceof ApiError ? (e.problem.detail || e.problem.title || t('error.title')) : t('error.network')
@@ -145,7 +135,7 @@ onBeforeUnmount(() => latest.next())
     <ul v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="(p, i) in photos" :key="p.id" class="rounded-md border border-slate-200 bg-white" data-test="gallery-photo">
         <div class="relative aspect-[4/3] overflow-hidden rounded-t-md bg-slate-100">
-          <img v-if="src(p.id)" :src="src(p.id)" :alt="p.caption || t('photos.alt', { n: i + 1 })" class="h-full w-full object-cover" data-test="gallery-img" />
+          <img v-if="src(p.id)" :src="src(p.id)" :alt="p.caption || t('photos.alt', { n: i + 1 })" class="h-full w-full object-cover" data-test="gallery-img" @error="links.failed(p.id)" />
           <span v-if="p.cover" class="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-0.5 text-xs text-white" data-test="cover-badge">{{ t('photos.cover') }}</span>
         </div>
         <div class="space-y-2 p-3">

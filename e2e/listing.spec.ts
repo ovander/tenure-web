@@ -194,3 +194,13 @@ test('the facts a listing shows: main rooms on the asset, the DPE\'s GES class a
   const diag = (await requests(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics')).at(-1)
   expect(diag?.body).toMatchObject({ kind: 'dpe', result: 'D', ges_class: 'E', energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023 })
 })
+
+test('a photo whose link expired asks for a new one, once (Graphify, #130)', async ({ page }) => {
+  await mock(page, { assetPhotos: [{ id: '00000000-0000-7000-8000-0000000000f1', asset_id: 'a1', caption: 'Séjour', position: 0, cover: true, version: 1 }] })
+  let served = 0
+  // The first link has expired: the archive refuses it.
+  await page.route('**/photo/00000000-0000-7000-8000-0000000000f1', (r) => (++served === 1 ? r.fulfill({ status: 403, body: '' }) : r.continue()))
+  await page.goto('/assets/a1/photos')
+  await expect.poll(async () => (await requests(page)).filter((r) => r.path.endsWith('/content')).length).toBe(2)
+  await expect.poll(() => page.getByTestId('gallery-img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+})

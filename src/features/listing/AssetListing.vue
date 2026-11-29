@@ -3,7 +3,7 @@
 // draft listing and its checks named one by one, « Émettre l'annonce » once
 // it is ready (the AN PDF), and the issued listing's export, its text and
 // its photos, to post by hand: Tenure publishes nowhere.
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'
@@ -17,6 +17,7 @@ import { t } from '@/i18n'
 import { date, money, timestamp } from '@/i18n/format'
 import { useSession } from '@/stores/session'
 import { useLatest } from '@/lib/async'
+import { useSignedLinks } from './links'
 import FormField from '@/components/FormField.vue'
 import DecimalInput from '@/components/DecimalInput.vue'
 import DayInput from '@/components/DayInput.vue'
@@ -34,7 +35,7 @@ const toast = useToast()
 const latest = useLatest()
 const listing = ref<Listing | null | undefined>(undefined)
 const gallery = ref<GalleryPhoto[]>([])
-const links = reactive<Record<string, string>>({})
+const links = useSignedLinks(galleryLink)
 const failed = ref(false)
 const busy = ref(false)
 const form = ref<DraftInput | null>(null)
@@ -70,20 +71,9 @@ async function load(keepForm = false): Promise<void> {
 }
 watch(() => props.assetId, () => load(), { immediate: true })
 watch(gallery, async (ps) => {
-  for (const p of ps) {
-    if (!p.id || links[p.id]) continue
-    links[p.id] = 'loading'
-    try {
-      links[p.id] = (await galleryLink(p.id)).url
-    } catch {
-      delete links[p.id]
-    }
-  }
+  for (const p of ps ?? []) void links.want(p.id)
 })
-function src(id: string | undefined): string | undefined {
-  const l = id ? links[id] : undefined
-  return l && l !== 'loading' ? l : undefined
-}
+const src = links.src
 
 function problemText(p: Problem): string {
   const k = problemKey(p.code)
@@ -259,7 +249,7 @@ async function copy(): Promise<void> {
                 type="button" class="relative h-20 w-28 overflow-hidden rounded border-2" :class="chosenIds.has(p.id ?? '') ? 'border-emerald-600' : 'border-transparent opacity-60'"
                 :aria-pressed="chosenIds.has(p.id ?? '')" :aria-label="p.caption || t('listing.photo')" :disabled="!canWrite" data-test="l-photo" @click="toggle(p.id)"
               >
-                <img v-if="src(p.id)" :src="src(p.id)" alt="" class="h-full w-full object-cover" />
+                <img v-if="src(p.id)" :src="src(p.id)" alt="" class="h-full w-full object-cover" @error="links.failed(p.id)" />
                 <span v-if="chosenIds.has(p.id ?? '')" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white">{{ (form.photos ?? []).findIndex((x) => x.photo_id === p.id) + 1 }}</span>
               </button>
             </li>
