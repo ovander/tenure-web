@@ -17280,6 +17280,11 @@ export interface components {
              */
             number?: string;
             original_name?: string;
+            /**
+             * @description Partial marks a receipt issued for a part of a rent call (reçu
+             *     partiel), never a quittance: both are class receipt, numbered QL (Q-141).
+             */
+            partial?: boolean;
             period?: string;
             /**
              * Format: date

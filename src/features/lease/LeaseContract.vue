@@ -3,7 +3,8 @@
 // amendments, DG, CA) as DocumentCards, and the signed copy of the contract,
 // uploaded (scanned) and linked to the document it signs (Q-69). A current
 // lease is amended from here (AmendmentDialog, Q-W23).
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useLatest } from '@/lib/async'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import { useToast } from 'primevue/usetoast'
@@ -16,7 +17,9 @@ import { useLeases, amendable, type AmendmentResult, type DocumentMeta, type Lea
 import { useSession } from '@/stores/session'
 import { t, type Key } from '@/i18n'
 
-const props = defineProps<{ lease: Lease }>()
+// refresh: bumped by the hub after it reloads (a contract generated from the
+// header), so the documents are read again.
+const props = defineProps<{ lease: Lease; refresh?: number }>()
 const emit = defineEmits<{ changed: [] }>()
 const store = useLeases()
 const s = useSession()
@@ -34,11 +37,17 @@ async function amended(r: AmendmentResult): Promise<void> {
 }
 const contract = computed(() => docs.value.filter((d) => d.kind === 'contract').at(-1))
 
+// An answer to an older load never replaces a newer one (the mount and the
+// hub's refresh can overlap).
+const latest = useLatest()
 async function load(): Promise<void> {
   if (!props.lease.id) return
-  ;[docs.value, uploads.value] = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
+  const token = latest.next()
+  const got = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
+  if (latest.isLatest(token)) [docs.value, uploads.value] = got
 }
 onMounted(load)
+watch(() => props.refresh, load)
 
 async function uploadSigned(): Promise<void> {
   if (!file.value || !contract.value?.document_id) return

@@ -27,7 +27,8 @@ const visible = ref(true)
 const d = props.diagnostic
 // form.kind is empty for a box until the owner picks one: save says so.
 const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['kind'] }>({
-  kind: d?.kind ?? (props.box ? undefined : 'dpe'),
+  // No kind preset: « Ajouter » may be for any missing diagnostic (#123).
+  kind: d?.kind,
   done_on: d?.done_on || undefined,
   valid_until: d?.valid_until || undefined,
   result: d?.result ?? '',

@@ -30,6 +30,7 @@ import { useBilling, live, type BillingDoc } from '@/features/billing/store'
 import { t, type Key } from '@/i18n'
 import { useLatest } from '@/lib/async'
 import { dayOf } from '@/i18n/format'
+import { periodLabel } from '@/i18n/period'
 import { classes, useDocuments, waitExport, type ArchiveDoc, type ExportView } from './store'
 
 const props = defineProps<{ assetId?: string; embedded?: boolean }>()
@@ -199,27 +200,30 @@ async function cancel(): Promise<void> {
 
     <Skeleton v-if="rows === null" height="6rem" />
     <div v-else-if="rows.length === 0" class="rounded-md border border-dashed border-slate-300 bg-white p-8 text-center text-sm" data-test="docs-empty">{{ t('docs.empty') }}</div>
-    <DataTable v-else :value="rows" data-key="id" size="small" data-test="archive">
-      <Column :header="t('doc.issued')"><template #body="{ data }">{{ dayOf(data.issued_at) }}</template></Column>
-      <Column :header="t('billing.kindLabel')"><template #body="{ data }"><span data-test="doc-class">{{ t(`docs.class.${data.class}` as Key) }}</span></template></Column>
-      <Column :header="t('docs.period')"><template #body="{ data }">{{ data.period }}</template></Column>
-      <Column v-if="!embedded" :header="t('charges.asset')"><template #body="{ data }">{{ assetName(data.asset_id) }}</template></Column>
-      <Column :header="t('docs.name')">
-        <template #body="{ data }">
-          <span v-if="data.number" class="mr-2 font-mono" data-test="doc-number">{{ data.number }}</span>
-          <span data-test="doc-name">{{ data.original_name || t('docs.generated', { version: data.template_version ?? '' }) }}</span>
-          <span :title="`${t('doc.hash')} : ${data.sha256}`" class="ml-2 cursor-help text-xs text-slate-400 underline decoration-dotted">SHA-256</span>
-        </template>
-      </Column>
-      <Column>
-        <template #body="{ data }">
-          <div class="flex justify-end gap-2">
-            <Button icon="pi pi-download" size="small" text :aria-label="t('doc.download')" :title="t('doc.download')" data-test="archive-download" @click="open(data)" />
-            <Button v-if="s.canWrite && data.class === 'rent_call'" :label="t('billing.cancelReissue')" size="small" severity="secondary" data-test="archive-cancel" @click="askCancel(data)" />
-          </div>
-        </template>
-      </Column>
-    </DataTable>
+    <div v-else class="max-w-full overflow-x-auto" data-test="archive-scroll">
+      <!-- A narrow window scrolls the table rather than cutting its actions (#123). -->
+      <DataTable :value="rows" data-key="id" size="small" data-test="archive">
+        <Column :header="t('doc.issued')"><template #body="{ data }">{{ dayOf(data.issued_at) }}</template></Column>
+        <Column :header="t('billing.kindLabel')"><template #body="{ data }"><span data-test="doc-class">{{ t((data.partial ? 'docs.class.partial_receipt' : `docs.class.${data.class}`) as Key) }}</span></template></Column>
+        <Column :header="t('docs.period')"><template #body="{ data }"><span data-test="doc-period">{{ periodLabel(data.period) }}</span></template></Column>
+        <Column v-if="!embedded" :header="t('charges.asset')"><template #body="{ data }">{{ assetName(data.asset_id) }}</template></Column>
+        <Column :header="t('docs.name')">
+          <template #body="{ data }">
+            <span v-if="data.number" class="mr-2 font-mono" data-test="doc-number">{{ data.number }}</span>
+            <span data-test="doc-name">{{ data.original_name || t('docs.generated') }}</span>
+            <span :title="`${t('doc.hash')} : ${data.sha256}`" class="ml-2 cursor-help text-xs text-slate-400 underline decoration-dotted">SHA-256</span>
+          </template>
+        </Column>
+        <Column>
+          <template #body="{ data }">
+            <div class="flex justify-end gap-2 whitespace-nowrap">
+              <Button icon="pi pi-download" size="small" text :aria-label="t('doc.download')" :title="t('doc.download')" data-test="archive-download" @click="open(data)" />
+              <Button v-if="s.canWrite && data.class === 'rent_call'" :label="t('billing.cancelReissue')" size="small" severity="secondary" data-test="archive-cancel" @click="askCancel(data)" />
+            </div>
+          </template>
+        </Column>
+      </DataTable>
+    </div>
     <p v-if="rows && total > rows.length" class="text-xs text-slate-500">{{ t('docs.more', { shown: rows.length, total }) }}</p>
 
     <ConfirmDialog

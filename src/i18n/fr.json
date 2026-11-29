@@ -728,7 +728,7 @@
   "docs.numberPlaceholder": "Ex. : AL-1A2B3C4D-2026-0003",
   "docs.search": "Rechercher",
   "docs.empty": "Aucun document ne correspond à ces critères.",
-  "docs.generated": "Document généré (modèle {version})",
+  "docs.generated": "Document généré",
   "docs.more": "{shown} documents affichés sur {total} : affinez les filtres pour voir les autres.",
   "docs.notCancellable": "Cet appel de loyer n’est plus en vigueur : il a déjà été annulé.",
   "docs.export": "Exporter en ZIP",
@@ -2051,5 +2051,8 @@
   "next.dateWhat": "Prochaine date : {on} — {what}",
   "home.runs.hour": "{day}, {hour} h",
   "diag.kindRequired": "Choisissez le diagnostic.",
-  "next.dateOnly": "Prochaine date : {on}"
+  "next.dateOnly": "Prochaine date : {on}",
+  "period.week": "semaine {week} de {year}",
+  "docs.class.partial_receipt": "Reçu partiel",
+  "recon.noLease": "Aucun bail ne couvre cet exercice : il n’y a pas de décompte à émettre. Les charges de la vacance restent à votre charge."
 }

@@ -16,6 +16,7 @@ import type { JobRun, Page } from '@/api/types'
 import { useSession } from '@/stores/session'
 import { t, type Key } from '@/i18n'
 import { currentPeriod, date, money, parisToday, timestamp } from '@/i18n/format'
+import { periodLabel } from '@/i18n/period'
 import { useLatest } from '@/lib/async'
 import StatusTag from '@/components/StatusTag.vue'
 import CalendarList from '@/features/calendar/CalendarList.vue'
@@ -114,17 +115,8 @@ onMounted(async () => {
   ])
 })
 
-// runPeriod is a run's period in words: a month, a day, or an hourly run's
-// day and hour (YYYY-MM-DD-HH); anything else as it is.
-function runPeriod(p: string | undefined): string {
-  const v = p ?? ''
-  let m = /^(\d{4})-(\d{2})-(\d{2})-(\d{2})$/.exec(v)
-  if (m) return t('home.runs.hour', { day: date(`${m[1]}-${m[2]}-${m[3]}`), hour: Number(m[4]) })
-  m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v)
-  if (m) return date(v)
-  if (PERIOD.test(v)) return monthLabel(v)
-  return v
-}
+// runPeriod is a run's period in words (a month, a week, a day, an hour).
+const runPeriod = periodLabel
 function jobName(job: string | undefined): string {
   const key = `job.${job}` as Key
   const name = t(key)
