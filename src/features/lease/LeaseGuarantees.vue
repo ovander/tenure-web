@@ -41,6 +41,11 @@ function who(g: Guarantee): string {
   if (g.kind === 'insurance') return [x.insurer, x.policy].filter(Boolean).join(' · ')
   return ''
 }
+// receivedText: when a deposit was received, or that it is not yet (Q-143).
+function receivedText(g: Guarantee): string {
+  if (g.received_on) return t('guarantee.receivedAt', { date: date(g.received_on) })
+  return g.received_legacy ? t('guarantee.receivedLegacy') : t('guarantee.notReceived')
+}
 const documentable = (g: Guarantee) => (g.kind === 'deposit' || g.kind === 'surety') && !g.document_id
 const editable = () => s.canWrite && props.lease.state !== 'closed'
 
@@ -69,7 +74,12 @@ const generate = (g: Guarantee) => act(() => store.guaranteeDocument(g.id ?? '')
     <DataTable :value="rows" size="small" data-key="id" data-test="guarantees">
       <template #empty>{{ t('guarantee.none') }}</template>
       <Column :header="t('guarantee.kind')"><template #body="{ data }">{{ t(`guarantee.kind.${data.kind}` as Key) }}</template></Column>
-      <Column :header="t('guarantee.amount')" class="amount"><template #body="{ data }">{{ data.kind === 'deposit' ? money(data.amount_cents ?? 0) : '' }}</template></Column>
+      <Column :header="t('guarantee.amount')" class="amount">
+        <template #body="{ data }">
+          {{ data.kind === 'deposit' ? money(data.amount_cents ?? 0) : '' }}
+          <small v-if="data.kind === 'deposit'" class="block text-xs text-slate-500" data-test="guarantee-received">{{ receivedText(data) }}</small>
+        </template>
+      </Column>
       <Column :header="t('guarantee.status')"><template #body="{ data }"><Tag :severity="data.status === 'expired' ? 'danger' : data.status === 'settled' ? 'contrast' : 'success'" :value="t(`guarantee.status.${data.status}` as Key)" /></template></Column>
       <Column :header="t('guarantee.guarantor')"><template #body="{ data }">{{ who(data) }}</template></Column>
       <Column :header="t('guarantee.validFrom')"><template #body="{ data }">{{ date(data.valid_from) }}<span v-if="data.valid_to"> → {{ date(data.valid_to) }}</span></template></Column>

@@ -87,7 +87,7 @@ export function blockerLink(type: string | undefined, leaseId: string | undefine
 }
 
 const LEASE_KINDS = new Set(['payment_overdue', 'receipt_missing', 'irl_revision_due', 'activate', 'close', 'inventory_missing', 'exit_inventory',
-  'deposit_deadline', 'deposit_settle', 'lease_blocked', 'lease_warning', 'blocker', 'contract_generate', 'contract_upload'])
+  'deposit_deadline', 'deposit_settle', 'deposit_not_received', 'lease_blocked', 'lease_warning', 'blocker', 'contract_generate', 'contract_upload'])
 
 // itemLink is where an anomaly or a next step is dealt with; null for what
 // has no screen of its own (a failed job run, listed below the cockpit).
@@ -122,6 +122,8 @@ export function itemLink(a: Anomaly | Action): string | null {
     case 'deposit_deadline':
     case 'deposit_settle':
       return `${lease}/deposit`
+    case 'deposit_not_received':
+      return `${lease}/guarantees`
     case 'lease_blocked':
     case 'lease_warning':
     case 'blocker':

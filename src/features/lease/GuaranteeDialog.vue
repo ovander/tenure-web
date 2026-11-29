@@ -30,8 +30,12 @@ const form = reactive({
   status: g?.status ?? 'held',
   valid_from: g?.valid_from ?? null,
   valid_to: g?.valid_to ?? null,
+  // The deposit's receipt, a dated fact the journal books (tenure-api Q-143).
+  received_on: g?.received_on ?? null,
+  received_method: g?.received_method ?? null,
 })
 const guarantor = reactive<Guarantor>({ name: '', address: '', legal_person: false, solidary: true, visa_number: '', insurer: '', policy: '', ...prev })
+const methods = (['transfer', 'direct_debit', 'cheque', 'cash', 'card', 'caf', 'other'] as const).map((m) => ({ value: m, label: t(`payments.method.${m}` as Key) }))
 const kinds = (['deposit', 'surety', 'visale', 'insurance'] as GuaranteeKind[]).map((k) => ({ value: k, label: t(`guarantee.kind.${k}` as Key) }))
 const statuses = computed(() =>
   (form.kind === 'deposit' ? ['held', 'settled'] : ['valid', 'expired']).map((x) => ({ value: x, label: t(`guarantee.status.${x}` as Key) })),
@@ -56,6 +60,10 @@ async function save(): Promise<void> {
     valid_from: form.valid_from || undefined,
     valid_to: form.valid_to || undefined,
     guarantor: who as GuaranteeInput['guarantor'],
+  }
+  if (form.kind === 'deposit' && form.received_on) {
+    body.received_on = form.received_on
+    body.received_method = (form.received_method ?? undefined) as GuaranteeInput['received_method']
   }
   if (await submit(() => store.saveGuarantee(props.leaseId, body, g ?? undefined))) {
     emit('saved')
@@ -83,6 +91,14 @@ function close(): void {
       <FormField v-if="form.kind === 'deposit'" id="g_amount" :help="t('help.guarantee.amount')" :label="t('guarantee.amount')" :error="errors.amount_cents">
         <DecimalInput id="g_amount" v-model="form.amount_cents" suffix="€" :invalid="!!errors.amount_cents" />
       </FormField>
+      <div v-if="form.kind === 'deposit'" class="grid grid-cols-2 gap-4" data-test="deposit-receipt">
+        <FormField id="g_received" :help="t('help.guarantee.receivedOn')" :label="t('guarantee.receivedOn')" :error="errors.received_on">
+          <DayInput id="g_received" v-model="form.received_on" />
+        </FormField>
+        <FormField id="g_method" :help="t('help.guarantee.receivedMethod')" :label="t('payments.methodLabel')" :error="errors.received_method">
+          <Select v-model="form.received_method" input-id="g_method" :options="methods" option-label="label" option-value="value" show-clear :disabled="!form.received_on" />
+        </FormField>
+      </div>
       <template v-if="form.kind === 'surety'">
         <FormField id="g_name" :help="t('help.guarantee.name')" :label="t('guarantee.name')" :error="errors.guarantor">
           <InputText id="g_name" v-model="guarantor.name" :invalid="!!errors.guarantor" />

@@ -2054,5 +2054,16 @@
   "next.dateOnly": "Next date: {on}",
   "period.week": "week {week} of {year}",
   "docs.class.partial_receipt": "Partial receipt",
-  "recon.noLease": "No lease covers this exercise: there is no statement to issue. The charges of the vacancy stay yours."
+  "recon.noLease": "No lease covers this exercise: there is no statement to issue. The charges of the vacancy stay yours.",
+  "deposit.planned": "Deposit set by the lease",
+  "deposit.receivedOn": "{amount} received on {date}",
+  "deposit.notReceived": "Not received yet",
+  "deposit.receive": "Record the deposit received",
+  "guarantee.receivedOn": "Received on",
+  "guarantee.receivedAt": "received on {date}",
+  "guarantee.notReceived": "not received yet",
+  "guarantee.receivedLegacy": "received (date not recorded)",
+  "help.guarantee.receivedOn": "The day the deposit was received. The journal books it on that day; leave empty until it is received.",
+  "help.guarantee.receivedMethod": "How the deposit was paid.",
+  "overview.kind.deposit_not_received": "{subject}: deposit not received ({amount} to receive)."
 }

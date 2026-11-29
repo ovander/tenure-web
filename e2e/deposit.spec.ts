@@ -27,6 +27,8 @@ async function mock(page: Page): Promise<void> {
     assets: [{ id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', version: 1, collective_building: true, shares: [{ owner_id: owner, bp: 10000 }] }],
     tenants: [{ id: 't1', names: ['Léa Martin'], version: 1 }],
     leases: [{ id: 'l1', kind: 'unfurnished', state: 'ended', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2025-01-01', end_on: iso, term_months: 36, rent_cents: 80000, provision_cents: 5000, deposit_cents: 140000, due_day: 5, version: 4 }],
+    // The deposit, received at the start (tenure-api Q-143).
+    guarantees: [{ id: 'gd1', lease_id: 'l1', kind: 'deposit', amount_cents: 140000, status: 'held', received_on: '2025-01-01', received_method: 'transfer', version: 2 }],
     inventories: [{ id: 'e1', lease_id: 'l1', kind: 'entry', mode: 'amicable', state: 'issued', done_on: '2025-01-01', document_id: 'd1' },
       { id: 'x1', lease_id: 'l1', kind: 'exit', mode: 'amicable', state: 'issued', done_on: iso, document_id: 'd2' }],
     captures: {

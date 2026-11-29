@@ -17524,6 +17524,11 @@ export interface components {
         "inventory.DepositView": {
             collective_building?: boolean;
             deductions?: components["schemas"]["inventory.DeductionView"][];
+            /**
+             * @description DepositCents is the deposit the lease sets; ReceivedCents what was
+             *     received of it, on ReceivedOn (Q-143). The statement starts from what
+             *     was received.
+             */
             deposit_cents?: number;
             exit_inventory_id?: string;
             flagged?: components["schemas"]["inventory.ItemResult"][];
@@ -17533,6 +17538,9 @@ export interface components {
             /** @enum {string} */
             next?: "wait_exit" | "initial" | "release" | "done";
             preview?: components["schemas"]["inventory.Statement"];
+            received_cents?: number;
+            /** Format: date */
+            received_on?: string;
             rent_cents?: number;
             statements?: components["schemas"]["inventory.Statement"][];
         };
@@ -17955,6 +17963,14 @@ export interface components {
             guarantor?: Record<string, never>;
             /** @enum {unknown} */
             kind?: "deposit" | "surety" | "visale" | "insurance";
+            /** @enum {string} */
+            received_method?: "transfer" | "direct_debit" | "cheque" | "cash" | "card" | "caf" | "other";
+            /**
+             * Format: date
+             * @description ReceivedOn and ReceivedMethod are when and how a deposit was received,
+             *     a dated fact the journal books (Q-143); a deposit only.
+             */
+            received_on?: string;
             /** @enum {unknown} */
             status?: "held" | "valid" | "expired" | "settled";
             /** Format: date */
@@ -17975,6 +17991,19 @@ export interface components {
             /** @enum {unknown} */
             kind?: "deposit" | "surety" | "visale" | "insurance";
             lease_id?: string;
+            /**
+             * @description ReceivedLegacy marks a deposit recorded before its receipt was dated:
+             *     read as received on its start (Q-143) until received_on is set.
+             */
+            received_legacy?: boolean;
+            /** @enum {string} */
+            received_method?: "transfer" | "direct_debit" | "cheque" | "cash" | "card" | "caf" | "other";
+            /**
+             * Format: date
+             * @description ReceivedOn and ReceivedMethod are when and how a deposit was received,
+             *     a dated fact the journal books (Q-143); a deposit only.
+             */
+            received_on?: string;
             /** @enum {unknown} */
             status?: "held" | "valid" | "expired" | "settled";
             updated_at?: string;
@@ -18702,6 +18731,8 @@ export interface components {
         "overview.Action": {
             amount_cents?: number;
             asset_id?: string;
+            /** @description Count is the number of overdue rent calls a payment_overdue groups. */
+            count?: number;
             days?: number;
             /**
              * @description Diagnostic is the diagnostic kind a blocker is about.
@@ -18710,7 +18741,7 @@ export interface components {
             diagnostic?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
             document_id?: string;
             /** @enum {string} */
-            kind?: "blocker" | "contract_generate" | "contract_upload" | "activate" | "exit_inventory" | "deposit_settle" | "close" | "lease_create" | "diagnostic_missing" | "layout" | "rent_call_missing" | "payment_overdue" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
+            kind?: "blocker" | "contract_generate" | "contract_upload" | "activate" | "exit_inventory" | "deposit_settle" | "close" | "lease_create" | "diagnostic_missing" | "layout" | "rent_call_missing" | "payment_overdue" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning" | "deposit_not_received";
             lease_id?: string;
             ref?: string;
             /** @enum {string} */
@@ -18721,6 +18752,11 @@ export interface components {
         "overview.Anomaly": {
             amount_cents?: number;
             asset_id?: string;
+            /**
+             * @description Count is the number of rent calls a payment_overdue groups: one item
+             *     per lease, its total outstanding, since its oldest due date (Q-142).
+             */
+            count?: number;
             days?: number;
             /**
              * @description Diagnostic is the diagnostic kind a blocker is about (lease_blocked).
@@ -18729,7 +18765,7 @@ export interface components {
             diagnostic?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
             document_id?: string;
             /** @enum {string} */
-            kind?: "rent_call_missing" | "job_failed" | "payment_overdue" | "bank_line_stale" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning";
+            kind?: "rent_call_missing" | "job_failed" | "payment_overdue" | "bank_line_stale" | "receipt_missing" | "irl_revision_due" | "regularisation_due" | "inventory_missing" | "diagnostic_expiring" | "deposit_deadline" | "lease_blocked" | "payment_unmatched" | "lease_warning" | "deposit_not_received";
             lease_id?: string;
             ref?: string;
             /** @enum {string} */

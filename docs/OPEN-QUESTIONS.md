@@ -872,3 +872,11 @@ rehearsal of tenure-api's `docs/gates/phase-1.md` found these, fixed as follows:
 - **Small words**: « Ajouter » a diagnostic presets no kind (it may be for any missing one); a
   new charge belongs to the exercise the ledger shows; a settlement reads lower-case after its
   comma.
+
+**Q-W51 The deposit's receipt — Answered 2026-11-29 (#127).** tenure-api records the deposit's
+receipt as a dated fact (Q-143). The deposit screen shows « Dépôt prévu au bail » apart from
+what was received (« 700,00 € versé le … »), or « Pas encore encaissé » with « Encaisser le
+dépôt », which opens the deposit guarantee's dialog (a new one if none is held) with its
+receipt date and method. The guarantees list shows the receipt under the deposit's amount; a
+deposit recorded before the receipt was dated reads « encaissé (date non renseignée) ». The
+cockpit's `deposit_not_received` opens the lease's guarantees.

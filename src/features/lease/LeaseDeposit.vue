@@ -26,7 +26,8 @@ import { useProblemForm } from '@/app/form'
 import { useSession } from '@/stores/session'
 import { t, type Key } from '@/i18n'
 import { date, money } from '@/i18n/format'
-import { useLeases, download, type Lease } from './store'
+import { useLeases, download, type Guarantee, type Lease } from './store'
+import GuaranteeDialog from './GuaranteeDialog.vue'
 import {
   addDeduction, attachGrid, createGrid, getDeposit, getGrids, needsApproval, removeDeduction, retained, settle, sharePct,
   type Deposit, type Grid, type GridLine, type SettleInput, type Statement,
@@ -56,6 +57,17 @@ onMounted(async () => {
   }
 })
 
+// « Encaisser le dépôt »: the deposit guarantee's dialog, the one held or a
+// new one, its receipt dated (Q-143).
+const receiving = ref<Guarantee | null | undefined>(undefined)
+async function receive(): Promise<void> {
+  const gs = await leases.guarantees(leaseId.value)
+  receiving.value = gs.find((g) => g.kind === 'deposit' && g.status !== 'settled') ?? null
+}
+async function received(): Promise<void> {
+  receiving.value = undefined
+  await reload()
+}
 const settled = computed(() => (dep.value?.statements?.length ?? 0) > 0)
 const canWrite = computed(() => s.canWrite && !settled.value)
 const label = (c: string | undefined) => t(`element.category.${c ?? 'other'}` as Key)
@@ -162,7 +174,11 @@ async function issue(): Promise<void> {
       <Message v-if="summary" severity="error" :closable="false" data-test="deposit-error">{{ summary }}</Message>
 
       <div class="flex flex-wrap items-center gap-4 rounded-md border border-slate-200 bg-white p-4 text-sm" data-test="deposit-summary">
-        <span>{{ t('deposit.held') }} <strong data-test="deposit-held">{{ money(dep.deposit_cents ?? 0) }}</strong></span>
+        <!-- What the lease sets, and what was received of it (tenure-api Q-143). -->
+        <span>{{ t('deposit.planned') }} <strong data-test="deposit-held">{{ money(dep.deposit_cents ?? 0) }}</strong></span>
+        <span v-if="dep.received_on" data-test="deposit-received">{{ t('deposit.receivedOn', { amount: money(dep.received_cents ?? 0), date: date(dep.received_on) }) }}</span>
+        <Tag v-else-if="(dep.deposit_cents ?? 0) > 0" severity="warn" :value="t('deposit.notReceived')" data-test="deposit-not-received" />
+        <Button v-if="s.canWrite && (dep.received_cents ?? 0) < (dep.deposit_cents ?? 0)" :label="t('deposit.receive')" icon="pi pi-euro" size="small" severity="secondary" data-test="deposit-receive" @click="receive" />
         <Tag v-if="dep.collective_building" :value="t('deposit.collective')" severity="info" data-test="collective" />
         <RouterLink v-if="dep.exit_inventory_id" :to="`/inventories/${dep.exit_inventory_id}/compare`" class="text-emerald-800 underline" data-test="to-compare">{{ t('deposit.seeComparison') }}</RouterLink>
         <HelpTip id="deposit" :text="t('help.deposit')" />
@@ -301,5 +317,6 @@ async function issue(): Promise<void> {
 
       <ConfirmDialog v-model:visible="confirmVisible" :title="t('deposit.issue')" :body="t('deposit.issueConfirm')" :confirm="t('deposit.issue')" :busy="busy" @confirm="issue" />
     </template>
+    <GuaranteeDialog v-if="receiving !== undefined && lease.id" :lease-id="lease.id" :guarantee="receiving" :deposit-cents="lease.deposit_cents" :start-on="lease.start_on" @saved="received" @close="receiving = undefined" />
   </section>
 </template>
