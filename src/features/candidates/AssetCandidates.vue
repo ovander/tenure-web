@@ -18,7 +18,7 @@ import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import { ApiError } from '@/api/client'
 import { t, type Key } from '@/i18n'
-import { date, money } from '@/i18n/format'
+import { date, dayOf, money } from '@/i18n/format'
 import { useSession } from '@/stores/session'
 import { useLatest } from '@/lib/async'
 import FormField from '@/components/FormField.vue'
@@ -29,7 +29,7 @@ import { getListing, type Listing } from '@/features/listing/listing'
 import PersonDialog from './PersonDialog.vue'
 import ChooseDialog from './ChooseDialog.vue'
 import {
-  addDocument, categoryLabel, createFile, decide, documentLink, documentRules, eraseFile, isOpen, listFiles, personName, ratio, removeDocument, removePerson,
+  addDocument, categoryLabel, createFile, decide, documentLink, documentRules, eraseFile, isOpen, listFiles, missingIncome, personName, ratio, removeDocument, removePerson,
   type CandidateFile, type Decision, type DocumentRules, type Person,
 } from './candidates'
 
@@ -116,7 +116,8 @@ const personDialog = ref<{ person?: Person } | null>(null)
 const upload = reactive<Record<string, { category: string; file: File | null }>>({})
 function uploadOf(p: Person): { category: string; file: File | null } {
   const id = p.id ?? ''
-  upload[id] ??= { category: '', file: null }
+  // The first category the person still lacks, to file next.
+  upload[id] ??= { category: missingOf(p)[0] ?? '', file: null }
   return upload[id]
 }
 const categories = computed(() => (rules.value?.categories ?? []).map((c) => ({ value: c.code, label: c.label })))
@@ -130,6 +131,8 @@ async function send(p: Person): Promise<void> {
   try {
     replace(await addDocument(p.id ?? '', u.category, u.file))
     u.file = null
+    // Filed: on to the next category the person lacks (#141).
+    u.category = missingOf(p)[0] ?? u.category
     toast.add({ severity: 'success', summary: t('candidate.filed'), life: 3000 })
   } catch (e) {
     toast.add({ severity: 'error', summary: failure(e), life: 6000 })
@@ -197,9 +200,13 @@ async function erase(): Promise<void> {
   }
 }
 
-function ratioText(bp: number | null | undefined): string {
-  const r = ratio(bp)
-  return r === undefined ? '—' : t('candidate.times', { n: r.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })
+// ratioText is a file's ratio, applicants only or with the guarantors; when
+// an income it adds up is not entered it says whose (#141), else « — ».
+function ratioText(f: CandidateFile | null | undefined, withGuarantors: boolean): string {
+  const r = ratio(withGuarantors ? f?.assessment?.with_guarantors_bp : f?.assessment?.ratio_bp)
+  if (r !== undefined) return t('candidate.times', { n: r.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })
+  const missing = missingIncome(f, withGuarantors)
+  return missing ? t(missing === 'applicant' ? 'candidate.applicantIncomeMissing' : 'candidate.guarantorIncomeMissing') : '—'
 }
 function stateKey(state: string | undefined): Key {
   return `candidate.state.${state ?? 'open'}` as Key
@@ -253,7 +260,7 @@ function stateKey(state: string | undefined): Key {
               <span v-if="f.state === 'open'" :class="f.assessment?.complete ? 'text-emerald-700' : 'text-amber-700'" data-test="c-complete">
                 {{ f.assessment?.complete ? t('candidate.complete') : t('candidate.incomplete') }}
               </span>
-              <span v-if="f.state === 'open'" data-test="c-ratio">{{ ratioText(f.assessment?.ratio_bp) }}</span>
+              <span v-if="f.state === 'open'" data-test="c-ratio">{{ ratioText(f, false) }}</span>
               <span class="rounded bg-slate-100 px-2 py-0.5 text-xs" data-test="c-state">{{ t(stateKey(f.state)) }}</span>
             </span>
           </button>
@@ -266,7 +273,8 @@ function stateKey(state: string | undefined): Key {
             <h2 class="text-lg font-semibold">{{ selected.label || t('candidate.erasedLabel') }}</h2>
             <p class="text-sm text-slate-500">
               {{ t(stateKey(selected.state)) }}<template v-if="selected.decided_on"> · {{ t('candidate.decidedOn', { date: date(selected.decided_on) }) }}</template>
-              <template v-if="selected.purge_after"> · {{ t('candidate.purgeAfter', { date: date(selected.purge_after) }) }}</template>
+              <template v-if="selected.purged_at"> · {{ t('candidate.erasedOn', { date: dayOf(selected.purged_at) }) }}</template>
+              <template v-else-if="selected.purge_after"> · {{ t('candidate.purgeAfter', { date: date(selected.purge_after) }) }}</template>
               <template v-else-if="selected.state === 'chosen' && !selected.purged_at"> · {{ t('candidate.keptUntilActivation') }}</template>
             </p>
           </div>
@@ -285,8 +293,8 @@ function stateKey(state: string | undefined): Key {
 
         <div v-if="selected.state !== 'deleted' && !selected.purged_at" class="grid gap-2 text-sm md:grid-cols-3" data-test="c-assessment">
           <div>{{ t('candidate.rentTotal') }} : <strong>{{ selected.assessment?.rent_cents != null ? money(selected.assessment.rent_cents) : '—' }}</strong></div>
-          <div>{{ t('candidate.ratio') }} : <strong data-test="c-ratio-detail">{{ ratioText(selected.assessment?.ratio_bp) }}</strong></div>
-          <div>{{ t('candidate.ratioWithGuarantors') }} : <strong data-test="c-ratio-guarantors">{{ ratioText(selected.assessment?.with_guarantors_bp) }}</strong></div>
+          <div>{{ t('candidate.ratio') }} : <strong data-test="c-ratio-detail">{{ ratioText(selected, false) }}</strong></div>
+          <div>{{ t('candidate.ratioWithGuarantors') }} : <strong data-test="c-ratio-guarantors">{{ ratioText(selected, true) }}</strong></div>
           <p class="text-xs text-slate-500 md:col-span-3">{{ t('candidate.ratioNote') }}</p>
         </div>
 
@@ -345,8 +353,10 @@ function stateKey(state: string | undefined): Key {
     <ConfirmDialog v-model:visible="confirmReject" :title="t('candidate.reject')" :body="t('candidate.rejectBody')" :confirm="t('candidate.reject')" :busy="busy" @confirm="reject" />
     <ConfirmDialog v-model:visible="confirmErase" :title="t('candidate.erase')" :body="t('candidate.eraseBody')" :confirm="t('candidate.erase')" :busy="busy" @confirm="erase" />
     <ConfirmDialog
-      :visible="!!pendingRemove" :title="t('candidate.removeTitle')" :body="t('candidate.removeBody', { what: pendingRemove?.what ?? '' })"
-      :confirm="t('candidate.remove')" :busy="busy" @update:visible="(v) => { if (!v) pendingRemove = null }" @confirm="confirmRemove"
+      :visible="!!pendingRemove"
+      :title="t(pendingRemove?.kind === 'person' ? 'candidate.removePerson' : 'candidate.removeDocument')"
+      :body="t(pendingRemove?.kind === 'person' ? 'candidate.removePersonBody' : 'candidate.removeDocumentBody', { what: pendingRemove?.what ?? '' })"
+      :confirm="t(pendingRemove?.kind === 'person' ? 'candidate.removePersonConfirm' : 'candidate.remove')" :busy="busy" @update:visible="(v) => { if (!v) pendingRemove = null }" @confirm="confirmRemove"
     />
     <Message v-if="chosenLease" severity="success" :closable="true" data-test="c-chosen" @close="chosenLease = null">
       {{ t('candidate.chosenLease') }} <RouterLink :to="`/leases/${chosenLease}`" class="underline">{{ t('candidate.openLease') }}</RouterLink>

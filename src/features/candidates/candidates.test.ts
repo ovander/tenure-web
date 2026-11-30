@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabel, isOpen, personName, ratio, type DocumentRules } from './candidates'
+import { categoryLabel, isOpen, missingIncome, personName, ratio, type CandidateFile, type DocumentRules } from './candidates'
 
 describe('ratio', () => {
   it('reads basis points as a multiple of the rent, rounded down to the hundredth', () => {
@@ -34,5 +34,23 @@ describe('personName and isOpen', () => {
     expect(isOpen({ state: 'open' })).toBe(true)
     expect(isOpen({ state: 'chosen' })).toBe(false)
     expect(isOpen(null)).toBe(false)
+  })
+})
+
+describe('missingIncome', () => {
+  const file = (people: { role: 'applicant' | 'guarantor'; monthly_income_cents?: number }[], a: Record<string, number | undefined>) =>
+    ({ people, assessment: { people: [], complete: false, ...a } }) as unknown as CandidateFile
+  it('says whose income a missing ratio lacks', () => {
+    expect(missingIncome(file([{ role: 'applicant' }], { rent_cents: 70000 }), false)).toBe('applicant')
+    expect(missingIncome(file([{ role: 'applicant' }], { rent_cents: 70000 }), true)).toBe('applicant')
+    const g = file([{ role: 'applicant', monthly_income_cents: 210000 }, { role: 'guarantor' }], { rent_cents: 70000, ratio_bp: 30000 })
+    expect(missingIncome(g, false)).toBeUndefined()
+    expect(missingIncome(g, true)).toBe('guarantor')
+  })
+  it('says nothing when « — » is enough: no rent, no applicant, or a ratio', () => {
+    expect(missingIncome(file([{ role: 'applicant' }], {}), false)).toBeUndefined()
+    expect(missingIncome(file([{ role: 'guarantor' }], { rent_cents: 70000 }), true)).toBeUndefined()
+    expect(missingIncome(file([{ role: 'applicant', monthly_income_cents: 1 }], { rent_cents: 1, ratio_bp: 10000, with_guarantors_bp: 10000 }), true)).toBeUndefined()
+    expect(missingIncome(undefined, false)).toBeUndefined()
   })
 })

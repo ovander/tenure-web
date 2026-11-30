@@ -77,6 +77,21 @@ export function ratio(bp: number | null | undefined): number | undefined {
   return Math.floor(bp / 100) / 100
 }
 
+// missingIncome says why a ratio the API leaves out is missing when an income
+// it adds up is not entered (Q-145): an applicant's, or for the ratio with the
+// guarantors a guarantor's; undefined when there is a ratio, no rent or no
+// applicant, where « — » says enough.
+export function missingIncome(f: CandidateFile | null | undefined, withGuarantors: boolean): 'applicant' | 'guarantor' | undefined {
+  const a = f?.assessment
+  if (!f || !a || a.rent_cents == null) return undefined
+  if ((withGuarantors ? a.with_guarantors_bp : a.ratio_bp) != null) return undefined
+  const people = f.people ?? []
+  if (!people.some((p) => p.role === 'applicant')) return undefined
+  if (people.some((p) => p.role === 'applicant' && p.monthly_income_cents == null)) return 'applicant'
+  if (withGuarantors && people.some((p) => p.role === 'guarantor' && p.monthly_income_cents == null)) return 'guarantor'
+  return undefined
+}
+
 // categoryLabel is a category's label from the rules, or its code when the
 // rules do not name it.
 export function categoryLabel(rules: DocumentRules | undefined, code: string | undefined): string {

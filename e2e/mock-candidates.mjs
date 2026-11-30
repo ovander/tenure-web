@@ -29,8 +29,9 @@ export function candidateRoutes({ state, json, invalid, uuid, record }) {
       if (p.role === 'applicant') applicants += p.monthly_income_cents
     }
     const rent = rentOf(f)
+    // The rent is given as soon as it is known (tenure-api #340); the ratios need an applicant.
+    if (rent > 0) a.rent_cents = rent
     if (people.some((p) => p.role === 'applicant') && rent > 0) {
-      a.rent_cents = rent
       if (aKnown) a.ratio_bp = Math.floor((applicants * 10000) / rent)
       if (allKnown) a.with_guarantors_bp = Math.floor((all * 10000) / rent)
     }
