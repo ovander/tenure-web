@@ -928,7 +928,12 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["portfolio.DiagnosticInput"];
+            /** @description diagnostic */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["portfolio.DiagnosticInput"];
+                };
+            };
             responses: {
                 /** @description Created */
                 201: {
@@ -5268,7 +5273,12 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["portfolio.DiagnosticInput"];
+            /** @description diagnostic, and the DPE figures to erase */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["portfolio.DiagnosticUpdate"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -20183,6 +20193,49 @@ export interface components {
         };
         /** @enum {string} */
         "portfolio.DiagnosticKind": "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
+        "portfolio.DiagnosticUpdate": {
+            /**
+             * @description ClearEnergyCost erases the DPE's estimate of annual energy costs (low,
+             *     high, year of the prices).
+             */
+            clear_energy_cost?: boolean;
+            /** @description ClearGESClass erases the DPE's GES class. */
+            clear_ges_class?: boolean;
+            document_id?: string;
+            /** Format: date */
+            done_on?: string;
+            energy_cost_high_cents?: number;
+            /**
+             * @description EnergyCostLowCents and EnergyCostHighCents are a DPE's estimate of
+             *     annual energy costs, with the year of the prices it is based on
+             *     (EnergyCostYear), which a listing shows (Q-144). On an update, a DPE
+             *     whose date is unchanged keeps the GES class and the estimate it does
+             *     not restate.
+             */
+            energy_cost_low_cents?: number;
+            /** @example 2023 */
+            energy_cost_year?: number;
+            /**
+             * @description GESClass is a DPE's greenhouse-gas class (A to G), which a listing
+             *     shows (Q-144).
+             * @example C
+             */
+            ges_class?: string;
+            /** @enum {unknown} */
+            kind?: "dpe" | "erp" | "electricity" | "gas" | "lead" | "asbestos";
+            not_required_reason?: string;
+            /**
+             * @description Result is the energy class (A to G) for a DPE, free text otherwise.
+             * @example D
+             */
+            result?: string;
+            /**
+             * Format: date
+             * @description ValidUntil, when the report states one; the lease uses the earlier of
+             *     it and the legal validity in legal_params.
+             */
+            valid_until?: string;
+        };
         "portfolio.DiagnosticView": {
             asset_id?: string;
             created_at?: string;
@@ -20686,12 +20739,6 @@ export interface components {
         "portfolio.AssetInput": {
             content: {
                 "application/json": components["schemas"]["portfolio.AssetInput"];
-            };
-        };
-        /** @description diagnostic */
-        "portfolio.DiagnosticInput": {
-            content: {
-                "application/json": components["schemas"]["portfolio.DiagnosticInput"];
             };
         };
         /** @description SCI */

@@ -16,7 +16,7 @@ import HelpTip from '@/components/HelpTip.vue'
 import DayInput from '@/components/DayInput.vue'
 import DecimalInput from '@/components/DecimalInput.vue'
 import { useProblemForm } from '@/app/form'
-import { useAssets, type Diagnostic, type DiagnosticInput } from './store'
+import { useAssets, type Diagnostic, type DiagnosticInput, type DiagnosticUpdate } from './store'
 import { t, type Key } from '@/i18n'
 
 // box: a box has no DPE, so no kind is proposed for it; the owner picks the
@@ -56,8 +56,21 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 // banner with it once no field error is left.
 // A DPE of another date is another report: the GES class and estimate of
 // the one it replaces are not carried over unasked (Graphify, #130).
+// Back on the recorded date, it is the recorded report again: its figures
+// come back, so that saving never erases them unasked (Graphify, #134).
+let figuresDropped = false
 watch(() => form.done_on, (on) => {
-  if (!d || d.kind !== 'dpe' || on === d.done_on) return
+  if (!d || d.kind !== 'dpe') return
+  if (on === d.done_on) {
+    if (!figuresDropped) return
+    figuresDropped = false
+    form.ges_class = d.ges_class ?? undefined
+    form.energy_cost_low_cents = d.energy_cost_low_cents ?? undefined
+    form.energy_cost_high_cents = d.energy_cost_high_cents ?? undefined
+    form.energy_cost_year = d.energy_cost_year ?? undefined
+    return
+  }
+  figuresDropped = true
   form.ges_class = undefined
   form.energy_cost_low_cents = undefined
   form.energy_cost_high_cents = undefined
@@ -76,21 +89,27 @@ async function save(): Promise<void> {
     return
   }
   // tenure-api keeps a DPE's GES class and estimate that an update of the
-  // same report does not restate (Q-144): an emptied figure would stay
-  // recorded, so the dialog says it can be corrected, not erased (Graphify,
-  // #130). A new date is another report, which starts without them.
+  // same report does not restate (Q-144): a figure emptied here is erased
+  // explicitly (tenure-api #317). The estimate's three figures go together:
+  // erased all three, or kept. A new date is another report, which starts
+  // without them.
+  let clearGES = false
+  let clearCost = false
   if (kind === 'dpe' && d && !notRequired.value && form.done_on === d.done_on) {
-    const kept: Record<string, string> = {}
-    if (d.ges_class && !form.ges_class) kept.ges_class = t('diag.figureKept')
-    if (d.energy_cost_low_cents != null && form.energy_cost_low_cents == null) kept.energy_cost_low_cents = t('diag.figureKept')
-    if (d.energy_cost_high_cents != null && form.energy_cost_high_cents == null) kept.energy_cost_high_cents = t('diag.figureKept')
-    if (d.energy_cost_year != null && form.energy_cost_year == null) kept.energy_cost_year = t('diag.figureKept')
-    if (Object.keys(kept).length) {
-      await submit(async () => undefined, kept)
+    clearGES = !!d.ges_class && !form.ges_class
+    const had = d.energy_cost_low_cents != null || d.energy_cost_high_cents != null || d.energy_cost_year != null
+    const emptied = [form.energy_cost_low_cents, form.energy_cost_high_cents, form.energy_cost_year].filter((v) => v == null).length
+    if (had && emptied === 3) clearCost = true
+    else if (had && emptied > 0) {
+      const partial: Record<string, string> = {}
+      if (form.energy_cost_low_cents == null) partial.energy_cost_low_cents = t('diag.costTogether')
+      if (form.energy_cost_high_cents == null) partial.energy_cost_high_cents = t('diag.costTogether')
+      if (form.energy_cost_year == null) partial.energy_cost_year = t('diag.costTogether')
+      await submit(async () => undefined, partial)
       return
     }
   }
-  const body: DiagnosticInput = notRequired.value
+  const body: DiagnosticUpdate = notRequired.value
     ? { kind, not_required_reason: form.not_required_reason }
     : {
         kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined,
@@ -98,6 +117,8 @@ async function save(): Promise<void> {
           ? { ges_class: form.ges_class || undefined, energy_cost_low_cents: form.energy_cost_low_cents ?? undefined,
               energy_cost_high_cents: form.energy_cost_high_cents ?? undefined, energy_cost_year: form.energy_cost_year ?? undefined }
           : {}),
+        ...(clearGES ? { clear_ges_class: true } : {}),
+        ...(clearCost ? { clear_energy_cost: true } : {}),
       }
   const ok = await submit(() => store.saveDiagnostic(props.assetId, body, d ?? undefined))
   // The write may have gone through even when the list's reload after it
@@ -144,7 +165,7 @@ function close(): void {
         </FormField>
         <template v-if="isDPE">
           <FormField id="diag_ges" :help="t('help.diag.ges')" :label="t('diag.ges')" :error="errors.ges_class">
-            <Select v-model="form.ges_class" input-id="diag_ges" :options="dpeClasses" option-label="label" option-value="value" :show-clear="!d?.ges_class" class="w-40" :invalid="!!errors.ges_class" />
+            <Select v-model="form.ges_class" input-id="diag_ges" :options="dpeClasses" option-label="label" option-value="value" :show-clear="true" class="w-40" :invalid="!!errors.ges_class" />
           </FormField>
           <div class="grid grid-cols-3 gap-4">
             <FormField id="diag_cost_low" :help="t('help.diag.energyCost')" :label="t('diag.costLow')" :error="errors.energy_cost_low_cents">

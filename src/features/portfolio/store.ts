@@ -11,6 +11,9 @@ export type AssetInput = Schemas['portfolio.AssetInput']
 export type AssetKind = Schemas['portfolio.AssetKind']
 export type Diagnostic = Schemas['portfolio.DiagnosticView']
 export type DiagnosticInput = Schemas['portfolio.DiagnosticInput']
+// DiagnosticUpdate is the body of PUT /diagnostics/{id}: the diagnostic and
+// the DPE figures it erases (tenure-api #317).
+export type DiagnosticUpdate = Schemas['portfolio.DiagnosticUpdate']
 export type AuditEvent = Schemas['audit.Event']
 
 export const dwellingKinds: AssetKind[] = ['house', 'apartment']
@@ -55,9 +58,15 @@ export const useAssets = defineStore('assets', () => {
     return d
   }
 
-  async function saveDiagnostic(assetId: string, input: DiagnosticInput, existing?: Diagnostic): Promise<void> {
+  async function saveDiagnostic(assetId: string, input: DiagnosticUpdate, existing?: Diagnostic): Promise<void> {
     if (existing?.id) await api.put(`/diagnostics/${existing.id}`, input, { ifMatch: existing.version })
-    else await api.post(`/assets/${assetId}/diagnostics`, input)
+    else {
+      // A new diagnostic has no figure to erase.
+      const created: DiagnosticUpdate = { ...input }
+      delete created.clear_ges_class
+      delete created.clear_energy_cost
+      await api.post(`/assets/${assetId}/diagnostics`, created as DiagnosticInput)
+    }
     await loadDiagnostics(assetId)
   }
 

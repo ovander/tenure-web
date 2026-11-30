@@ -2154,5 +2154,5 @@
   "diag.costHigh": "Estimated annual cost, high",
   "diag.costYear": "Year of prices",
   "help.diag.energyCost": "The DPE's estimate of annual energy costs (low and high) and the year of the prices it rests on; the listing shows it.",
-  "diag.figureKept": "This DPE figure can be corrected, not erased; a DPE of another date starts without it."
+  "diag.costTogether": "The estimate has a low amount, a high amount and the year of the prices: fill in all three, or empty all three to erase it."
 }
