@@ -44,8 +44,9 @@ const failed = ref(false)
 const selectedId = ref<string | null>(null)
 const busy = ref(false)
 const canWrite = computed(() => s.canWrite)
-// The issued listing a new file may answer (a draft cannot receive candidates).
-const issued = computed(() => (listing.value && listing.value.state !== 'draft' ? listing.value : null))
+// The issued listing a new file may answer: neither a draft, which cannot
+// receive candidates, nor a closed one, whose asset is let again (Graphify, #140).
+const issued = computed(() => (listing.value?.state === 'issued' ? listing.value : null))
 const selected = computed(() => files.value?.find((f) => f.id === selectedId.value) ?? null)
 // The listing the selected file answers, when it is the one read here.
 const fileListing = computed(() => (selected.value?.listing_id && issued.value?.id === selected.value.listing_id ? issued.value : null))

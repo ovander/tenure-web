@@ -147,3 +147,17 @@ test('a file answering a furnished listing is chosen into a furnished lease', as
   const decision = (await requests(page)).find((r) => r.method === 'POST' && r.path.endsWith('/decision'))
   expect(decision?.body?.lease).toMatchObject({ kind: 'furnished', term_months: 10 })
 })
+
+test('a closed listing is not offered to a new file', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'closed', number: 'AN-TEST-3', rent_cents: 60000, charges_cents: 5000, version: 3 }] })
+  await page.goto('/assets/a1/candidates')
+  await page.getByTestId('c-new').click()
+  await expect(page.getByTestId('c-with-listing')).toHaveCount(0)
+  await page.getByTestId('c-label').fill('Sans annonce')
+  await page.locator('#c_rent').fill('600')
+  await page.locator('#c_rent').blur()
+  await page.getByTestId('c-create-save').click()
+  await expect(page.getByTestId('c-file')).toContainText('Sans annonce')
+  const created = (await requests(page)).find((r) => r.method === 'POST' && r.path === '/assets/a1/candidates')
+  expect(created?.body?.listing_id).toBeUndefined()
+})
