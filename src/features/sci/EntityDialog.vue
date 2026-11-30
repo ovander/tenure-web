@@ -4,7 +4,7 @@
 // creator becomes its first manager. An SCI at the IS is not supported; its
 // capital in parts is set at creation and does not change.
 import { ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'

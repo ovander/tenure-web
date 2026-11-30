@@ -2,7 +2,7 @@
 // A maintenance visit recorded with its certificate (tenure-api Q-131): the
 // next one is due its interval later. A visit is never changed.
 import { ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
 import Message from 'primevue/message'

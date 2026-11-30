@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import { login } from '@/api/client'
 import { useSession } from '@/stores/session'

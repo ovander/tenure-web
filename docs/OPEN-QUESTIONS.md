@@ -914,3 +914,11 @@ tenure-api RENT-SPEC-023 slice 1 (Q-144). Readings taken here:
   clear in the API (to propose there); a DPE of another date starts without them.
 - **Carried from #128.** A receipt saved whose reload fails says so; `deposit_not_received`
   opens the deposit tab.
+
+**Q-W53 The focus when a dialog opens — Answered 2026-11-30 (#131).** PrimeVue's dialog focuses
+its close button at the end of its opening animation, wherever the focus is. A field the user
+had already clicked or typed into lost its focus and part of what was being typed (a date
+picker empties its input on blur). This also made the loan e2e fail now and then on a slow
+runner. Reading taken: the app's `Dialog` (`src/components/Dialog.ts`) keeps the focus when it
+is already inside the dialog, and focuses the close button only when the focus is outside.
+Every screen uses it; importing `primevue/dialog` directly fails the lint.

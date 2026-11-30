@@ -2,7 +2,7 @@
 // A contractor of the owner's directory, added or changed (tenure-api
 // Q-130).
 import { ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'

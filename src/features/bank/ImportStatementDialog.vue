@@ -5,7 +5,7 @@
 // proposed, which the owner checks. « Vérifier » reads it on the API (dry
 // run: new lines and those the account already holds), then « Importer ».
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'

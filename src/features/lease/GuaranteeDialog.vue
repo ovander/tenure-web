@@ -3,7 +3,7 @@
 // rent insurance, each with the guarantor fields it needs. The combination
 // rules (a surety beside an insurance, Visale with a surety) are the API's.
 import { computed, reactive, ref } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'

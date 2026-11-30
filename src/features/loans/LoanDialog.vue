@@ -7,7 +7,7 @@
 // spreadsheet or its export, which the API checks repays the principal. A
 // change touching a closed year is refused (ledger/period-locked).
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'

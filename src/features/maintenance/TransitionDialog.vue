@@ -6,7 +6,7 @@
 // deducted nowhere (tenure-api Q-130): the owner chooses the kind of works,
 // with help, and the screen says what follows for this asset.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'

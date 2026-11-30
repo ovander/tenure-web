@@ -6,7 +6,7 @@
 // and the last day of receipt, then the CG letter; once delivered, its
 // reception is recorded on that letter.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'

@@ -4,7 +4,7 @@
 // exercise. An imported line shows the syndic's own split beside the owner's
 // and is confirmed here. A charge of an issued reconciliation is read only.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'

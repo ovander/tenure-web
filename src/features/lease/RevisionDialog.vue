@@ -4,7 +4,7 @@
 // confirmation, which issues the revision notice. The daily job applies a due
 // revision anyway; this applies it now. When none is due, the API says why.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Skeleton from 'primevue/skeleton'

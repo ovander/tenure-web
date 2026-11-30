@@ -4,7 +4,7 @@
 // (capitalised unless expensed), and a share and a duration per component;
 // a version after the first needs its reason. A version is never changed.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'

@@ -3,7 +3,7 @@
 // Q-130): the asset, who reported it and how, its urgency, a description
 // and photos, uploaded as supporting documents of the asset.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'

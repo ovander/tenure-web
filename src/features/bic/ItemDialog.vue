@@ -4,7 +4,7 @@
 // the small-equipment threshold; the owner may force the other treatment,
 // with a reason the audit trail keeps.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'

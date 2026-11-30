@@ -4,7 +4,7 @@
 // and editable to split the payment otherwise; or « Automatic » to let the
 // API apply it oldest first.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import DecimalInput from '@/components/DecimalInput.vue'

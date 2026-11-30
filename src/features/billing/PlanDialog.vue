@@ -4,7 +4,7 @@
 // checked by the API (they must add up to the overdue debt), then recorded.
 // While respected, the plan suspends the recovery.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'

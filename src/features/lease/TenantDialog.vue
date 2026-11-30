@@ -4,7 +4,7 @@
 // prefilled and saved with If-Match; when someone saved first, it reloads the
 // tenant and says so. Names one per line; e-mails go in the tenant's language.
 import { reactive, ref } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import Select from 'primevue/select'
