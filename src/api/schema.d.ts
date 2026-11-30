@@ -1015,6 +1015,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/{id}/exit-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the exit inventory photos a listing may show
+         * @description The asset's last signed or issued exit inventory and its photos of the asset's own rooms, by item, with the room and the item they were taken in: the ones PUT /listings/{id} accepts with source inventory. Each image is GET /inventories/{inventory_id}/photos/{photo_id}/content. No exit inventory: no photo. Not for an accountant (RENT-SPEC-023, Q-144).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description owner scope */
+                    "X-Owner-Scope"?: string;
+                };
+                path: {
+                    /** @description asset id */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["listing.ExitPhotosView"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["problem.Body"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assets/{id}/fixed-assets": {
         parameters: {
             query?: never;
@@ -19410,6 +19482,18 @@ export interface components {
             photos?: components["schemas"]["listing.ChosenPhoto"][];
             rent_cents?: number;
             title?: string;
+        };
+        "listing.ExitPhoto": {
+            item?: string;
+            photo_id?: string;
+            /** @description Room and Item are where it was taken, as the inventory names them. */
+            room?: string;
+        };
+        "listing.ExitPhotosView": {
+            /** Format: date */
+            done_on?: string;
+            inventory_id?: string;
+            photos?: components["schemas"]["listing.ExitPhoto"][];
         };
         "listing.Export": {
             expires_at?: string;

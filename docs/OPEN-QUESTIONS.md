@@ -901,8 +901,10 @@ tenure-api RENT-SPEC-023 slice 1 (Q-144). Readings taken here:
   and do not stop the issue. « Émettre l'annonce » waits until the draft is saved and ready,
   and asks first: the AN does not change afterwards. A 412 reloads the draft and keeps what was
   typed.
-- **Photos of a listing.** Chosen among the gallery's; the photos of the last exit inventory
-  the API allows are kept when already chosen but not offered here yet (no route lists them).
+- **Photos of a listing.** Chosen among the gallery's and, since tenure-api #321, the last exit
+  inventory's (#135): a second group « État des lieux de sortie du … » shows each photo with its
+  room and item, through the inventory's signed link, chosen and numbered as the gallery's. No
+  exit inventory: the group is not shown.
 - **Export.** The text written at issue, to copy, and the photos' links, valid ten minutes;
   Tenure publishes nowhere.
 - **Next steps.** `rent_check` and `listing` open the listing, `photos` the gallery.
