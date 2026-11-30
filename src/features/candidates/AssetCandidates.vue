@@ -47,6 +47,8 @@ const canWrite = computed(() => s.canWrite)
 // The issued listing a new file may answer (a draft cannot receive candidates).
 const issued = computed(() => (listing.value && listing.value.state !== 'draft' ? listing.value : null))
 const selected = computed(() => files.value?.find((f) => f.id === selectedId.value) ?? null)
+// The listing the selected file answers, when it is the one read here.
+const fileListing = computed(() => (selected.value?.listing_id && issued.value?.id === selected.value.listing_id ? issued.value : null))
 const openOthers = computed(() => (files.value ?? []).filter((f) => f.state === 'open' && f.id !== selectedId.value).length)
 
 async function load(): Promise<void> {
@@ -335,7 +337,8 @@ function stateKey(state: string | undefined): Key {
 
     <PersonDialog v-if="personDialog && selected" :file-id="selected.id ?? ''" :person="personDialog.person" @saved="replace" @close="personDialog = null" />
     <ChooseDialog
-      v-if="choosing && selected" :file="selected" :others="openOthers" :available-on="issued?.available_on ?? undefined"
+      v-if="choosing && selected" :file="selected" :others="openOthers" :available-on="fileListing?.available_on ?? undefined"
+      :furnished="!!fileListing?.furnished"
       @decided="chosen" @close="choosing = false"
     />
     <ConfirmDialog v-model:visible="confirmReject" :title="t('candidate.reject')" :body="t('candidate.rejectBody')" :confirm="t('candidate.reject')" :busy="busy" @confirm="reject" />

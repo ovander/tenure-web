@@ -21,11 +21,13 @@ import { latestIRL, param, type LeaseTerms as Terms } from '@/features/params/st
 import { firstOfNextMonth, monthOf, termFor } from '@/features/lease/defaults'
 import { decide, type CandidateFile, type Decision, type LeaseTerms } from './candidates'
 
-const props = defineProps<{ file: CandidateFile; others: number; availableOn?: string }>()
+// furnished is the file's listing's, so the lease starts furnished when it is:
+// the kind sent overrides the API's prefill (Graphify, #140).
+const props = defineProps<{ file: CandidateFile; others: number; availableOn?: string; furnished?: boolean }>()
 const emit = defineEmits<{ decided: [d: Decision]; close: [] }>()
 const visible = ref(true)
 const form = reactive<{ kind: 'unfurnished' | 'furnished' | 'mobility' | 'box'; start_on: string | null; term_months: number | null; due_day: number | null; irl_ref_quarter: string; irl_ref_value: number | null; revision_month: number | null }>({
-  kind: 'unfurnished', start_on: props.availableOn ?? firstOfNextMonth(), term_months: null, due_day: 1, irl_ref_quarter: '', irl_ref_value: null, revision_month: null,
+  kind: props.furnished ? 'furnished' : 'unfurnished', start_on: props.availableOn ?? firstOfNextMonth(), term_months: null, due_day: 1, irl_ref_quarter: '', irl_ref_value: null, revision_month: null,
 })
 const { errors, summary, busy, submit } = useProblemForm()
 const kinds = (['unfurnished', 'furnished', 'mobility', 'box'] as const).map((k) => ({ value: k, label: t(`lease.kind.${k}` as Key) }))

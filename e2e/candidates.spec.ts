@@ -131,3 +131,19 @@ test('the accountant has no candidates tab', async ({ page }) => {
   await expect(page.getByTestId('tab-overview')).toBeVisible()
   await expect(page.getByTestId('tab-candidates')).toHaveCount(0)
 })
+
+test('a file answering a furnished listing is chosen into a furnished lease', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'issued', number: 'AN-TEST-2', furnished: true, rent_cents: 60000, charges_cents: 5000, available_on: '2027-01-01', version: 2 }] })
+  await page.goto('/assets/a1/candidates')
+  await newFile(page, 'Meublé')
+  await page.getByTestId('c-add-person').click()
+  await page.getByTestId('p-last').fill('Exemple')
+  await page.getByTestId('save-person').click()
+  await page.getByTestId('c-choose').click()
+  // The legal term of a furnished lease, from the API's parameters.
+  await expect(page.locator('#c_term')).toHaveValue('10')
+  await page.getByTestId('confirm-choose').click()
+  await expect(page.getByTestId('c-chosen')).toBeVisible()
+  const decision = (await requests(page)).find((r) => r.method === 'POST' && r.path.endsWith('/decision'))
+  expect(decision?.body?.lease).toMatchObject({ kind: 'furnished', term_months: 10 })
+})
