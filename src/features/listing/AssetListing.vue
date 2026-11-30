@@ -61,7 +61,10 @@ async function load(keepForm = false): Promise<void> {
   const token = latest.next()
   failed.value = false
   try {
-    const [l, g, x] = await Promise.all([getListing(props.assetId), getGallery(props.assetId), getExitPhotos(props.assetId)])
+    // The exit photos are optional: their failure leaves the listing and
+    // its gallery usable, without them (Graphify, #136).
+    const [l, g, x] = await Promise.all([getListing(props.assetId), getGallery(props.assetId),
+      getExitPhotos(props.assetId).catch((): ExitPhotos => ({ photos: [] }))])
     if (!latest.isLatest(token)) return
     listing.value = l
     gallery.value = g

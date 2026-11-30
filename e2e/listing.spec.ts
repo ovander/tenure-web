@@ -168,6 +168,14 @@ test('the last exit inventory\'s photos are offered beside the gallery, chosen a
   expect(violations).toEqual([])
 })
 
+test('a failing exit photos request leaves the listing and its gallery usable (Graphify, #136)', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: 'T2', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
+  await page.route('**/api/v1/assets/a1/exit-photos', (r) => r.fulfill({ status: 503, contentType: 'application/problem+json', body: '{"status":503,"title":"Indisponible"}' }))
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-title')).toHaveValue('T2')
+  await expect(page.getByTestId('l-exit-photo')).toHaveCount(0)
+})
+
 test('without an exit inventory, only the gallery is offered (#135)', async ({ page }) => {
   await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: '', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
   await page.goto('/assets/a1/listing')
