@@ -2216,5 +2216,6 @@
   "candidate.removeTitle": "Supprimer",
   "candidate.removeBody": "« {what} » est supprimé avec ses pièces, sans retour possible.",
   "candidate.remove": "Supprimer",
-  "candidate.kindFromListing": "Selon l’annonce du dossier"
+  "candidate.kindFromListing": "Selon l’annonce du dossier",
+  "candidate.personGone": "Cette personne a été retirée du dossier entre-temps : rien n’est enregistré."
 }

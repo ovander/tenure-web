@@ -103,7 +103,12 @@ export function candidateRoutes({ state, json, invalid, uuid, record }) {
         f.people = f.people.filter((x) => x.id !== p.id)
         return json(res, 200, view(f))
       }
-      if (entry.ifMatch !== `W/"${p.version}"`) return json(res, 412, { type: 'http/stale', status: 412, title: 'Version périmée.' })
+      if (entry.ifMatch !== `W/"${p.version}"`) {
+        // state.removeOnStale: another user removes the person right after
+        // this stale save, before the dialog reloads the file.
+        if (state.removeOnStale) f.people = f.people.filter((x) => x.id !== p.id)
+        return json(res, 412, { type: 'http/stale', status: 412, title: 'Version périmée.' })
+      }
       Object.assign(p, entry.body ?? {}, { version: p.version + 1 })
       return json(res, 200, view(f))
     }

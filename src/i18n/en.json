@@ -2216,5 +2216,6 @@
   "candidate.removeTitle": "Delete",
   "candidate.removeBody": "« {what} » is deleted with its documents, irreversibly.",
   "candidate.remove": "Delete",
-  "candidate.kindFromListing": "As the file’s listing says"
+  "candidate.kindFromListing": "As the file’s listing says",
+  "candidate.personGone": "This person was removed from the file meanwhile: nothing is saved."
 }

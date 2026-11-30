@@ -212,3 +212,22 @@ test('a file answering an older listing lets the API take its kind', async ({ pa
   const decision = (await requests(page)).find((r) => r.method === 'POST' && r.path.endsWith('/decision'))
   expect((decision?.body?.lease as Record<string, unknown>)?.kind).toBeUndefined()
 })
+
+test('a person removed meanwhile is never added back by a retried save', async ({ page }) => {
+  await mock(page, {
+    removeOnStale: true,
+    candidates: [{ id: 'f1', asset_id: 'a1', label: 'Concurrent', state: 'open', version: 1,
+      people: [{ id: 'p1', role: 'applicant', last_name: 'Concurrent', documents: [], version: 2 }] }],
+  })
+  await page.goto('/assets/a1/candidates')
+  await page.locator('[data-test="c-row-f1"]').click()
+  // Another user saved the person meanwhile: the screen's version is stale.
+  await page.request.post('/__mock/state', { data: { candidates: [{ id: 'f1', asset_id: 'a1', label: 'Concurrent', state: 'open', version: 2,
+    people: [{ id: 'p1', role: 'applicant', last_name: 'Concurrent', documents: [], version: 3 }] }], removeOnStale: true } })
+  await page.locator('[data-test="c-person-p1"]').getByRole('button', { name: 'Modifier' }).click()
+  await page.getByTestId('p-first').fill('Nouveau')
+  await page.getByTestId('save-person').click()
+  await expect(page.getByTestId('person-dialog')).toContainText('retirée')
+  await expect(page.getByTestId('save-person')).toBeDisabled()
+  expect((await requests(page)).some((r) => r.method === 'POST' && r.path === '/candidates/f1/people')).toBe(false)
+})

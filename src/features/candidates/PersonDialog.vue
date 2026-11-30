@@ -27,10 +27,17 @@ function fill(p: Person | undefined): void {
     email: p.email ?? '', phone: p.phone ?? '', income: p.monthly_income_cents ?? null })
 }
 fill(current.value)
+// A dialog opened on a person stays an edit: when the reload after a 412
+// finds the person removed meanwhile, it says so and saves nothing, never
+// adding them back (Graphify, #140).
+const editing = !!props.person
+const gone = ref(false)
 const { errors, summary, busy, submit } = useProblemForm(async () => {
   const f = await getFile(props.fileId)
   current.value = (f.people ?? []).find((p) => p.id === current.value?.id)
+  if (editing && !current.value) gone.value = true
   fill(current.value)
+  emit('saved', f)
 })
 const roles = [
   { value: 'applicant', label: t('candidate.role.applicant') },
@@ -44,6 +51,7 @@ async function save(): Promise<void> {
   }
   let saved: CandidateFile | undefined
   const ok = await submit(async () => {
+    if (editing && !current.value) return
     saved = current.value ? await updatePerson(current.value, body) : await addPerson(props.fileId, body)
   })
   if (ok && saved) {
@@ -58,9 +66,10 @@ function close(): void {
 </script>
 
 <template>
-  <Dialog v-model:visible="visible" modal :header="current ? t('candidate.editPerson') : t('candidate.addPerson')" class="w-[32rem]" data-test="person-dialog" @hide="close">
+  <Dialog v-model:visible="visible" modal :header="editing ? t('candidate.editPerson') : t('candidate.addPerson')" class="w-[32rem]" data-test="person-dialog" @hide="close">
     <form class="space-y-4" novalidate @submit.prevent="save">
-      <Message v-if="summary" severity="error" :closable="false">{{ summary }}</Message>
+      <Message v-if="gone" severity="warn" :closable="false" data-test="person-gone">{{ t('candidate.personGone') }}</Message>
+      <Message v-else-if="summary" severity="error" :closable="false">{{ summary }}</Message>
       <FormField id="p_role" :label="t('candidate.role')" :error="errors.role">
         <Select v-model="form.role" input-id="p_role" :options="roles" option-label="label" option-value="value" data-test="p-role" />
       </FormField>
@@ -83,7 +92,7 @@ function close(): void {
       </FormField>
       <div class="flex justify-end gap-2">
         <Button :label="t('common.cancel')" severity="secondary" text @click="close" />
-        <Button type="submit" :label="t('common.save')" :loading="busy" data-test="save-person" />
+        <Button type="submit" :label="t('common.save')" :loading="busy" :disabled="gone" data-test="save-person" />
       </div>
     </form>
   </Dialog>
