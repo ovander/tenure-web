@@ -20,6 +20,7 @@ import { maintenanceRoutes } from './mock-maintenance.mjs'
 import { bicRoutes } from './mock-bic.mjs'
 import { sciRoutes } from './mock-sci.mjs'
 import { listingRoutes } from './mock-listing.mjs'
+import { candidateRoutes } from './mock-candidates.mjs'
 
 const dist = new URL('../dist/', import.meta.url).pathname
 const port = Number(process.env.PORT ?? 4173)
@@ -82,6 +83,7 @@ const maintenance = (...a) => maintenanceRoutes({ state, json, invalid, uuid, re
 const bicMock = (...a) => bicRoutes({ state, json, invalid, uuid, record })(...a)
 const sciMock = (...a) => sciRoutes({ state, json, invalid, uuid, record })(...a)
 const listingMock = (...a) => listingRoutes({ state, json, invalid, uuid, record })(...a)
+const candidateMock = (...a) => candidateRoutes({ state, json, invalid, uuid, record })(...a)
 
 const json = (res, status, body, headers = {}) => {
   res.writeHead(status, { 'Content-Type': status >= 400 ? 'application/problem+json' : 'application/json', ...headers })
@@ -171,6 +173,7 @@ async function api(req, res, path) {
   }
   if (path.startsWith('/jobs/runs')) return json(res, 200, { items: state.runs, total: state.runs.length, page: 1, size: 10 })
   if (listingMock(req, res, path, entry)) return
+  if (candidateMock(req, res, path, entry)) return
   if (assets(req, res, path, entry)) return
   if (bank(req, res, path, entry)) return
   if (ledger(req, res, path, entry)) return
