@@ -925,3 +925,26 @@ picker empties its input on blur). This also made the loan e2e fail now and then
 runner. Reading taken: the app's `Dialog` (`src/components/Dialog.ts`) keeps the focus when it
 is already inside the dialog, and focuses the close button only when the focus is outside.
 Every screen uses it; importing `primevue/dialog` directly fails the lint.
+
+**Q-W54 Candidate files — Answered 2026-11-30 (S22).** tenure-api RENT-SPEC-023 slice 2 (Q-145).
+Readings taken here:
+- **Tab.** The asset hub gets « Candidats » after « Annonce », hidden for an accountant (the API
+  refuses the files, in RLS too). A co-owner reads them; only the owner changes them.
+- **New file.** It answers the asset's issued listing by default (its number and its rent
+  including charges are named); unticked, or without an issued listing, the file states its own
+  rent and charges. A draft listing is never offered: the API refuses it.
+- **Categories.** The upload's categories and their French labels come from the API's
+  parameter `candidate.documents` as of today; the app holds none. A person's missing
+  categories are the API's assessment, named with those labels.
+- **Ratio.** Shown as a multiple of the rent with two decimals, rounded down from the API's
+  basis points (30219 → « 3,02 × le loyer »), with and without the guarantors, never with a
+  threshold, a colour or a verdict. « — » when the API gives none (no rent, no applicant, an
+  income not entered).
+- **Decision.** « Refuser » asks first. « Retenir » opens a dialog for the lease terms the
+  listing does not hold, proposed like the lease form: the legal term of the kind, the 1st as
+  due day, the last IRL and the start's month as revision month; the start defaults to the
+  listing's availability. It says how many other open files will be rejected and that the
+  guarantors stay on the file. The chosen file then shows its draft lease's link.
+- **Dates.** A rejected file shows its purge date; a chosen one says it is kept until its
+  lease is activated (tenure-api #334), then its purge date.
+- **Erasure.** « Effacer le dossier » asks first, then the file shows only its trace.

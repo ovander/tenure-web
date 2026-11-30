@@ -20,6 +20,7 @@ import { maintenanceRoutes } from './mock-maintenance.mjs'
 import { bicRoutes } from './mock-bic.mjs'
 import { sciRoutes } from './mock-sci.mjs'
 import { listingRoutes } from './mock-listing.mjs'
+import { candidateRoutes } from './mock-candidates.mjs'
 
 const dist = new URL('../dist/', import.meta.url).pathname
 const port = Number(process.env.PORT ?? 4173)
@@ -82,6 +83,7 @@ const maintenance = (...a) => maintenanceRoutes({ state, json, invalid, uuid, re
 const bicMock = (...a) => bicRoutes({ state, json, invalid, uuid, record })(...a)
 const sciMock = (...a) => sciRoutes({ state, json, invalid, uuid, record })(...a)
 const listingMock = (...a) => listingRoutes({ state, json, invalid, uuid, record })(...a)
+const candidateMock = (...a) => candidateRoutes({ state, json, invalid, uuid, record })(...a)
 
 const json = (res, status, body, headers = {}) => {
   res.writeHead(status, { 'Content-Type': status >= 400 ? 'application/problem+json' : 'application/json', ...headers })
@@ -164,13 +166,23 @@ async function api(req, res, path) {
   }
   if (path === '/params/irl') return json(res, 200, state.irl)
   if (path === '/params') {
-    const key = new URL(req.url, 'http://x').searchParams.get('key')
-    // state.extraParams adds entries for one test without replacing the defaults.
-    const rows = Object.entries({ ...state.params, ...state.extraParams }).filter(([k]) => !key || k === key).map(([k, value]) => ({ key: k, value, effective_from: '2024-01-01', source: 'test' }))
+    const sp = new URL(req.url, 'http://x').searchParams
+    const key = sp.get('key')
+    const asOf = sp.get('as_of') ?? ''
+    // state.extraParams adds entries for one test without replacing the defaults;
+    // state.paramsAt[asOf] answers differently as of a day, after
+    // state.slowParamsAt[asOf] milliseconds (an answer arriving late).
+    const rows = Object.entries({ ...state.params, ...state.extraParams, ...state.paramsAt?.[asOf] }).filter(([k]) => !key || k === key).map(([k, value]) => ({ key: k, value, effective_from: '2024-01-01', source: 'test' }))
+    const delay = state.slowParamsAt?.[asOf]
+    if (delay) {
+      setTimeout(() => json(res, 200, rows), delay)
+      return
+    }
     return json(res, 200, rows)
   }
   if (path.startsWith('/jobs/runs')) return json(res, 200, { items: state.runs, total: state.runs.length, page: 1, size: 10 })
   if (listingMock(req, res, path, entry)) return
+  if (candidateMock(req, res, path, entry)) return
   if (assets(req, res, path, entry)) return
   if (bank(req, res, path, entry)) return
   if (ledger(req, res, path, entry)) return
