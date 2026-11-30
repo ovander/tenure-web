@@ -4,7 +4,7 @@
 // the SCI — who then reads their shares of its issued 2072s in their own
 // scope. Their parts come by movements.
 import { computed, onMounted, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'

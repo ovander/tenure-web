@@ -3,7 +3,7 @@
 // validity stated by the report, result (the class for a DPE), or the reason
 // it is not required. The legal validity is applied by the API.
 import { computed, reactive, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'

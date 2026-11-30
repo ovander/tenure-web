@@ -4,7 +4,7 @@
 // references, computed by the API (the renewal it reaches, the last day of
 // receipt, the zone tendue cap, the yearly steps), then the PR letter.
 import { ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import InputText from 'primevue/inputtext'

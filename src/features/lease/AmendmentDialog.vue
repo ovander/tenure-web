@@ -4,7 +4,7 @@
 // or a box of the portfolio added, with an optional new rent. The change
 // applies on its effective day and issues the numbered amendment AV-….
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'

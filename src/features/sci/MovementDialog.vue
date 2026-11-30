@@ -5,7 +5,7 @@
 // holding, opens the receiver's and what the giver keeps. A movement is not
 // undone, and none is dated in a year whose 2072 is issued.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'

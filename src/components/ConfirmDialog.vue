@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Confirms an irreversible action, restating what it will do
 // (RENT-FE-001 §6). The slot holds any input the action needs.
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import { t } from '@/i18n'
 

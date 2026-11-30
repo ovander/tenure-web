@@ -4,7 +4,7 @@
 // parts must add up to the line's amount; each becomes a payment of its
 // lease applied to its oldest unpaid rent calls.
 import { computed, ref, watch } from 'vue'
-import Dialog from 'primevue/dialog'
+import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import Message from 'primevue/message'
