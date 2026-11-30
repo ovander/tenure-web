@@ -24,8 +24,8 @@ import DayInput from '@/components/DayInput.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { download } from '@/features/lease/store'
 import {
-  draftInput, exportListing, galleryLink, getGallery, getListing, issueListing, openDraft, problemKey, saveDraft, toggleChosen,
-  type DraftInput, type GalleryPhoto, type Listing, type ListingExport, type Problem,
+  draftInput, exitLink, exportListing, galleryLink, getExitPhotos, getGallery, getListing, issueListing, openDraft, problemKey, saveDraft, toggleChosen,
+  type DraftInput, type ExitPhotos, type GalleryPhoto, type Listing, type ListingExport, type Problem,
 } from './listing'
 
 const props = defineProps<{ assetId: string }>()
@@ -36,6 +36,10 @@ const latest = useLatest()
 const listing = ref<Listing | null | undefined>(undefined)
 const gallery = ref<GalleryPhoto[]>([])
 const links = useSignedLinks(galleryLink)
+// The last exit inventory's photos a listing may show (tenure-api #321),
+// their links through that inventory.
+const exit = ref<ExitPhotos>({ photos: [] })
+const exitLinks = useSignedLinks((id) => exitLink(exit.value.inventory_id ?? '', id))
 const failed = ref(false)
 const busy = ref(false)
 const form = ref<DraftInput | null>(null)
@@ -57,10 +61,14 @@ async function load(keepForm = false): Promise<void> {
   const token = latest.next()
   failed.value = false
   try {
-    const [l, g] = await Promise.all([getListing(props.assetId), getGallery(props.assetId)])
+    // The exit photos are optional: their failure leaves the listing and
+    // its gallery usable, without them (Graphify, #136).
+    const [l, g, x] = await Promise.all([getListing(props.assetId), getGallery(props.assetId),
+      getExitPhotos(props.assetId).catch((): ExitPhotos => ({ photos: [] }))])
     if (!latest.isLatest(token)) return
     listing.value = l
     gallery.value = g
+    exit.value = x
     if (!keepForm || !form.value) {
       form.value = l?.state === 'draft' ? draftInput(l) : null
       dirty.value = false
@@ -72,11 +80,15 @@ async function load(keepForm = false): Promise<void> {
 watch(() => props.assetId, () => {
   listing.value = undefined
   gallery.value = []
+  exit.value = { photos: [] }
   form.value = null
   void load()
 }, { immediate: true })
 watch(gallery, async (ps) => {
   for (const p of ps ?? []) void links.want(p.id)
+})
+watch(exit, async (x) => {
+  for (const p of x.photos ?? []) void exitLinks.want(p.photo_id)
 })
 const src = links.src
 
@@ -92,15 +104,29 @@ function failure(e: unknown): string {
 function edit(): void {
   dirty.value = true
 }
-const chosenIds = computed(() => new Set((form.value?.photos ?? []).filter((p) => p.source === 'asset').map((p) => p.photo_id)))
-function toggle(id: string | undefined): void {
-  if (!form.value || !id) return
-  form.value.photos = toggleChosen(form.value.photos ?? [], { source: 'asset', photo_id: id })
+// The photos chosen, by source, and their place in the listing's order.
+const chosen = computed(() => form.value?.photos ?? [])
+function isChosen(source: 'asset' | 'inventory', id: string | undefined): boolean {
+  return !!id && chosen.value.some((p) => p.source === source && p.photo_id === id)
+}
+function rank(source: 'asset' | 'inventory', id: string | undefined): number {
+  return chosen.value.findIndex((p) => p.source === source && p.photo_id === id) + 1
+}
+// Exit photos the draft holds that the last exit inventory no longer offers
+// (an older inventory's): named, and taken out on demand, since the API
+// refuses them on save (Graphify, #136).
+const staleExit = computed(() => chosen.value.filter((p) => p.source === 'inventory' && !(exit.value.photos ?? []).some((x) => x.photo_id === p.photo_id)))
+function dropStale(): void {
+  if (!form.value) return
+  const stale = new Set(staleExit.value.map((p) => p.photo_id))
+  form.value.photos = (form.value.photos ?? []).filter((p) => !(p.source === 'inventory' && stale.has(p.photo_id)))
   edit()
 }
-// Photos chosen from the last exit inventory: kept as they are, not shown
-// here (the API knows them).
-const exitChosen = computed(() => (form.value?.photos ?? []).filter((p) => p.source === 'inventory').length)
+function toggle(source: 'asset' | 'inventory', id: string | undefined): void {
+  if (!form.value || !id) return
+  form.value.photos = toggleChosen(form.value.photos ?? [], { source, photo_id: id })
+  edit()
+}
 
 async function start(): Promise<void> {
   busy.value = true
@@ -256,15 +282,34 @@ async function copy(): Promise<void> {
           <ul v-else class="flex flex-wrap gap-2">
             <li v-for="p in gallery" :key="p.id">
               <button
-                type="button" class="relative h-20 w-28 overflow-hidden rounded border-2" :class="chosenIds.has(p.id ?? '') ? 'border-emerald-600' : 'border-transparent opacity-60'"
-                :aria-pressed="chosenIds.has(p.id ?? '')" :aria-label="p.caption || t('listing.photo')" :disabled="!canWrite" data-test="l-photo" @click="toggle(p.id)"
+                type="button" class="relative h-20 w-28 overflow-hidden rounded border-2" :class="isChosen('asset', p.id) ? 'border-emerald-600' : 'border-transparent opacity-60'"
+                :aria-pressed="isChosen('asset', p.id)" :aria-label="p.caption || t('listing.photo')" :disabled="!canWrite" data-test="l-photo" @click="toggle('asset', p.id)"
               >
                 <img v-if="src(p.id)" :src="src(p.id)" alt="" class="h-full w-full object-cover" @error="links.failed(p.id)" @load="links.loaded(p.id)" />
-                <span v-if="chosenIds.has(p.id ?? '')" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white">{{ (form.photos ?? []).findIndex((x) => x.photo_id === p.id) + 1 }}</span>
+                <span v-if="isChosen('asset', p.id)" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white">{{ rank('asset', p.id) }}</span>
               </button>
             </li>
           </ul>
-          <p v-if="exitChosen" class="mt-1 text-xs text-slate-500">{{ t('listing.exitPhotos', { n: exitChosen }) }}</p>
+          <p v-if="staleExit.length" class="mt-2 text-xs text-orange-700" data-test="l-exit-stale">
+            {{ t('listing.exitStale', { n: staleExit.length }) }}
+            <Button v-if="canWrite" :label="t('listing.exitStaleDrop')" size="small" text data-test="l-exit-stale-drop" @click="dropStale" />
+          </p>
+          <template v-if="exit.photos?.length">
+            <p class="mb-2 mt-3 text-sm font-medium" data-test="l-exit-title">{{ t('listing.exitTitle', { date: exit.done_on ? date(exit.done_on) : '' }) }}</p>
+            <ul class="flex flex-wrap gap-2">
+              <li v-for="p in exit.photos" :key="p.photo_id" class="w-28">
+                <button
+                  type="button" class="relative h-20 w-28 overflow-hidden rounded border-2" :class="isChosen('inventory', p.photo_id) ? 'border-emerald-600' : 'border-transparent opacity-60'"
+                  :aria-pressed="isChosen('inventory', p.photo_id)" :aria-label="t('listing.exitPhoto', { room: p.room ?? '', item: p.item ?? '' })" :disabled="!canWrite" data-test="l-exit-photo"
+                  @click="toggle('inventory', p.photo_id)"
+                >
+                  <img v-if="exitLinks.src(p.photo_id)" :src="exitLinks.src(p.photo_id)" alt="" class="h-full w-full object-cover" data-test="l-exit-img" @error="exitLinks.failed(p.photo_id)" @load="exitLinks.loaded(p.photo_id)" />
+                  <span v-if="isChosen('inventory', p.photo_id)" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white" data-test="l-exit-rank">{{ rank('inventory', p.photo_id) }}</span>
+                </button>
+                <p class="truncate text-xs text-slate-600" :title="`${p.room} · ${p.item}`">{{ p.room }} · {{ p.item }}</p>
+              </li>
+            </ul>
+          </template>
         </div>
         <div v-if="canWrite" class="flex flex-wrap gap-2">
           <Button type="submit" :label="t('common.save')" :loading="busy" :disabled="!dirty" data-test="l-save" />

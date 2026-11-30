@@ -13,6 +13,7 @@ export type Checks = Schemas['listing.Checks']
 export type Problem = Schemas['listing.Problem']
 export type ListingExport = Schemas['listing.Export']
 export type ChosenPhoto = Schemas['listing.ChosenPhoto']
+export type ExitPhotos = Schemas['listing.ExitPhotosView']
 
 export async function getGallery(asset: string): Promise<GalleryPhoto[]> {
   return (await api.get<GalleryPhoto[]>(`/assets/${asset}/photos`)).data
@@ -25,6 +26,15 @@ export async function updatePhoto(p: GalleryPhoto, input: { caption: string; pos
 }
 export async function removePhoto(id: string): Promise<void> {
   await api.del(`/asset-photos/${id}`)
+}
+// getExitPhotos is the asset's last exit inventory and its photos a listing
+// may show beside the gallery (tenure-api #321).
+export async function getExitPhotos(asset: string): Promise<ExitPhotos> {
+  return (await api.get<ExitPhotos>(`/assets/${asset}/exit-photos`)).data
+}
+// exitLink is an exit photo's signed link, through its inventory.
+export async function exitLink(inventory: string, id: string): Promise<{ url: string; expires_at: string }> {
+  return (await api.get<{ url: string; expires_at: string }>(`/inventories/${inventory}/photos/${id}/content`)).data
 }
 export async function galleryLink(id: string): Promise<{ url: string; expires_at: string }> {
   return (await api.get<{ url: string; expires_at: string }>(`/asset-photos/${id}/content`)).data

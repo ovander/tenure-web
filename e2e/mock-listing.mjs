@@ -30,6 +30,14 @@ export function listingRoutes({ state, json, invalid, uuid, record }) {
         return json(res, 201, p, { ETag: `W/"${p.version}"` })
       }
     }
+    // The last exit inventory's photos a listing may show (tenure-api #321):
+    // state.exitPhotos[asset], and their signed links through the inventory.
+    m = /^\/assets\/([^/]+)\/exit-photos$/.exec(path)
+    if (m) return json(res, 200, state.exitPhotos?.[m[1]] ?? { photos: [] })
+    m = /^\/inventories\/([^/]+)\/photos\/([^/]+)\/content$/.exec(path)
+    if (m && Object.values(state.exitPhotos ?? {}).some((x) => x.inventory_id === m[1] && x.photos.some((p) => p.photo_id === m[2]))) {
+      return json(res, 200, { url: `${state.archive}/photo/${m[2]}`, expires_at: new Date(Date.now() + 600000).toISOString() })
+    }
     m = /^\/asset-photos\/([^/]+)(\/content)?$/.exec(path)
     if (m) {
       const p = (state.assetPhotos ?? []).find((x) => x.id === m[1] && !x.removed)

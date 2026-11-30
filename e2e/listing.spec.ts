@@ -140,6 +140,62 @@ test('a listing changed elsewhere reloads and keeps what was typed', async ({ pa
   await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/listings/l1').map((r) => r.ifMatch)).toEqual(['W/"1"', 'W/"2"'])
 })
 
+test('the last exit inventory\'s photos are offered beside the gallery, chosen and saved (#135)', async ({ page }) => {
+  // The mock archive serves uuid-shaped photo ids only.
+  const inv = '00000000-0000-7000-8000-0000000000e9', x1 = '00000000-0000-7000-8000-0000000000e1', x2 = '00000000-0000-7000-8000-0000000000e2'
+  await mock(page, {
+    assetPhotos: [{ id: 'g1', asset_id: 'a1', sha256: 'a'.repeat(64), width: 4, height: 3, caption: 'Séjour', position: 0, cover: true, version: 1 }],
+    exitPhotos: { a1: { inventory_id: inv, done_on: '2026-10-31', photos: [
+      { photo_id: x1, room: 'Séjour', item: 'Murs' }, { photo_id: x2, room: 'Cuisine', item: 'Évier' }] } },
+    listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: 'T2', body: '', rent_cents: 0, charges_mode: 'provision',
+      photos: [{ source: 'asset', photo_id: 'g1', position: 0 }], version: 1 }],
+  })
+  const violations = await watchCSP(page)
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-exit-title')).toContainText('État des lieux de sortie du 31/10/2026')
+  await expect(page.getByTestId('l-exit-photo')).toHaveCount(2)
+  await expect(page.getByTestId('l-exit-photo').nth(1)).toHaveAccessibleName('Photo de l’état des lieux de sortie : Cuisine, Évier')
+  // Each image through the inventory's signed link.
+  await expect(page.getByTestId('l-exit-img').first()).toHaveJSProperty('naturalWidth', 40)
+  expect((await requests(page)).some((r) => r.path === `/inventories/${inv}/photos/${x1}/content`)).toBe(true)
+  // Chosen after the gallery's photo, it is second, and saved from the inventory.
+  await page.getByTestId('l-exit-photo').nth(1).click()
+  await expect(page.getByTestId('l-exit-photo').nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('l-exit-photo').nth(1).getByTestId('l-exit-rank')).toHaveText('2')
+  await page.getByTestId('l-save').click()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/listings/l1').at(-1)?.body?.photos)
+    .toEqual([{ source: 'asset', photo_id: 'g1' }, { source: 'inventory', photo_id: x2 }])
+  expect(violations).toEqual([])
+})
+
+test('a failing exit photos request leaves the listing and its gallery usable (Graphify, #136)', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: 'T2', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
+  await page.route('**/api/v1/assets/a1/exit-photos', (r) => r.fulfill({ status: 503, contentType: 'application/problem+json', body: '{"status":503,"title":"Indisponible"}' }))
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-title')).toHaveValue('T2')
+  await expect(page.getByTestId('l-exit-photo')).toHaveCount(0)
+})
+
+test('exit photos chosen but no longer offered are named and can be taken out (Graphify, #136)', async ({ page }) => {
+  // The draft holds a photo of an older exit inventory; the last one offers none.
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: 'T2', body: '', rent_cents: 0, charges_mode: 'provision',
+    photos: [{ source: 'inventory', photo_id: '00000000-0000-7000-8000-0000000000d1', position: 0 }], version: 1 }] })
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-exit-stale')).toContainText('1 photo')
+  await page.getByTestId('l-exit-stale-drop').click()
+  await expect(page.getByTestId('l-exit-stale')).toHaveCount(0)
+  await page.getByTestId('l-save').click()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/listings/l1').at(-1)?.body?.photos).toEqual([])
+})
+
+test('without an exit inventory, only the gallery is offered (#135)', async ({ page }) => {
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: '', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-title')).toBeVisible()
+  await expect(page.getByTestId('l-exit-title')).toHaveCount(0)
+  await expect(page.getByTestId('l-exit-photo')).toHaveCount(0)
+})
+
 test('a vacant asset\'s reletting steps read and open the gallery and the listing', async ({ page }) => {
   await mock(page, { overviewNext: { a1: { actions: [
     { kind: 'rent_check', severity: 'to_act', asset_id: 'a1', since: '2026-11-29', days: 0 },
