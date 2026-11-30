@@ -174,3 +174,23 @@ test('a closed listing is not offered to a new file', async ({ page }) => {
   const created = (await requests(page)).find((r) => r.method === 'POST' && r.path === '/assets/a1/candidates')
   expect(created?.body?.listing_id).toBeUndefined()
 })
+
+test('a late answer for an older start never replaces the term of the current one', async ({ page }) => {
+  // The listing's start answers late (30 months), the new start at once
+  // (36 months): the late answer must not win (Graphify, #140).
+  await mock(page, {
+    paramsAt: { '2027-06-01': { lease_term_months: { unfurnished: 36, furnished: 10 } } },
+    slowParamsAt: { '2027-01-01': 1500 },
+  })
+  await page.goto('/assets/a1/candidates')
+  await newFile(page, 'Course')
+  await page.getByTestId('c-add-person').click()
+  await page.getByTestId('p-last').fill('Exemple')
+  await page.getByTestId('save-person').click()
+  await page.getByTestId('c-choose').click()
+  await page.locator('#c_start').fill('01/06/2027')
+  await page.locator('#c_start').press('Tab')
+  await expect(page.locator('#c_term')).toHaveValue('36')
+  await page.waitForTimeout(2000)
+  await expect(page.locator('#c_term')).toHaveValue('36')
+})

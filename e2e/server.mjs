@@ -166,9 +166,18 @@ async function api(req, res, path) {
   }
   if (path === '/params/irl') return json(res, 200, state.irl)
   if (path === '/params') {
-    const key = new URL(req.url, 'http://x').searchParams.get('key')
-    // state.extraParams adds entries for one test without replacing the defaults.
-    const rows = Object.entries({ ...state.params, ...state.extraParams }).filter(([k]) => !key || k === key).map(([k, value]) => ({ key: k, value, effective_from: '2024-01-01', source: 'test' }))
+    const sp = new URL(req.url, 'http://x').searchParams
+    const key = sp.get('key')
+    const asOf = sp.get('as_of') ?? ''
+    // state.extraParams adds entries for one test without replacing the defaults;
+    // state.paramsAt[asOf] answers differently as of a day, after
+    // state.slowParamsAt[asOf] milliseconds (an answer arriving late).
+    const rows = Object.entries({ ...state.params, ...state.extraParams, ...state.paramsAt?.[asOf] }).filter(([k]) => !key || k === key).map(([k, value]) => ({ key: k, value, effective_from: '2024-01-01', source: 'test' }))
+    const delay = state.slowParamsAt?.[asOf]
+    if (delay) {
+      setTimeout(() => json(res, 200, rows), delay)
+      return
+    }
     return json(res, 200, rows)
   }
   if (path.startsWith('/jobs/runs')) return json(res, 200, { items: state.runs, total: state.runs.length, page: 1, size: 10 })

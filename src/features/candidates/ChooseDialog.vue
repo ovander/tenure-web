@@ -16,6 +16,7 @@ import FormField from '@/components/FormField.vue'
 import DayInput from '@/components/DayInput.vue'
 import DecimalInput from '@/components/DecimalInput.vue'
 import { useProblemForm } from '@/app/form'
+import { useLatest } from '@/lib/async'
 import { t, type Key } from '@/i18n'
 import { latestIRL, param, type LeaseTerms as Terms, type Range } from '@/features/params/store'
 import { Suggestions, firstOfNextMonth, monthOf, termFor } from '@/features/lease/defaults'
@@ -42,9 +43,14 @@ function propose(): void {
   suggest.propose(form, 'term_months', termFor(form.kind, legal.terms, legal.mobility))
   suggest.propose(form, 'revision_month', monthOf(form.start_on))
 }
+// An answer for an earlier start never replaces the current one's (useLatest,
+// as on the lease form; Graphify, #140).
+const latestLegal = useLatest()
 async function loadLegal(): Promise<void> {
+  const token = latestLegal.next()
   const asOf = form.start_on ?? undefined
   const [terms, mobility] = await Promise.all([param<Terms>('lease_term_months', asOf), param<Range>('mobility_term_months', asOf)])
+  if (!latestLegal.isLatest(token)) return
   Object.assign(legal, { terms, mobility })
   propose()
 }
