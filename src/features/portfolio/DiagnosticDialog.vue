@@ -56,8 +56,21 @@ const { errors, summary, busy, submit } = useProblemForm(async () => {
 // banner with it once no field error is left.
 // A DPE of another date is another report: the GES class and estimate of
 // the one it replaces are not carried over unasked (Graphify, #130).
+// Back on the recorded date, it is the recorded report again: its figures
+// come back, so that saving never erases them unasked (Graphify, #134).
+let figuresDropped = false
 watch(() => form.done_on, (on) => {
-  if (!d || d.kind !== 'dpe' || on === d.done_on) return
+  if (!d || d.kind !== 'dpe') return
+  if (on === d.done_on) {
+    if (!figuresDropped) return
+    figuresDropped = false
+    form.ges_class = d.ges_class ?? undefined
+    form.energy_cost_low_cents = d.energy_cost_low_cents ?? undefined
+    form.energy_cost_high_cents = d.energy_cost_high_cents ?? undefined
+    form.energy_cost_year = d.energy_cost_year ?? undefined
+    return
+  }
+  figuresDropped = true
   form.ges_class = undefined
   form.energy_cost_low_cents = undefined
   form.energy_cost_high_cents = undefined

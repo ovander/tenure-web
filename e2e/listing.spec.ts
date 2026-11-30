@@ -263,6 +263,25 @@ test('a DPE figure emptied on the same report is erased explicitly, the estimate
   expect(body).not.toHaveProperty('clear_energy_cost')
 })
 
+test('a DPE given another date and then its own again keeps its figures (Graphify, #134)', async ({ page }) => {
+  await mock(page, { diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', ges_class: 'E',
+    energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023, version: 1 }] })
+  await page.goto('/assets/a1/overview')
+  await page.getByTestId('edit-diagnostic').click()
+  await page.locator('#diag_done').fill('10/11/2026')
+  await page.locator('#diag_done').press('Tab')
+  await expect(page.locator('#diag_cost_low')).toHaveValue('')
+  await page.locator('#diag_done').fill('15/03/2025')
+  await page.locator('#diag_done').press('Tab')
+  await expect(page.locator('#diag_cost_low')).toHaveValue('900,00')
+  await page.getByTestId('save-diagnostic').click()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1').length).toBe(1)
+  const put = (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1').at(-1)
+  expect(put?.body).toMatchObject({ done_on: '2025-03-15', ges_class: 'E', energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023 })
+  expect(put?.body).not.toHaveProperty('clear_ges_class')
+  expect(put?.body).not.toHaveProperty('clear_energy_cost')
+})
+
 test('a DPE given another date does not carry the old report\'s figures (Graphify, #130)', async ({ page }) => {
   await mock(page, { diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', ges_class: 'E',
     energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023, version: 1 }] })
