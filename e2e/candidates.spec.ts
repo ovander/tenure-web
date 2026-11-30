@@ -148,6 +148,19 @@ test('a file answering a furnished listing is chosen into a furnished lease', as
   expect(decision?.body?.lease).toMatchObject({ kind: 'furnished', term_months: 10 })
 })
 
+test('the lease kind changed in the choice brings its own legal term', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/a1/candidates')
+  await newFile(page, 'Changement')
+  await page.getByTestId('c-add-person').click()
+  await page.getByTestId('p-last').fill('Exemple')
+  await page.getByTestId('save-person').click()
+  await page.getByTestId('c-choose').click()
+  await expect(page.locator('#c_term')).toHaveValue('30')
+  await choose(page, '#c_kind', 'Location meublée')
+  await expect(page.locator('#c_term')).toHaveValue('10')
+})
+
 test('a closed listing is not offered to a new file', async ({ page }) => {
   await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'closed', number: 'AN-TEST-3', rent_cents: 60000, charges_cents: 5000, version: 3 }] })
   await page.goto('/assets/a1/candidates')

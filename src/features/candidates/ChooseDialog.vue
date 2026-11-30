@@ -5,7 +5,7 @@
 // legal parameters and the last IRL, as on the lease form; the asset's other
 // open files are rejected with it. The guarantors stay on the file: the owner
 // adds a surety, with its address, on the lease.
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import Dialog from '@/components/Dialog'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
@@ -17,8 +17,8 @@ import DayInput from '@/components/DayInput.vue'
 import DecimalInput from '@/components/DecimalInput.vue'
 import { useProblemForm } from '@/app/form'
 import { t, type Key } from '@/i18n'
-import { latestIRL, param, type LeaseTerms as Terms } from '@/features/params/store'
-import { firstOfNextMonth, monthOf, termFor } from '@/features/lease/defaults'
+import { latestIRL, param, type LeaseTerms as Terms, type Range } from '@/features/params/store'
+import { Suggestions, firstOfNextMonth, monthOf, termFor } from '@/features/lease/defaults'
 import { decide, type CandidateFile, type Decision, type LeaseTerms } from './candidates'
 
 // furnished is the file's listing's, so the lease starts furnished when it is:
@@ -33,10 +33,26 @@ const { errors, summary, busy, submit } = useProblemForm()
 const kinds = (['unfurnished', 'furnished', 'mobility', 'box'] as const).map((k) => ({ value: k, label: t(`lease.kind.${k}` as Key) }))
 const months = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2024, i, 1)) }))
 
+// Each proposed value follows its source until the owner changes the field,
+// as on the lease form: the term follows the kind (and the parameters in
+// force at the start), the revision month the start (Graphify, #140).
+const suggest = new Suggestions<typeof form>()
+const legal = { terms: undefined as Terms | undefined, mobility: undefined as Range | undefined }
+function propose(): void {
+  suggest.propose(form, 'term_months', termFor(form.kind, legal.terms, legal.mobility))
+  suggest.propose(form, 'revision_month', monthOf(form.start_on))
+}
+async function loadLegal(): Promise<void> {
+  const asOf = form.start_on ?? undefined
+  const [terms, mobility] = await Promise.all([param<Terms>('lease_term_months', asOf), param<Range>('mobility_term_months', asOf)])
+  Object.assign(legal, { terms, mobility })
+  propose()
+}
+watch(() => form.kind, propose)
+watch(() => form.start_on, loadLegal)
+
 onMounted(async () => {
-  const [terms, irl] = await Promise.all([param<Terms>('lease_term_months', form.start_on ?? undefined), latestIRL()])
-  form.term_months ??= termFor(form.kind, terms) ?? null
-  form.revision_month ??= monthOf(form.start_on) ?? null
+  const [, irl] = await Promise.all([loadLegal(), latestIRL()])
   if (!form.irl_ref_quarter && irl) {
     form.irl_ref_quarter = irl.quarter ?? ''
     form.irl_ref_value = irl.value ?? null
