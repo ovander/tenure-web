@@ -26,7 +26,7 @@ export default tseslint.config(
       'no-restricted-imports': ['error', { paths: [
         { name: 'primevue/tooltip', message: 'Sets a style attribute the CSP blocks; use :title (Q-W1).' },
         { name: 'primevue/dialog', message: 'Takes the focus away from a field typed into while it opens; use @/components/Dialog (#131).' },
-      ] }],
+      ], patterns: [{ group: ['primevue/dialog/*'], message: 'Takes the focus away from a field typed into while it opens; use @/components/Dialog (#131).' }] }],
       'no-restricted-syntax': [
         'error',
         { selector: "Literal[value=/^Bearer /]", message: 'The app never holds a token: the BFF session does.' },
