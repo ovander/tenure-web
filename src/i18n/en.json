@@ -2117,6 +2117,8 @@
   "listing.noPhotos": "Add photos in the Photos tab.",
   "listing.photo": "Photo",
   "listing.exitTitle": "Exit inventory of {date}",
+  "listing.exitStale": "{n} photo(s) chosen from an exit inventory no longer offered; the listing cannot keep them.",
+  "listing.exitStaleDrop": "Take them out",
   "listing.exitPhoto": "Exit inventory photo: {room}, {item}",
   "listing.issue": "Issue the listing",
   "listing.saveFirst": "Save your changes before issuing.",

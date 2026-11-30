@@ -176,6 +176,18 @@ test('a failing exit photos request leaves the listing and its gallery usable (G
   await expect(page.getByTestId('l-exit-photo')).toHaveCount(0)
 })
 
+test('exit photos chosen but no longer offered are named and can be taken out (Graphify, #136)', async ({ page }) => {
+  // The draft holds a photo of an older exit inventory; the last one offers none.
+  await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: 'T2', body: '', rent_cents: 0, charges_mode: 'provision',
+    photos: [{ source: 'inventory', photo_id: '00000000-0000-7000-8000-0000000000d1', position: 0 }], version: 1 }] })
+  await page.goto('/assets/a1/listing')
+  await expect(page.getByTestId('l-exit-stale')).toContainText('1 photo')
+  await page.getByTestId('l-exit-stale-drop').click()
+  await expect(page.getByTestId('l-exit-stale')).toHaveCount(0)
+  await page.getByTestId('l-save').click()
+  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/listings/l1').at(-1)?.body?.photos).toEqual([])
+})
+
 test('without an exit inventory, only the gallery is offered (#135)', async ({ page }) => {
   await mock(page, { listings: [{ id: 'l1', asset_id: 'a1', state: 'draft', title: '', body: '', rent_cents: 0, charges_mode: 'provision', photos: [], version: 1 }] })
   await page.goto('/assets/a1/listing')

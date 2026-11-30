@@ -112,6 +112,16 @@ function isChosen(source: 'asset' | 'inventory', id: string | undefined): boolea
 function rank(source: 'asset' | 'inventory', id: string | undefined): number {
   return chosen.value.findIndex((p) => p.source === source && p.photo_id === id) + 1
 }
+// Exit photos the draft holds that the last exit inventory no longer offers
+// (an older inventory's): named, and taken out on demand, since the API
+// refuses them on save (Graphify, #136).
+const staleExit = computed(() => chosen.value.filter((p) => p.source === 'inventory' && !(exit.value.photos ?? []).some((x) => x.photo_id === p.photo_id)))
+function dropStale(): void {
+  if (!form.value) return
+  const stale = new Set(staleExit.value.map((p) => p.photo_id))
+  form.value.photos = (form.value.photos ?? []).filter((p) => !(p.source === 'inventory' && stale.has(p.photo_id)))
+  edit()
+}
 function toggle(source: 'asset' | 'inventory', id: string | undefined): void {
   if (!form.value || !id) return
   form.value.photos = toggleChosen(form.value.photos ?? [], { source, photo_id: id })
@@ -280,6 +290,10 @@ async function copy(): Promise<void> {
               </button>
             </li>
           </ul>
+          <p v-if="staleExit.length" class="mt-2 text-xs text-orange-700" data-test="l-exit-stale">
+            {{ t('listing.exitStale', { n: staleExit.length }) }}
+            <Button v-if="canWrite" :label="t('listing.exitStaleDrop')" size="small" text data-test="l-exit-stale-drop" @click="dropStale" />
+          </p>
           <template v-if="exit.photos?.length">
             <p class="mb-2 mt-3 text-sm font-medium" data-test="l-exit-title">{{ t('listing.exitTitle', { date: exit.done_on ? date(exit.done_on) : '' }) }}</p>
             <ul class="flex flex-wrap gap-2">
