@@ -161,7 +161,7 @@ test('the last exit inventory\'s photos are offered beside the gallery, chosen a
   // Chosen after the gallery's photo, it is second, and saved from the inventory.
   await page.getByTestId('l-exit-photo').nth(1).click()
   await expect(page.getByTestId('l-exit-photo').nth(1)).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('l-exit-photo').nth(1)).toContainText('2')
+  await expect(page.getByTestId('l-exit-photo').nth(1).getByTestId('l-exit-rank')).toHaveText('2')
   await page.getByTestId('l-save').click()
   await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/listings/l1').at(-1)?.body?.photos)
     .toEqual([{ source: 'asset', photo_id: 'g1' }, { source: 'inventory', photo_id: x2 }])

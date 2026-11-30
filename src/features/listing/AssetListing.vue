@@ -304,7 +304,7 @@ async function copy(): Promise<void> {
                   @click="toggle('inventory', p.photo_id)"
                 >
                   <img v-if="exitLinks.src(p.photo_id)" :src="exitLinks.src(p.photo_id)" alt="" class="h-full w-full object-cover" data-test="l-exit-img" @error="exitLinks.failed(p.photo_id)" @load="exitLinks.loaded(p.photo_id)" />
-                  <span v-if="isChosen('inventory', p.photo_id)" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white">{{ rank('inventory', p.photo_id) }}</span>
+                  <span v-if="isChosen('inventory', p.photo_id)" class="absolute right-1 top-1 rounded bg-emerald-600 px-1 text-xs text-white" data-test="l-exit-rank">{{ rank('inventory', p.photo_id) }}</span>
                 </button>
                 <p class="truncate text-xs text-slate-600" :title="`${p.room} · ${p.item}`">{{ p.room }} · {{ p.item }}</p>
               </li>
