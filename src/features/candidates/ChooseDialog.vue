@@ -24,11 +24,13 @@ import { decide, type CandidateFile, type Decision, type LeaseTerms } from './ca
 
 // furnished is the file's listing's, so the lease starts furnished when it is:
 // the kind sent overrides the API's prefill (Graphify, #140).
+// furnished undefined: the file's listing is not the one the screen read, so the
+// kind is left to the API's prefill from it until the owner picks one (Graphify, #140).
 const props = defineProps<{ file: CandidateFile; others: number; availableOn?: string; furnished?: boolean }>()
 const emit = defineEmits<{ decided: [d: Decision]; close: [] }>()
 const visible = ref(true)
-const form = reactive<{ kind: 'unfurnished' | 'furnished' | 'mobility' | 'box'; start_on: string | null; term_months: number | null; due_day: number | null; irl_ref_quarter: string; irl_ref_value: number | null; revision_month: number | null }>({
-  kind: props.furnished ? 'furnished' : 'unfurnished', start_on: props.availableOn ?? firstOfNextMonth(), term_months: null, due_day: 1, irl_ref_quarter: '', irl_ref_value: null, revision_month: null,
+const form = reactive<{ kind: 'unfurnished' | 'furnished' | 'mobility' | 'box' | null; start_on: string | null; term_months: number | null; due_day: number | null; irl_ref_quarter: string; irl_ref_value: number | null; revision_month: number | null }>({
+  kind: props.furnished === undefined ? null : props.furnished ? 'furnished' : 'unfurnished', start_on: props.availableOn ?? firstOfNextMonth(), term_months: null, due_day: 1, irl_ref_quarter: '', irl_ref_value: null, revision_month: null,
 })
 const { errors, summary, busy, submit } = useProblemForm()
 const kinds = (['unfurnished', 'furnished', 'mobility', 'box'] as const).map((k) => ({ value: k, label: t(`lease.kind.${k}` as Key) }))
@@ -40,7 +42,7 @@ const months = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: new 
 const suggest = new Suggestions<typeof form>()
 const legal = { terms: undefined as Terms | undefined, mobility: undefined as Range | undefined }
 function propose(): void {
-  suggest.propose(form, 'term_months', termFor(form.kind, legal.terms, legal.mobility))
+  suggest.propose(form, 'term_months', termFor(form.kind ?? undefined, legal.terms, legal.mobility))
   suggest.propose(form, 'revision_month', monthOf(form.start_on))
 }
 // An answer for an earlier start never replaces the current one's (useLatest,
@@ -67,7 +69,7 @@ onMounted(async () => {
 
 async function save(): Promise<void> {
   const lease: LeaseTerms = {
-    kind: form.kind, start_on: form.start_on ?? undefined, term_months: form.term_months ?? 0, due_day: form.due_day ?? 0,
+    kind: form.kind ?? undefined, start_on: form.start_on ?? undefined, term_months: form.term_months ?? 0, due_day: form.due_day ?? 0,
     irl_ref_quarter: form.irl_ref_quarter.trim(), irl_ref_value: form.irl_ref_value ?? 0, revision_month: form.revision_month ?? 0,
   }
   let d: Decision | undefined
@@ -93,7 +95,7 @@ function close(): void {
       <Message v-if="summary" severity="error" :closable="false" data-test="choose-error">{{ summary }}</Message>
       <div class="grid grid-cols-2 gap-4">
         <FormField id="c_kind" :label="t('lease.kind')" :error="errors.kind">
-          <Select v-model="form.kind" input-id="c_kind" :options="kinds" option-label="label" option-value="value" />
+          <Select v-model="form.kind" input-id="c_kind" :options="kinds" option-label="label" option-value="value" :placeholder="t('candidate.kindFromListing')" />
         </FormField>
         <FormField id="c_start" :label="t('lease.startOn')" :error="errors.start_on">
           <DayInput id="c_start" v-model="form.start_on" fluid />

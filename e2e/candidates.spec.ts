@@ -194,3 +194,21 @@ test('a late answer for an older start never replaces the term of the current on
   await page.waitForTimeout(2000)
   await expect(page.locator('#c_term')).toHaveValue('36')
 })
+
+test('a file answering an older listing lets the API take its kind', async ({ page }) => {
+  // The file answered a furnished listing l0; the asset's issued listing is
+  // now another, unfurnished one: the dialog does not guess the kind.
+  await mock(page, {
+    listings: [{ id: 'l2', asset_id: 'a1', state: 'issued', number: 'AN-TEST-4', furnished: false, rent_cents: 60000, charges_cents: 5000, version: 1 }],
+    candidates: [{ id: 'f0', asset_id: 'a1', label: 'Ancien', listing_id: 'l0', state: 'open', version: 1,
+      people: [{ id: 'p0', role: 'applicant', last_name: 'Ancien', documents: [], version: 1 }] }],
+  })
+  await page.goto('/assets/a1/candidates')
+  await page.locator('[data-test="c-row-f0"]').click()
+  await page.getByTestId('c-choose').click()
+  await page.locator('#c_term').fill('12')
+  await page.getByTestId('confirm-choose').click()
+  await expect(page.getByTestId('c-chosen')).toBeVisible()
+  const decision = (await requests(page)).find((r) => r.method === 'POST' && r.path.endsWith('/decision'))
+  expect((decision?.body?.lease as Record<string, unknown>)?.kind).toBeUndefined()
+})

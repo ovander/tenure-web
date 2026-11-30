@@ -339,7 +339,7 @@ function stateKey(state: string | undefined): Key {
     <PersonDialog v-if="personDialog && selected" :file-id="selected.id ?? ''" :person="personDialog.person" @saved="replace" @close="personDialog = null" />
     <ChooseDialog
       v-if="choosing && selected" :file="selected" :others="openOthers" :available-on="fileListing?.available_on ?? undefined"
-      :furnished="!!fileListing?.furnished"
+      :furnished="selected.listing_id ? (fileListing ? !!fileListing.furnished : undefined) : false"
       @decided="chosen" @close="choosing = false"
     />
     <ConfirmDialog v-model:visible="confirmReject" :title="t('candidate.reject')" :body="t('candidate.rejectBody')" :confirm="t('candidate.reject')" :busy="busy" @confirm="reject" />

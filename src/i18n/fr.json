@@ -2215,5 +2215,6 @@
   "candidate.removeDocument": "Supprimer la pièce",
   "candidate.removeTitle": "Supprimer",
   "candidate.removeBody": "« {what} » est supprimé avec ses pièces, sans retour possible.",
-  "candidate.remove": "Supprimer"
+  "candidate.remove": "Supprimer",
+  "candidate.kindFromListing": "Selon l’annonce du dossier"
 }
