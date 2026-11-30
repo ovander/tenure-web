@@ -935,16 +935,23 @@ Readings taken here:
   rent and charges. A draft listing is never offered: the API refuses it.
 - **Categories.** The upload's categories and their French labels come from the API's
   parameter `candidate.documents` as of today; the app holds none. A person's missing
-  categories are the API's assessment, named with those labels.
+  categories are the API's assessment, named with those labels. The upload proposes the first
+  category the person still lacks, and moves to the next one once a document is filed (#141).
 - **Ratio.** Shown as a multiple of the rent with two decimals, rounded down from the API's
   basis points (30219 → « 3,02 × le loyer »), with and without the guarantors, never with a
-  threshold, a colour or a verdict. « — » when the API gives none (no rent, no applicant, an
-  income not entered).
+  threshold, a colour or a verdict. « — » when the API gives none for want of a rent or an
+  applicant; when an income it adds up is not entered, the screen says whose instead: « revenus
+  d’un candidat non saisis », or with the guarantors « revenus d’un garant non saisis » (#141).
+  The rent including charges is shown as soon as the API gives it, before any person
+  (tenure-api #340).
 - **Decision.** « Refuser » asks first. « Retenir » opens a dialog for the lease terms the
   listing does not hold, proposed like the lease form: the legal term of the kind, the 1st as
   due day, the last IRL and the start's month as revision month; the start defaults to the
   listing's availability. It says how many other open files will be rejected and that the
   guarantors stay on the file. The chosen file then shows its draft lease's link.
-- **Dates.** A rejected file shows its purge date; a chosen one says it is kept until its
-  lease is activated (tenure-api #334), then its purge date.
-- **Erasure.** « Effacer le dossier » asks first, then the file shows only its trace.
+- **Dates.** A rejected file shows its purge date (« à effacer le … »); a chosen one says it
+  is kept until its lease is activated (tenure-api #334), then its purge date.
+- **Erasure.** « Effacer le dossier » asks first, then the file shows only its trace, dated
+  « effacé le … » from the API's `purged_at` (#141).
+- **Removals.** Removing a person or a document asks first, each with its own words: « Retirer
+  la personne » (removed from the file with their documents) or « Supprimer la pièce » (#141).

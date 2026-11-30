@@ -231,3 +231,66 @@ test('a person removed meanwhile is never added back by a retried save', async (
   await expect(page.getByTestId('save-person')).toBeDisabled()
   expect((await requests(page)).some((r) => r.method === 'POST' && r.path === '/candidates/f1/people')).toBe(false)
 })
+
+test('the rent shown at once, why a ratio is missing, the next missing category, each removal worded, the erasure dated', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/a1/candidates')
+  // Without a listing: its own rent, shown before anyone is entered (tenure-api #340).
+  await newFile(page, 'Dossier D', '700')
+  await expect(page.getByTestId('c-assessment')).toContainText('700,00')
+  await expect(page.getByTestId('c-ratio-detail')).toHaveText('—')
+
+  await page.getByTestId('c-add-person').click()
+  await page.getByTestId('p-first').fill('Test')
+  await page.getByTestId('p-last').fill('Candidat')
+  await page.getByTestId('save-person').click()
+  await expect(page.getByTestId('c-ratio-detail')).toHaveText('revenus d’un candidat non saisis')
+  await page.getByTestId('c-add-person').click()
+  await choose(page, '[data-test="p-role"]', 'Garant')
+  await page.getByTestId('p-first').fill('Test')
+  await page.getByTestId('p-last').fill('Garant')
+  await page.getByTestId('save-person').click()
+  await expect(page.getByTestId('c-ratio-guarantors')).toHaveText('revenus d’un candidat non saisis')
+
+  const file = page.getByTestId('c-file')
+  const applicant = file.locator('[data-test^="c-person-"]', { hasText: 'Candidat' })
+  await applicant.getByRole('button', { name: 'Modifier' }).click()
+  await page.locator('#p_income').fill('2100')
+  await page.locator('#p_income').blur()
+  await page.getByTestId('save-person').click()
+  await expect(page.getByTestId('c-ratio-detail')).toHaveText('3,00 × le loyer')
+  await expect(page.getByTestId('c-ratio-guarantors')).toHaveText('revenus d’un garant non saisis')
+
+  // Filed: the selector moves to the category still missing.
+  const pid = ((await applicant.getAttribute('data-test')) ?? '').replace('c-person-', '')
+  await expect(page.locator(`[data-test="c-cat-${pid}"]`)).toContainText('Pièce d’identité (test)')
+  await page.locator(`#doc-${pid}`).setInputFiles({ name: 'id.pdf', mimeType: 'application/pdf', buffer: pdf })
+  await page.getByTestId(`c-send-${pid}`).click()
+  await expect(applicant.getByTestId('c-doc')).toHaveCount(1)
+  await expect(page.locator(`[data-test="c-cat-${pid}"]`)).toContainText('Ressources (test)')
+  // PrimeVue's own labels are French too: the toast's close button.
+  await expect(page.locator('.p-toast').getByRole('button', { name: 'Fermer' }).first()).toBeAttached()
+
+  // Each removal says what it removes.
+  await applicant.getByRole('button', { name: 'Supprimer la pièce' }).click()
+  const dialog = page.getByTestId('confirm-dialog')
+  await expect(dialog).toContainText('Supprimer la pièce')
+  await expect(dialog).toContainText('La pièce « Pièce d’identité (test) » est supprimée, sans retour possible.')
+  await expect(dialog.getByRole('button', { name: 'Fermer' })).toBeVisible()
+  await page.getByTestId('confirm').click()
+  await expect(applicant.getByTestId('c-doc')).toHaveCount(0)
+  const guarantor = file.locator('[data-test^="c-person-"]', { hasText: 'Garant' })
+  await guarantor.getByRole('button', { name: 'Retirer la personne' }).click()
+  await expect(dialog).toContainText('Retirer la personne')
+  await expect(dialog).toContainText('« Test Garant » est retiré du dossier avec ses pièces, sans retour possible.')
+  await expect(page.getByTestId('confirm')).toHaveText('Retirer')
+  await page.getByTestId('confirm').click()
+  await expect(file.locator('[data-test^="c-person-"]')).toHaveCount(1)
+
+  // Erased: the trace says when.
+  await page.getByTestId('c-erase').click()
+  await page.getByTestId('confirm').click()
+  await expect(page.getByTestId('c-erased')).toBeVisible()
+  const today = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())
+  await expect(page.getByTestId('c-file')).toContainText(`effacé le ${today}`)
+})
