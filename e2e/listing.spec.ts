@@ -226,22 +226,41 @@ test('an edit made while the listing saves stays in the form, unsaved (Graphify,
   await expect(page.getByTestId('l-save')).toBeEnabled()
 })
 
-test('a DPE figure emptied on the same report is not silently kept (Graphify, #130)', async ({ page }) => {
+test('a DPE figure emptied on the same report is erased explicitly, the estimate as a whole (#133)', async ({ page }) => {
   await mock(page, { diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', ges_class: 'E',
     energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023, version: 1 }] })
+  const puts = async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1')
   await page.goto('/assets/a1/overview')
   await page.getByTestId('edit-diagnostic').click()
   await expect(page.locator('#diag_cost_low')).toHaveValue('900,00')
+  // One figure of the estimate emptied: the three go together.
   await page.locator('#diag_cost_low').fill('')
   await page.locator('#diag_cost_low').press('Tab')
   await page.getByTestId('save-diagnostic').click()
-  await expect(page.getByTestId('error-diag_cost_low')).toContainText('se corrige mais ne s’efface pas')
-  expect((await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1')).toHaveLength(0)
-  // Corrected rather than erased, it saves.
-  await page.locator('#diag_cost_low').fill('950')
-  await page.locator('#diag_cost_low').press('Tab')
+  await expect(page.getByTestId('error-diag_cost_low')).toContainText('renseignez les trois, ou videz les trois')
+  expect(await puts()).toHaveLength(0)
+  // All three emptied: the estimate is erased, the GES class kept.
+  await page.locator('#diag_cost_high').fill('')
+  await page.locator('#diag_cost_high').press('Tab')
+  await page.locator('#diag_cost_year').fill('')
+  await page.locator('#diag_cost_year').press('Tab')
   await page.getByTestId('save-diagnostic').click()
-  await expect.poll(async () => (await requests(page)).filter((r) => r.method === 'PUT' && r.path === '/diagnostics/d1').at(-1)?.body?.energy_cost_low_cents).toBe(95000)
+  await expect.poll(async () => (await puts()).length).toBe(1)
+  let body = (await puts()).at(-1)?.body
+  expect(body).toMatchObject({ done_on: '2025-03-15', clear_energy_cost: true, ges_class: 'E' })
+  expect(body).not.toHaveProperty('clear_ges_class')
+  expect(body).not.toHaveProperty('energy_cost_low_cents')
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  // Then the GES class, cleared in its list.
+  await page.getByTestId('edit-diagnostic').click()
+  await expect(page.locator('#diag_cost_low')).toHaveValue('')
+  await page.getByTestId('diagnostic-dialog').locator('[data-pc-name="select"]:has(#diag_ges) [data-pc-section="clearicon"]').click()
+  await page.getByTestId('save-diagnostic').click()
+  await expect.poll(async () => (await puts()).length).toBe(2)
+  body = (await puts()).at(-1)?.body
+  expect(body).toMatchObject({ clear_ges_class: true })
+  expect(body).not.toHaveProperty('ges_class')
+  expect(body).not.toHaveProperty('clear_energy_cost')
 })
 
 test('a DPE given another date does not carry the old report\'s figures (Graphify, #130)', async ({ page }) => {

@@ -215,7 +215,12 @@ function assets(req, res, path, entry) {
     const d = state.diagnostics.find((x) => x.id === m[1])
     if (!d) return json(res, 404, { status: 404 })
     if (entry.ifMatch !== `W/"${d.version}"`) return json(res, 412, { type: 'http/stale', status: 412, title: 'Version périmée.' })
-    Object.assign(d, b, { version: d.version + 1 })
+    // As tenure-api: a figure not restated is kept, a figure cleared is
+    // erased (tenure-api #317); the flags are not stored.
+    const { clear_ges_class: clearGES, clear_energy_cost: clearCost, ...rest } = b
+    Object.assign(d, rest, { version: d.version + 1 })
+    if (clearGES) delete d.ges_class
+    if (clearCost) for (const k of ['energy_cost_low_cents', 'energy_cost_high_cents', 'energy_cost_year']) delete d[k]
     return json(res, 200, d)
   }
   if (!m[1]) {
