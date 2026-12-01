@@ -265,7 +265,7 @@ test('a new lease proposes its defaults from the parameters, and help shows on f
   await page.getByRole('option', { name: 'Location nue' }).click()
   await expect(page.locator('#term_months')).toHaveValue('30')
   await expect(page.locator('#deposit')).toHaveValue(/^1[\s\u202f]000,00$/)
-  // A box has no statutory term: none is proposed, and the help says so.
+  // A box has no statutory term: none is proposed, and the help says it is free (#149).
   await page.locator('#lease_kind').click()
   await page.getByRole('option', { name: 'Box ou parking' }).click()
   await expect(page.locator('#term_months')).toHaveValue('')
@@ -274,7 +274,7 @@ test('a new lease proposes its defaults from the parameters, and help shows on f
   await expect(tip).toBeHidden()
   await page.getByTestId('help-term_months').focus()
   await expect(tip).toBeVisible()
-  await expect(tip).toContainText('Aucune durée légale')
+  await expect(tip).toContainText('durée indéterminée')
   await expect(page.getByTestId('help-term_months')).toHaveAttribute('aria-describedby', 'term_months-help')
   await page.getByTestId('help-deposit').hover()
   await expect(page.getByTestId('help-text-deposit')).toBeVisible()
@@ -361,4 +361,28 @@ test('a late IRL answer for a quarter no longer chosen fills nothing (Graphify, 
   await page.locator('#irl_quarter').press('Tab')
   await page.waitForTimeout(1500)
   await expect(page.locator('#irl_value')).toHaveValue('')
+})
+
+test('a box lease may have no term and no IRL revision clause (#149)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'b1', kind: 'box', address: '12 rue des Lilas, Lyon', lot: 'Box 3', version: 1, shares: [] }],
+    tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }],
+  })
+  await page.goto('/leases/new?asset_id=b1')
+  await expect(page.locator('#lease_kind')).toContainText('Box')
+  // No clause by default for a box: the IRL fields are hidden.
+  await expect(page.getByTestId('revision-clause')).toBeVisible()
+  await expect(page.locator('#irl_quarter')).toHaveCount(0)
+  await page.locator('.p-multiselect').nth(1).click()
+  await page.getByRole('option', { name: 'Nina Faure' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('#rent').fill('80')
+  await page.locator('#rent').press('Tab')
+  await page.getByTestId('save').click()
+  await expect(page).toHaveURL(/\/leases\/[^/]+$/)
+  const post = (await requests(page)).filter((r) => r.method === 'POST' && r.path === '/leases').at(-1)
+  expect(post?.body?.term_months ?? 0).toBe(0)
+  expect(post?.body?.irl_ref_quarter ?? '').toBe('')
+  expect(post?.body?.irl_ref_value ?? 0).toBe(0)
+  expect(post?.body?.revision_month ?? 0).toBe(0)
 })
