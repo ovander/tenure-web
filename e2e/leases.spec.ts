@@ -324,6 +324,13 @@ test('the IRL value follows the quarter chosen, unless the owner typed one', asy
   await page.locator('#irl_quarter').fill('2027-Q1')
   await page.locator('#irl_quarter').press('Tab')
   await expect(page.locator('#irl_value')).toHaveValue('')
+  // A quarter not yet complete or malformed: no value either (Graphify, #148).
+  await page.locator('#irl_quarter').fill('2026-Q2')
+  await page.locator('#irl_quarter').press('Tab')
+  await expect(page.locator('#irl_value')).toHaveValue('146,32')
+  await page.locator('#irl_quarter').fill('2026-Q')
+  await page.locator('#irl_quarter').press('Tab')
+  await expect(page.locator('#irl_value')).toHaveValue('')
   // A value the owner typed stays.
   await page.locator('#irl_value').fill('147,00')
   await page.locator('#irl_value').press('Tab')

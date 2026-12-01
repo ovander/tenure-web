@@ -105,9 +105,9 @@ watch(() => [form.kind, form.rent_cents], proposeLegal)
 // IRL, or none rather than another quarter's; a value typed stays (#147).
 const irlLatest = useLatest()
 watch(() => form.irl_ref_quarter, async (q) => {
-  if (!q || !/^\d{4}-Q[1-4]$/.test(q)) return
   const token = irlLatest.next()
-  const irl = await irlOf(q)
+  // A quarter not (yet) well formed has no value: no other quarter's (Graphify, #148).
+  const irl = q && /^\d{4}-Q[1-4]$/.test(q) ? await irlOf(q) : undefined
   if (irlLatest.isLatest(token)) suggest.propose(form, 'irl_ref_value', irl?.value)
 })
 
