@@ -70,9 +70,10 @@ interface State {
   csrf?: string
   scope?: string
   onUnauthenticated: () => void
+  onSessionEnded: () => void
 }
 
-const state: State = { onUnauthenticated: () => login() }
+const state: State = { onUnauthenticated: () => login(), onSessionEnded: () => login() }
 
 export function setCsrf(token: string | undefined): void {
   state.csrf = token
@@ -82,6 +83,11 @@ export function setScope(ownerId: string | undefined): void {
 }
 export function onUnauthenticated(f: () => void): void {
   state.onUnauthenticated = f
+}
+// onSessionEnded is called on a 401 to a write: the page stays, so what was
+// typed is not lost, and the user signs in again before saving (#147).
+export function onSessionEnded(f: () => void): void {
+  state.onSessionEnded = f
 }
 
 // loginURL is the BFF login, coming back to the current page (or to path).
@@ -139,18 +145,19 @@ export async function request<T>(method: string, path: string, opts: Options = {
       const data = res.status === 204 ? (undefined as T) : ((await res.json()) as T)
       return { data, etag: res.headers.get('ETag') ?? undefined, status: res.status }
     }
-    throw await failure(res)
+    throw await failure(res, unsafe.has(method))
   })
 }
 
 // failure turns an error answer into the error to throw, sending the user to
 // login on a 401 that is not a step-up.
-async function failure(res: Response): Promise<ApiError> {
+async function failure(res: Response, write = false): Promise<ApiError> {
   const problem = await readProblem(res)
   if (problem.type === MFA_REQUIRED) return new MFARequired(res.status, problem)
   if (res.status === 401) {
     if (problem.type === STEP_UP) return new StepUpRequired(401, problem)
-    state.onUnauthenticated()
+    if (write) state.onSessionEnded()
+    else state.onUnauthenticated()
   }
   return new ApiError(res.status, problem)
 }

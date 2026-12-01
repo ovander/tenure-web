@@ -958,3 +958,22 @@ Readings taken here:
   le PDF » (#143). Checked in Chrome and Safari on the test install (v0.40.1).
 - **Removals.** Removing a person or a document asks first, each with its own words: « Retirer
   la personne » (removed from the file with their documents) or « Supprimer la pièce » (#141).
+
+**Q-W55 Findings of the 1 December browser test — Answered 2026-12-01 (#147).** Readings taken:
+- **A write meets an ended session.** A 401 to a write (POST, PUT, PATCH, DELETE) no longer sends
+  the page to Socrate: a dialog says nothing was saved and offers to sign in again in a new tab;
+  the page and what was typed stay, and the same save goes through once signed in. A 401 to a
+  read still goes to Socrate, as before. A step-up keeps its own dialog.
+- **The IRL reference.** The value follows the quarter chosen: that quarter's published IRL from
+  the API's parameters, or none rather than another quarter's; a value the owner typed stays.
+- **The contract.** Once the draft's version has its contract (no `lease/contract-missing`),
+  the button reads « Régénérer le contrat » and its dialog says a contract exists; both dialogs
+  say nothing is sent to the tenant. « Exemplaires signés et pièces déposées » lists uploads
+  only, never a generated document.
+- **The lease's activity** reads its whole trail with `lease_id` (tenure-api #355): its
+  guarantees and contracts too.
+- **The DPE price year** is typed as text and saved only as four digits; « 2021-2023 » is refused
+  with a word instead of being cut to « 20212023 ». Whether a period may be recorded is the
+  owner's decision (tenure-api, lot 2).
+- **Occupancy** is the API's: tenure-api #353 counts the days no lease covers as vacant, so the
+  dashboard's 100 % on an asset never let is gone with no change here.

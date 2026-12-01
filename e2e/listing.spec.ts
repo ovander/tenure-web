@@ -245,6 +245,13 @@ test('the facts a listing shows: main rooms on the asset, the DPE\'s GES class a
   await page.getByRole('option', { name: 'E', exact: true }).click()
   await page.locator('#diag_cost_low').fill('900')
   await page.locator('#diag_cost_high').fill('1 240')
+  // A period of years is refused with a word, never cut to « 20212023 » (#147).
+  await page.locator('#diag_cost_year').fill('2021-2023')
+  await page.locator('#diag_cost_year').press('Tab')
+  await expect(page.locator('#diag_cost_year')).toHaveValue('2021-2023')
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('diagnostic-dialog')).toContainText('Une année sur quatre chiffres')
+  expect((await requests(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics'))).toHaveLength(0)
   await page.locator('#diag_cost_year').fill('2023')
   await page.locator('#diag_cost_year').press('Tab')
   await page.getByTestId('save-diagnostic').click()
@@ -354,4 +361,22 @@ test('a DPE given another date does not carry the old report\'s figures (Graphif
   expect(put?.body).toMatchObject({ done_on: '2026-11-10', result: 'D' })
   expect(put?.body).not.toHaveProperty('ges_class')
   expect(put?.body).not.toHaveProperty('energy_cost_low_cents')
+})
+
+test('a save that meets an ended session keeps the page and what was typed (#147)', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/a1/edit')
+  await page.locator('#main_rooms').fill('4')
+  // The session ends while the owner types.
+  await page.request.post('/__mock/state', { data: { authenticated: false } })
+  await page.getByTestId('save').click()
+  await expect(page.getByTestId('session-ended')).toBeVisible()
+  await expect(page.getByTestId('session-ended')).toContainText('ce que vous avez saisi est conservé')
+  await expect(page).toHaveURL(/\/assets\/a1\/edit$/)
+  await expect(page.locator('#main_rooms')).toHaveValue('4')
+  // Signed in again elsewhere: the same save goes through.
+  await page.request.post('/__mock/state', { data: { authenticated: true } })
+  await page.getByTestId('session-ended').getByRole('button', { name: 'Annuler' }).click()
+  await page.getByTestId('save').click()
+  await expect(page.getByTestId('asset-title')).toBeVisible()
 })

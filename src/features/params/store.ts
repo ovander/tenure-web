@@ -20,6 +20,16 @@ export async function param<T>(key: string, asOf?: string): Promise<T | undefine
 }
 
 // latestIRL is the most recent published IRL quarter, or undefined.
+// irlOf is the published IRL of a quarter (AAAA-Qn), undefined when the API
+// has none for it or cannot be read.
+export async function irlOf(quarter: string): Promise<IRL | undefined> {
+  try {
+    return (await api.get<IRL[]>('/params/irl')).data.find((r) => r.quarter === quarter)
+  } catch {
+    return undefined
+  }
+}
+
 export async function latestIRL(): Promise<IRL | undefined> {
   try {
     const rows = (await api.get<IRL[]>('/params/irl')).data

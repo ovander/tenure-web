@@ -369,7 +369,11 @@ export function leaseRoutes(ctx) {
     }
     if (path === '/documents') {
       if (req.method === 'GET') {
-        const items = state.uploads.filter((u) => !q.get('lease_id') || u.lease_id === q.get('lease_id'))
+        // As tenure-api: a lease's documents are its uploads and the documents
+        // generated from it (source generated).
+        const generated = (state.leaseDocs ?? []).map((d) => ({ id: d.document_id, class: d.kind === 'contract' ? 'contract' : d.kind, lease_id: d.lease_id,
+          number: d.number, source: 'generated', content_type: 'application/pdf', issued_at: d.issued_at, sha256: d.sha256, size_bytes: 8 }))
+        const items = [...generated, ...state.uploads].filter((u) => !q.get('lease_id') || u.lease_id === q.get('lease_id'))
         return json(res, 200, { items, total: items.length, page: 1, size: 100 })
       }
       if (!b?.file) return invalid(res, [{ field: 'file', message: 'Le fichier est obligatoire.' }])

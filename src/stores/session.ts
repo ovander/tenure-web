@@ -31,6 +31,8 @@ export const useSession = defineStore('session', () => {
   const me = ref<Me | null>(null)
   const activeOwnerId = ref<string | undefined>()
   const stepUpPending = ref(false)
+  // sessionEnded: a write met an ended session; the page stays (#147).
+  const sessionEnded = ref(false)
   const mfaRequired = ref(false)
   // The link to Socrate's second factor page, as the session gives it: only an
   // https URL is kept, anything else (missing, relative, javascript:, http:) is
@@ -93,7 +95,7 @@ export const useSession = defineStore('session', () => {
     }
   }
 
-  return { session, me, scopes, active, role, canWrite, isSCI, displayName, stepUpPending, mfaRequired, accountSecurityUrl, load, refreshMe, selectScope, logout }
+  return { session, me, scopes, active, role, canWrite, isSCI, displayName, stepUpPending, sessionEnded, mfaRequired, accountSecurityUrl, load, refreshMe, selectScope, logout }
 })
 
 /** safeHttps returns the URL when it is an absolute https URL, '' otherwise. */

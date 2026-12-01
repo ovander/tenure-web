@@ -22,7 +22,7 @@ import TenantDialog from './TenantDialog.vue'
 import { useProblemForm } from '@/app/form'
 import { useAssets, assetLabel, type Asset } from '@/features/portfolio/store'
 import { Suggestions, depositFor, firstOfNextMonth, monthOf, termFor } from './defaults'
-import { latestIRL, param, type LeaseTerms, type Range } from '@/features/params/store'
+import { irlOf, latestIRL, param, type LeaseTerms, type Range } from '@/features/params/store'
 import { useLeases, toLeaseInput, tenantName, vettedClauses, mobilityReasons, type Lease, type LeaseInput, type LeaseKind, type Tenant } from './store'
 import { t, type Key } from '@/i18n'
 import { useLatest } from '@/lib/async'
@@ -101,6 +101,15 @@ watch(() => form.start_on, async (d) => {
   if (await loadLegal(d ?? undefined)) proposeLegal()
 })
 watch(() => [form.kind, form.rent_cents], proposeLegal)
+// The reference value follows the quarter chosen: that quarter's published
+// IRL, or none rather than another quarter's; a value typed stays (#147).
+const irlLatest = useLatest()
+watch(() => form.irl_ref_quarter, async (q) => {
+  const token = irlLatest.next()
+  // A quarter not (yet) well formed has no value: no other quarter's (Graphify, #148).
+  const irl = q && /^\d{4}-Q[1-4]$/.test(q) ? await irlOf(q) : undefined
+  if (irlLatest.isLatest(token)) suggest.propose(form, 'irl_ref_value', irl?.value)
+})
 
 onMounted(async () => {
   const [a, ts] = await Promise.all([assets.list(1, 100), leases.loadTenants()])

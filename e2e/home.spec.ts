@@ -172,7 +172,12 @@ test('a complete setup shows no checklist', async ({ page }) => {
 test('a read role sees the same cockpit, no checklist, and the leases’ own dates', async ({ page }) => {
   await mock(page, {
     ...portfolio, role: 'accountant', calendar: [], overviewMonth: { [period]: inProgress },
-    events: [{ id: 1, action: 'lease.activate', entity_type: 'lease', entity_id: 'l1', actor_sub: 'sub-test', occurred_at: '2026-01-02T09:00:00Z', before: { state: 'draft', version: 1 }, after: { state: 'active', version: 2 } }],
+    events: [
+      { id: 1, action: 'lease.activate', entity_type: 'lease', entity_id: 'l1', actor_sub: 'sub-test', occurred_at: '2026-01-02T09:00:00Z', before: { state: 'draft', version: 1 }, after: { state: 'active', version: 2 } },
+      // The lease's contract and guarantee, audited under their own entities (#147).
+      { id: 2, action: 'lease.contract', entity_type: 'lease_document', entity_id: 'd1', actor_sub: 'sub-test', occurred_at: '2026-01-01T09:00:00Z', after: { lease_id: 'l1', number: 'CT-TEST-1' } },
+      { id: 3, action: 'lease.contract', entity_type: 'lease_document', entity_id: 'd2', actor_sub: 'sub-test', occurred_at: '2026-01-01T09:00:00Z', after: { lease_id: 'l2', number: 'CT-TEST-2' } },
+    ],
   })
   const violations = await watchCSP(page)
   await page.goto('/')
@@ -184,6 +189,9 @@ test('a read role sees the same cockpit, no checklist, and the leases’ own dat
   await page.getByTestId('tab-activity').click()
   await expect(page).toHaveURL(/\/leases\/l1\/activity$/)
   await expect(page.getByTestId('activity')).toContainText('Bail activé')
+  await expect(page.getByTestId('activity')).toContainText('Contrat généré')
+  await expect(page.getByTestId('activity')).not.toContainText('CT-TEST-2')
+  expect((await requests(page)).some((r) => r.path === '/audit/events' && /[?&]lease_id=l1(&|$)/.test(r.query ?? ''))).toBe(true)
   expect(violations).toEqual([])
 })
 

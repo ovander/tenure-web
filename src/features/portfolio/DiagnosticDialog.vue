@@ -6,7 +6,6 @@ import { computed, reactive, ref, watch } from 'vue'
 import Dialog from '@/components/Dialog'
 import Select from 'primevue/select'
 import InputText from 'primevue/inputtext'
-import InputNumber from 'primevue/inputnumber'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ToggleSwitch from 'primevue/toggleswitch'
@@ -76,6 +75,17 @@ watch(() => form.done_on, (on) => {
   form.energy_cost_high_cents = undefined
   form.energy_cost_year = undefined
 })
+// The price year is typed as text: a period such as « 2021-2023 » is refused
+// with a word, never cut to « 20212023 » as a number field would (#147).
+const costYear = ref(form.energy_cost_year != null ? String(form.energy_cost_year) : '')
+watch(costYear, (v) => {
+  const y = v.trim()
+  form.energy_cost_year = /^\d{4}$/.test(y) ? Number(y) : undefined
+})
+watch(() => form.energy_cost_year, (y) => {
+  if (y == null && /^\d{4}$/.test(costYear.value.trim())) costYear.value = ''
+  else if (y != null && costYear.value.trim() !== String(y)) costYear.value = String(y)
+})
 watch(() => form.kind, (k) => {
   if (!k || !errors.value.kind) return
   errors.value = Object.fromEntries(Object.entries(errors.value).filter(([f]) => f !== 'kind'))
@@ -86,6 +96,10 @@ async function save(): Promise<void> {
   const kind = form.kind
   if (!kind) {
     await submit(async () => undefined, { kind: t('diag.kindRequired') })
+    return
+  }
+  if (kind === 'dpe' && !notRequired.value && costYear.value.trim() !== '' && !/^\d{4}$/.test(costYear.value.trim())) {
+    await submit(async () => undefined, { energy_cost_year: t('diag.costYearFormat') })
     return
   }
   // tenure-api keeps a DPE's GES class and estimate that an update of the
@@ -175,7 +189,7 @@ function close(): void {
               <DecimalInput id="diag_cost_high" v-model="form.energy_cost_high_cents" suffix="€" :invalid="!!errors.energy_cost_high_cents" />
             </FormField>
             <FormField id="diag_cost_year" :label="t('diag.costYear')" :error="errors.energy_cost_year">
-              <InputNumber v-model="form.energy_cost_year" input-id="diag_cost_year" :use-grouping="false" :min="1" :invalid="!!errors.energy_cost_year" />
+              <InputText id="diag_cost_year" v-model="costYear" inputmode="numeric" class="w-full" :invalid="!!errors.energy_cost_year" />
             </FormField>
           </div>
         </template>

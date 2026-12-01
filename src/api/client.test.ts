@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, NetworkError, REQUEST_TIMEOUT_MS, StepUpRequired, TimeoutError, TRANSFER_TIMEOUT_MS, api, loginURL, onUnauthenticated, setCsrf, setScope } from './client'
+import { ApiError, NetworkError, REQUEST_TIMEOUT_MS, StepUpRequired, TimeoutError, TRANSFER_TIMEOUT_MS, api, loginURL, onSessionEnded, onUnauthenticated, setCsrf, setScope } from './client'
 import { queueByKey } from '@/lib/async'
 
 interface Call { url: URL; init: RequestInit }
@@ -69,6 +69,17 @@ describe('api client', () => {
     next = problem(401, { type: 'auth/step-up-required' })
     await expect(api.post('/grants', {})).rejects.toBeInstanceOf(StepUpRequired)
     expect(away).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the page on a 401 to a write: what was typed is not lost (#147)', async () => {
+    const away = vi.fn()
+    const ended = vi.fn()
+    onUnauthenticated(away)
+    onSessionEnded(ended)
+    next = problem(401, { type: 'bff/session-expired' })
+    await expect(api.put('/diagnostics/d1', {}, { ifMatch: 1 })).rejects.toBeInstanceOf(ApiError)
+    expect(ended).toHaveBeenCalledTimes(1)
+    expect(away).not.toHaveBeenCalled()
   })
 
   it('uploads multipart with the file last, the CSRF token and no JSON type', async () => {

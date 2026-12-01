@@ -7,8 +7,12 @@ import StepUpDialog from './components/StepUpDialog.vue'
 import { useSession } from './stores/session'
 import { language, t } from './i18n'
 import { primevueLocale } from './app/primevueLocale'
+import { onSessionEnded } from './api/client'
 
 const s = useSession()
+// A write that meets an ended session keeps the page and what was typed: the
+// user signs in again in another tab, then saves (#147).
+onSessionEnded(() => (s.sessionEnded = true))
 const primevue = usePrimeVue()
 watch(language, (l) => Object.assign(primevue.config.locale ?? {}, primevueLocale[l]), { immediate: true })
 </script>
