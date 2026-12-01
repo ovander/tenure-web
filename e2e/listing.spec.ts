@@ -245,6 +245,13 @@ test('the facts a listing shows: main rooms on the asset, the DPE\'s GES class a
   await page.getByRole('option', { name: 'E', exact: true }).click()
   await page.locator('#diag_cost_low').fill('900')
   await page.locator('#diag_cost_high').fill('1 240')
+  // A period of years is refused with a word, never cut to « 20212023 » (#147).
+  await page.locator('#diag_cost_year').fill('2021-2023')
+  await page.locator('#diag_cost_year').press('Tab')
+  await expect(page.locator('#diag_cost_year')).toHaveValue('2021-2023')
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('diagnostic-dialog')).toContainText('Une année sur quatre chiffres')
+  expect((await requests(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics'))).toHaveLength(0)
   await page.locator('#diag_cost_year').fill('2023')
   await page.locator('#diag_cost_year').press('Tab')
   await page.getByTestId('save-diagnostic').click()

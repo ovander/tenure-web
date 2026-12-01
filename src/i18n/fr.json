@@ -2157,6 +2157,7 @@
   "diag.costLow": "Coût annuel estimé, bas",
   "diag.costHigh": "Coût annuel estimé, haut",
   "diag.costYear": "Année des prix",
+  "diag.costYearFormat": "Une année sur quatre chiffres, par exemple 2023.",
   "help.diag.energyCost": "L’estimation des dépenses annuelles d’énergie du DPE (fourchette basse et haute) et l’année des prix sur laquelle elle repose ; l’annonce l’affiche.",
   "diag.costTogether": "L’estimation comprend un montant bas, un montant haut et l’année des prix : renseignez les trois, ou videz les trois pour l’effacer.",
   "hub.candidates": "Candidats",
