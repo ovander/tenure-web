@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A two-decimal amount kept as an integer (cents, hundredths of m²): typed
 // and shown « 1 234,56 », converted by string, never through a float.
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import InputGroup from 'primevue/inputgroup'
 import InputGroupAddon from 'primevue/inputgroupaddon'
@@ -20,6 +20,10 @@ watch(
   },
   { immediate: true },
 )
+
+// A field taken off the page takes its text with it, and so any invalid
+// input it reported: shown again, it starts empty (Graphify, #152).
+onBeforeUnmount(() => emit('invalidInput', false))
 
 function commit(): void {
   const v = parseHundredths(text.value)
