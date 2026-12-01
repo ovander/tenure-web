@@ -216,7 +216,11 @@ function assets(req, res, path, entry) {
   const m = /^\/assets(?:\/([^/]+))?(\/diagnostics)?$/.exec(path) ?? /^\/diagnostics\/([^/]+)$/.exec(path)
   if (path.startsWith('/audit/events')) {
     const q = new URL(req.url, 'http://x').searchParams
-    const items = state.events.filter((e) => e.entity_type === q.get('entity_type') && e.entity_id === q.get('entity_id'))
+    // As tenure-api #355: lease_id reads the lease's events and those that carry it.
+    const lease = q.get('lease_id')
+    const items = lease
+      ? state.events.filter((e) => (e.entity_type === 'lease' && e.entity_id === lease) || e.after?.lease_id === lease || e.before?.lease_id === lease)
+      : state.events.filter((e) => e.entity_type === q.get('entity_type') && e.entity_id === q.get('entity_id'))
     return json(res, 200, { items, total: items.length, page: 1, size: 50 })
   }
   if (!m) return null

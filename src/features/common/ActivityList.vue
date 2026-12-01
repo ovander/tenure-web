@@ -21,7 +21,10 @@ const failed = ref(false)
 
 onMounted(async () => {
   try {
-    const q = { entity_type: props.entityType, entity_id: props.entityId, page: 1, size: 50 }
+    // A lease's trail holds its guarantees and documents too (tenure-api #355).
+    const q = props.entityType === 'lease'
+      ? { lease_id: props.entityId, page: 1, size: 50 }
+      : { entity_type: props.entityType, entity_id: props.entityId, page: 1, size: 50 }
     events.value = (await api.get<Page<AuditEvent>>('/audit/events', { query: q })).data.items
   } catch {
     failed.value = true
