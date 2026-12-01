@@ -180,6 +180,7 @@ export function toLeaseInput(l: Lease): LeaseInput {
     due_day: l.due_day, irl_ref_quarter: l.irl_ref_quarter, irl_ref_value: l.irl_ref_value, revision_month: l.revision_month,
     mobility_reason: l.mobility_reason || undefined, rent_breakdown: l.rent_breakdown?.length ? l.rent_breakdown : undefined,
     rent_exemption: l.rent_exemption || undefined, clauses: l.clauses ?? [],
+    previous_rent_cents: l.previous_rent_cents ?? undefined, no_recent_tenant: l.no_recent_tenant ?? false,
   }
 }
 

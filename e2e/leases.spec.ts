@@ -386,3 +386,39 @@ test('a box lease may have no term and no IRL revision clause (#149)', async ({ 
   expect(post?.body?.irl_ref_value ?? 0).toBe(0)
   expect(post?.body?.revision_month ?? 0).toBe(0)
 })
+
+test('a lease in a zone tendue asks for the previous rent or a long vacancy (#151)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '3 rue du Fort, Baillargues', surface_hundredths_m2: 4000, tense_zone: true, version: 1, shares: [{ owner_id: owner, bp: 10000 }] }],
+    tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }],
+    // A made-up vacancy: the label must read it from the parameters.
+    extraParams: { 'rent_control.previous_rent': { vacancy_months: 17 } },
+  })
+  await page.goto('/leases/new?asset_id=a1')
+  await expect(page.locator('#previous_rent')).toBeVisible()
+  await expect(page.getByTestId('no-recent-tenant')).toBeVisible()
+  await expect(page.locator('label[for="no_recent_tenant"]')).toContainText('17 mois')
+  // The two exclude each other: a long vacancy hides the previous rent.
+  await page.locator('#previous_rent').fill('650')
+  await page.locator('#previous_rent').press('Tab')
+  await page.getByTestId('no-recent-tenant').click()
+  await expect(page.locator('#previous_rent')).toHaveCount(0)
+  await page.locator('.p-multiselect').nth(1).click()
+  await page.getByRole('option', { name: 'Nina Faure' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('#rent').fill('700')
+  await page.locator('#rent').press('Tab')
+  await page.getByTestId('save').click()
+  await expect(page).toHaveURL(/\/leases\/[^/]+$/)
+  const post = (await requests(page)).filter((r) => r.method === 'POST' && r.path === '/leases').at(-1)
+  expect(post?.body?.no_recent_tenant).toBe(true)
+  expect(post?.body?.previous_rent_cents ?? null).toBeNull()
+})
+
+test('a lease outside a zone tendue sends no previous rent (#151)', async ({ page }) => {
+  await mock(page, { tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }] })
+  await page.goto('/leases/new?asset_id=a1')
+  await expect(page.locator('#rent')).toBeVisible()
+  await expect(page.locator('#previous_rent')).toHaveCount(0)
+  await expect(page.getByTestId('no-recent-tenant')).toHaveCount(0)
+})
