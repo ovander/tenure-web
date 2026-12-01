@@ -349,3 +349,16 @@ test('the generated contract is not listed among the signed copies', async ({ pa
   await expect(page.getByText('CT-TEST-2026-0001')).toHaveCount(1)
   await expect(page.getByText('Exemplaires signés et pièces déposées')).toHaveCount(0)
 })
+
+test('a late IRL answer for a quarter no longer chosen fills nothing (Graphify, #148)', async ({ page }) => {
+  await mock(page)
+  await page.goto('/leases/new')
+  await expect(page.locator('#irl_value')).toHaveValue('146,32')
+  // The next answers of /params/irl come late.
+  await page.route('**/api/v1/params/irl', async (r) => { await new Promise((ok) => setTimeout(ok, 800)); await r.continue() })
+  await page.locator('#irl_quarter').fill('2026-Q1')
+  await page.locator('#irl_quarter').fill('')
+  await page.locator('#irl_quarter').press('Tab')
+  await page.waitForTimeout(1500)
+  await expect(page.locator('#irl_value')).toHaveValue('')
+})
