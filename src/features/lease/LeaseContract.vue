@@ -47,7 +47,10 @@ async function load(): Promise<void> {
   try {
     const got = await Promise.all([store.documents(props.lease.id), store.uploads(props.lease.id)])
     if (!latest.isLatest(token)) return
-    ;[docs.value, uploads.value] = got
+    // The lease's documents list the generated ones too: the signed copies
+    // and pieces are the uploads only (#147).
+    docs.value = got[0]
+    uploads.value = got[1].filter((u) => u.source !== 'generated')
     loadFailed.value = false
   } catch {
     if (!latest.isLatest(token)) return

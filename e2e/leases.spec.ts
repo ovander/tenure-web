@@ -324,3 +324,14 @@ test('the IRL value follows the quarter chosen, unless the owner typed one', asy
   await page.locator('#irl_quarter').press('Tab')
   await expect(page.locator('#irl_value')).toHaveValue('147,00')
 })
+
+test('the generated contract is not listed among the signed copies', async ({ page }) => {
+  await mock(page, {
+    tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }],
+    leases: [{ id: 'l1', kind: 'unfurnished', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1', solidary: true }], start_on: '2026-12-01', term_months: 36, rent_cents: 80000, provision_cents: 0, deposit_cents: 0, due_day: 5, revision_month: 1, clauses: [], version: 4 }],
+    leaseDocs: [{ id: 'ld1', lease_id: 'l1', kind: 'contract', number: 'CT-TEST-2026-0001', document_id: 'doc1', lease_version: 4, issued_at: '2026-12-01T10:44:00Z', sha256: 'a'.repeat(64) }],
+  })
+  await page.goto('/leases/l1/contract')
+  await expect(page.getByText('CT-TEST-2026-0001')).toHaveCount(1)
+  await expect(page.getByText('Exemplaires signés et pièces déposées')).toHaveCount(0)
+})
