@@ -362,3 +362,21 @@ test('a DPE given another date does not carry the old report\'s figures (Graphif
   expect(put?.body).not.toHaveProperty('ges_class')
   expect(put?.body).not.toHaveProperty('energy_cost_low_cents')
 })
+
+test('a save that meets an ended session keeps the page and what was typed (#147)', async ({ page }) => {
+  await mock(page)
+  await page.goto('/assets/a1/edit')
+  await page.locator('#main_rooms').fill('4')
+  // The session ends while the owner types.
+  await page.request.post('/__mock/state', { data: { authenticated: false } })
+  await page.getByTestId('save').click()
+  await expect(page.getByTestId('session-ended')).toBeVisible()
+  await expect(page.getByTestId('session-ended')).toContainText('ce que vous avez saisi est conservé')
+  await expect(page).toHaveURL(/\/assets\/a1\/edit$/)
+  await expect(page.locator('#main_rooms')).toHaveValue('4')
+  // Signed in again elsewhere: the same save goes through.
+  await page.request.post('/__mock/state', { data: { authenticated: true } })
+  await page.getByTestId('session-ended').getByRole('button', { name: 'Annuler' }).click()
+  await page.getByTestId('save').click()
+  await expect(page.getByTestId('asset-title')).toBeVisible()
+})

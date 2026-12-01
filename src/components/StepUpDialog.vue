@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import Dialog from '@/components/Dialog'
 import Button from 'primevue/button'
-import { login } from '@/api/client'
+import { login, loginURL } from '@/api/client'
 import { useSession } from '@/stores/session'
 import { t } from '@/i18n'
 
 const s = useSession()
+// Signing in again in another tab keeps this page, and what was typed in it.
+function relogin(): void {
+  window.open(loginURL({ returnTo: '/' }), '_blank', 'noopener')
+  s.sessionEnded = false
+}
 </script>
 
 <template>
@@ -14,6 +19,13 @@ const s = useSession()
     <div class="flex justify-end gap-2">
       <Button :label="t('stepUp.cancel')" severity="secondary" text @click="s.stepUpPending = false" />
       <Button :label="t('stepUp.confirm')" icon="pi pi-shield" autofocus @click="login({ stepUp: true })" />
+    </div>
+  </Dialog>
+  <Dialog v-model:visible="s.sessionEnded" modal :header="t('sessionEnded.title')" class="w-[28rem]" data-test="session-ended">
+    <p class="mb-6 text-sm leading-6">{{ t('sessionEnded.body') }}</p>
+    <div class="flex justify-end gap-2">
+      <Button :label="t('stepUp.cancel')" severity="secondary" text @click="s.sessionEnded = false" />
+      <Button :label="t('sessionEnded.relogin')" icon="pi pi-sign-in" autofocus data-test="relogin" @click="relogin" />
     </div>
   </Dialog>
   <Dialog v-model:visible="s.mfaRequired" modal :header="t('mfa.title')" class="w-[28rem]" data-test="mfa-required">
