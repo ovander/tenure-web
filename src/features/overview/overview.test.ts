@@ -33,6 +33,9 @@ describe('words', () => {
     expect(blockerKey('lease/deposit-above-cap')).toBe('blocker.lease/deposit-above-cap')
     expect(dictionariesForTest.fr['blocker.lease/deposit-above-cap']).toContain('dépôt de garantie')
     expect(blockerKey('lease/something-new')).toBe('blocker.unknown')
+    // A cover that does not say who covers it (tenure-api #349).
+    expect(blockerKey('guarantee/cover-incomplete')).toBe('blocker.guarantee/cover-incomplete')
+    for (const d of [dictionariesForTest.fr, dictionariesForTest.en]) expect(d['blocker.guarantee/cover-incomplete']).toBeTruthy()
     expect(severityKey('blocking')).toBe('overview.severity.blocking')
     expect(severityKey(undefined)).toBe('overview.severity.to_act')
   })

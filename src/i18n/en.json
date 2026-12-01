@@ -2036,6 +2036,7 @@
   "blocker.guarantee/visale-with-surety": "A Visale guarantee replaces a surety: they cannot be combined.",
   "blocker.guarantee/guarantor-incomplete": "The guarantor needs a name and an address.",
   "blocker.guarantee/no-document-for-kind": "No document is generated for this guarantee in its state.",
+  "blocker.guarantee/cover-incomplete": "A rent insurance needs its insurer and policy number, a Visale guarantee its visa number.",
   "blocker.guarantee/document-invalid": "The attached document does not exist or does not concern this lease.",
   "blocker.inventory/already-recorded": "This inventory is already recorded.",
   "blocker.inventory/document-invalid": "The inventory must be an uploaded document of class inventory for this lease.",

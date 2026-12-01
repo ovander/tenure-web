@@ -40,7 +40,7 @@ export function shiftPeriod(p: string, n: number): string {
 // are tenure's own titles, under blocker.<type>. An unknown type reads as a
 // generic blocker rather than as its code.
 const BLOCKERS = new Set([
-  'guarantee/document-invalid', 'guarantee/guarantor-incomplete', 'guarantee/no-document-for-kind', 'guarantee/surety-expired',
+  'guarantee/cover-incomplete', 'guarantee/document-invalid', 'guarantee/guarantor-incomplete', 'guarantee/no-document-for-kind', 'guarantee/surety-expired',
   'guarantee/surety-with-insurance', 'guarantee/visale-with-surety', 'inventory/completion-pending', 'inventory/exit-without-entry',
   'lease/box-deposit-high', 'lease/clause-not-vetted', 'lease/contract-missing', 'lease/contract-not-signed', 'lease/deposit-above-cap',
   'lease/deposit-not-allowed', 'lease/diagnostic-expired', 'lease/diagnostic-missing', 'lease/dpe-class-forbidden', 'lease/dpe-class-missing',

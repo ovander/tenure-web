@@ -2036,6 +2036,7 @@
   "blocker.guarantee/visale-with-surety": "La garantie Visale remplace la caution : elles ne se cumulent pas.",
   "blocker.guarantee/guarantor-incomplete": "Le garant doit avoir un nom et une adresse.",
   "blocker.guarantee/no-document-for-kind": "Aucun document n’est généré pour cette garantie dans son état.",
+  "blocker.guarantee/cover-incomplete": "Une assurance loyers impayés doit indiquer son assureur et son numéro de contrat, une garantie Visale son numéro de visa.",
   "blocker.guarantee/document-invalid": "Le document joint n’existe pas ou ne concerne pas ce bail.",
   "blocker.inventory/already-recorded": "Cet état des lieux est déjà enregistré.",
   "blocker.inventory/document-invalid": "L’état des lieux doit être un document déposé, de classe inventory, de ce bail.",
