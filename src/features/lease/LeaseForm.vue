@@ -66,7 +66,7 @@ const { errors, summary, busy, submit } = useProblemForm(reload)
 // changes the field; the legal ones come from the API's parameters as of the
 // start date, never from code.
 const suggest = new Suggestions<LeaseInput>()
-const legal = reactive<{ terms?: LeaseTerms; mobility?: Range; caps: Record<string, number | undefined>; asOf?: string }>({ caps: {} })
+const legal = reactive<{ terms?: LeaseTerms; mobility?: Range; caps: Record<string, number | undefined>; vacancyMonths?: number; asOf?: string }>({ caps: {} })
 // Only the parameters of the latest start date are kept: those of a date the
 // owner already changed are dropped when they answer late. It resolves false
 // only for such a dropped answer, so the defaults are not proposed from it.
@@ -77,21 +77,22 @@ async function loadLegal(asOf: string | undefined): Promise<boolean> {
     // and the parameters of that date: the defaults it proposed are
     // withdrawn, the revision month included.
     latestLegal.next()
-    Object.assign(legal, { asOf: undefined, terms: undefined, mobility: undefined, caps: {} })
+    Object.assign(legal, { asOf: undefined, terms: undefined, mobility: undefined, caps: {}, vacancyMonths: undefined })
     return true
   }
   if (legal.asOf === asOf) return true
   legal.asOf = asOf
   const token = latestLegal.next()
-  const [terms, mobility, unf, fur, mob] = await Promise.all([
+  const [terms, mobility, unf, fur, mob, prev] = await Promise.all([
     param<LeaseTerms>('lease_term_months', asOf),
     param<Range>('mobility_term_months', asOf),
     param<number>('deposit_max_months.unfurnished', asOf),
     param<number>('deposit_max_months.furnished', asOf),
     param<number>('deposit_max_months.mobility', asOf),
+    param<{ vacancy_months?: number }>('rent_control.previous_rent', asOf),
   ])
   if (!latestLegal.isLatest(token)) return false
-  Object.assign(legal, { terms, mobility, caps: { unfurnished: unf, furnished: fur, mobility: mob } })
+  Object.assign(legal, { terms, mobility, caps: { unfurnished: unf, furnished: fur, mobility: mob }, vacancyMonths: prev?.vacancy_months })
   return true
 }
 function proposeLegal(): void {
@@ -160,6 +161,12 @@ const clauses = computed({
   set: (codes: string[]) => (form.clauses = codes.map((code) => ({ code })) as unknown as LeaseInput["clauses"]),
 })
 const showRevision = computed(() => form.kind !== 'box' || revisionClause.value)
+// In a zone tendue, a dwelling's previous rent caps the new one: when the
+// previous lease is not in Tenure, the owner gives that rent or says the
+// dwelling had no tenant over the decree's vacancy, read from the
+// parameters (#151). Not for a box let alone, a civil-code lease.
+const askPrevious = computed(() => tense.value && form.kind !== 'box')
+const noRecentLabel = computed(() => (legal.vacancyMonths ? t('lease.noRecentTenant', { n: legal.vacancyMonths }) : t('lease.noRecentTenantUnknown')))
 const exemption = computed({ get: () => form.rent_exemption ?? '', set: (v: string) => (form.rent_exemption = (v || undefined) as LeaseInput['rent_exemption']) })
 watch(() => form.kind, (k) => {
   if (k !== 'mobility') form.mobility_reason = undefined
@@ -172,11 +179,17 @@ function tenantCreated(x: Tenant): void {
 
 async function save(): Promise<void> {
   const local: Record<string, string> = {}
-  for (const [k, v] of Object.entries(bad)) if (v) local[k] = t('common.invalidNumber')
+  // A field hidden is not sent: what was typed in it no longer counts (Graphify, #152).
+  const hidden = new Set<string>()
+  if (!askPrevious.value || form.no_recent_tenant) hidden.add('previous_rent_cents')
+  if (!showRevision.value) hidden.add('irl_ref_value')
+  for (const [k, v] of Object.entries(bad)) if (v && !hidden.has(k)) local[k] = t('common.invalidNumber')
   const body: LeaseInput = { ...form }
   if ((form.asset_ids ?? []).length > 1) body.rent_breakdown = (form.asset_ids ?? []).map((a) => ({ asset_id: a, rent_cents: breakdown[a] ?? 0 }))
   else body.rent_breakdown = undefined
   if (!tense.value) body.rent_exemption = undefined
+  if (!askPrevious.value || form.no_recent_tenant) body.previous_rent_cents = undefined
+  if (!askPrevious.value) body.no_recent_tenant = false
   if (!showRevision.value) {
     body.irl_ref_quarter = ''
     body.irl_ref_value = undefined
@@ -256,6 +269,16 @@ async function save(): Promise<void> {
         </FormField>
         <FormField id="revision_month" :help="t('help.lease.revisionMonth')" :label="t('lease.revisionMonth')" :error="errors.revision_month">
           <Select v-model="form.revision_month" input-id="revision_month" :options="months" option-label="label" option-value="value" />
+        </FormField>
+      </div>
+      <div v-if="askPrevious" class="grid gap-5 md:grid-cols-2" data-test="previous-rent">
+        <div class="flex items-center gap-2 md:col-span-2">
+          <Checkbox v-model="form.no_recent_tenant" input-id="no_recent_tenant" binary data-test="no-recent-tenant" />
+          <label for="no_recent_tenant" class="text-sm">{{ noRecentLabel }}</label>
+          <HelpTip id="no_recent_tenant_help" :text="t('help.lease.noRecentTenant')" />
+        </div>
+        <FormField v-if="!form.no_recent_tenant" id="previous_rent" :help="t('help.lease.previousRent')" :label="t('lease.previousRent')" :error="errors.previous_rent_cents">
+          <DecimalInput id="previous_rent" v-model="form.previous_rent_cents" suffix="€" :invalid="!!errors.previous_rent_cents" @invalid-input="(b) => (bad.previous_rent_cents = b)" />
         </FormField>
       </div>
       <FormField v-if="tense" id="exemption" :help="t('help.lease.exemption')" :label="t('lease.exemption')" :error="errors.rent_exemption">

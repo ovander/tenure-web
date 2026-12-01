@@ -48,6 +48,12 @@ describe('lease store', () => {
     expect(input.rent_cents).toBe(80000)
   })
 
+  it('keeps the previous rent and the long vacancy of a draft (#151)', () => {
+    const base = { id: 'l1', state: 'draft' as const, version: 1, kind: 'unfurnished' as const, asset_ids: ['a1'], tenants: [], start_on: '2026-12-01', rent_cents: 70000 }
+    expect(toLeaseInput({ ...base, previous_rent_cents: 65000 }).previous_rent_cents).toBe(65000)
+    expect(toLeaseInput({ ...base, no_recent_tenant: true }).no_recent_tenant).toBe(true)
+  })
+
   it('sends transitions, guarantee edits with their version, and uploads linked to the lease', async () => {
     const s = useLeases()
     await s.transition('l1', 'notice', '2029-11-30')
