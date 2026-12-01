@@ -95,7 +95,14 @@ test('flow 1: from a draft to an active lease, then to its close', async ({ page
   await page.reload()
   await expect(page.getByTestId('blockers-generation')).toHaveCount(0)
   await page.getByTestId('generate').click()
+  // Nothing goes to the tenant: the dialog says so (#147).
+  await expect(page.getByTestId('confirm-dialog')).toContainText('Rien n’est envoyé au locataire')
   await confirm(page)
+  // A contract exists for this version: generating again says it (#147).
+  await expect(page.getByTestId('generate')).toContainText('Régénérer le contrat')
+  await page.getByTestId('generate').click()
+  await expect(page.getByTestId('confirm-dialog')).toContainText('Un contrat existe déjà pour cette version du bail')
+  await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Annuler' }).click()
 
   // The contract is listed; the signed copy is uploaded against it.
   await page.getByTestId('tab-contract').click()

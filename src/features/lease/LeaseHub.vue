@@ -120,8 +120,15 @@ async function noticed(r: NoticeResult): Promise<void> {
   await load()
 }
 const confirmVisible = computed({ get: () => confirming.value !== null, set: (v: boolean) => (confirming.value = v ? confirming.value : null) })
-const confirmLabel = computed(() => (confirming.value === 'generate' ? t('action.generate') : confirming.value ? t(`action.${confirming.value}` as Key) : ''))
-const confirmBody = computed(() => (confirming.value ? t(`confirm.${confirming.value}` as Key) : ''))
+// A draft whose version already has its contract: generating again makes a
+// new one, and the button and the dialog say so (#147).
+const contractCurrent = computed(() => lease.value?.state === 'draft' && !(blockers.value.activation ?? []).some((b) => b.type === 'lease/contract-missing'))
+const generateLabel = computed(() => (contractCurrent.value ? t('action.regenerate') : t('action.generate')))
+const confirmLabel = computed(() => (confirming.value === 'generate' ? generateLabel.value : confirming.value ? t(`action.${confirming.value}` as Key) : ''))
+const confirmBody = computed(() => {
+  if (confirming.value === 'generate' && contractCurrent.value) return t('confirm.regenerate')
+  return confirming.value ? t(`confirm.${confirming.value}` as Key) : ''
+})
 </script>
 
 <template>
@@ -151,7 +158,7 @@ const confirmBody = computed(() => (confirming.value ? t(`confirm.${confirming.v
             <Button :label="t('common.edit')" icon="pi pi-pencil" severity="secondary" data-test="edit-lease" />
           </RouterLink>
           <span v-if="lease.state === 'draft'" :title="named(blockers.generation?.[0])" data-test="generate-reason">
-            <Button :label="t('action.generate')" icon="pi pi-file" severity="secondary" :disabled="!!blockers.generation?.length" data-test="generate" @click="ask('generate')" />
+            <Button :label="generateLabel" icon="pi pi-file" severity="secondary" :disabled="!!blockers.generation?.length" data-test="generate" @click="ask('generate')" />
           </span>
           <span v-for="a in actions" :key="a" :title="blockedBy(a)" :data-test="`reason-${a}`">
             <Button :label="t(`action.${a}` as Key)" :disabled="!!blockedBy(a)" :data-test="`action-${a}`" @click="ask(a)" />
