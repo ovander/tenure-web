@@ -267,6 +267,8 @@ test('the rent shown at once, why a ratio is missing, the next missing category,
   await page.locator(`#doc-${pid}`).setInputFiles({ name: 'id.pdf', mimeType: 'application/pdf', buffer: pdf })
   await page.getByTestId(`c-send-${pid}`).click()
   await expect(applicant.getByTestId('c-doc')).toHaveCount(1)
+  // The link is signed as an attachment: the button says it downloads (#143).
+  await expect(applicant.getByTestId('c-doc').getByRole('button', { name: 'Télécharger', exact: true })).toBeVisible()
   await expect(page.locator(`[data-test="c-cat-${pid}"]`)).toContainText('Ressources (test)')
   // PrimeVue's own labels are French too: the toast's close button.
   await expect(page.locator('.p-toast').getByRole('button', { name: 'Fermer' }).first()).toBeAttached()

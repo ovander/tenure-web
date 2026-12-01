@@ -953,5 +953,8 @@ Readings taken here:
   is kept until its lease is activated (tenure-api #334), then its purge date.
 - **Erasure.** « Effacer le dossier » asks first, then the file shows only its trace, dated
   « effacé le … » from the API's `purged_at` (#141).
+- **Documents.** The API signs a document's link as an attachment (tenure-api RENT-BE-001 §3),
+  so the browser downloads it: its button reads « Télécharger », as the listing's « Télécharger
+  le PDF » (#143). Checked in Chrome and Safari on the test install (v0.40.1).
 - **Removals.** Removing a person or a document asks first, each with its own words: « Retirer
   la personne » (removed from the file with their documents) or « Supprimer la pièce » (#141).

@@ -97,6 +97,8 @@ test('a listing: its mentions named, filled, issued into its AN, exported', asyn
   await page.getByTestId('l-issue').click()
   await page.getByTestId('confirm').click()
   await expect(page.getByTestId('listing-number')).toContainText(/Annonce AN-.+ émise le/)
+  // The AN is signed as an attachment: the button says it downloads (#143).
+  await expect(page.getByTestId('listing-pdf')).toHaveText('Télécharger le PDF')
   const issue = (await requests(page)).filter((r) => r.path.endsWith('/issue')).at(-1)
   expect(issue?.body).toEqual({ dry_run: false })
   expect(issue?.ifMatch).toBe('W/"2"')
