@@ -182,6 +182,7 @@ async function save(): Promise<void> {
   // A field hidden is not sent: what was typed in it no longer counts (Graphify, #152).
   const hidden = new Set<string>()
   if (!askPrevious.value || form.no_recent_tenant) hidden.add('previous_rent_cents')
+  if (!showRevision.value) hidden.add('irl_ref_value')
   for (const [k, v] of Object.entries(bad)) if (v && !hidden.has(k)) local[k] = t('common.invalidNumber')
   const body: LeaseInput = { ...form }
   if ((form.asset_ids ?? []).length > 1) body.rent_breakdown = (form.asset_ids ?? []).map((a) => ({ asset_id: a, rent_cents: breakdown[a] ?? 0 }))

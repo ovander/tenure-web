@@ -443,3 +443,22 @@ test('an invalid previous rent hidden by a long vacancy does not block the save 
   await expect(page).toHaveURL(/\/leases\/(?!new)[^/?]+$/)
 })
 
+test('an invalid IRL value hidden by a box without clause does not block the save (Graphify, #152)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'b1', kind: 'box', address: '12 rue des Lilas, Lyon', lot: 'Box 3', version: 1, shares: [] }],
+    tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }],
+  })
+  await page.goto('/leases/new?asset_id=b1')
+  await page.getByTestId('revision-clause').click()
+  await page.locator('#irl_value').fill('1x4')
+  await page.locator('#irl_value').press('Tab')
+  await page.getByTestId('revision-clause').click()
+  await expect(page.locator('#irl_value')).toHaveCount(0)
+  await page.locator('.p-multiselect').nth(1).click()
+  await page.getByRole('option', { name: 'Nina Faure' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('#rent').fill('80')
+  await page.locator('#rent').press('Tab')
+  await page.getByTestId('save').click()
+  await expect(page).toHaveURL(/\/leases\/(?!new)[^/?]+$/)
+})
