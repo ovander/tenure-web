@@ -43,6 +43,9 @@ const form = reactive<LeaseInput>({
   rent_cents: undefined, provision_cents: 0, deposit_cents: undefined, irl_ref_quarter: '', irl_ref_value: undefined,
 })
 const breakdown = reactive<Record<string, number | null | undefined>>({})
+// A box lease may go without an IRL revision clause (#149): off for a new
+// one, on when the draft being edited has a reference quarter.
+const revisionClause = ref(false)
 
 async function reload(): Promise<void> {
   if (!id.value) return
@@ -54,6 +57,7 @@ async function reload(): Promise<void> {
     return
   }
   Object.assign(form, toLeaseInput(existing.value))
+  revisionClause.value = !!existing.value.irl_ref_quarter
   for (const r of existing.value.rent_breakdown ?? []) if (r.asset_id) breakdown[r.asset_id] = r.rent_cents
 }
 const { errors, summary, busy, submit } = useProblemForm(reload)
@@ -96,7 +100,7 @@ function proposeLegal(): void {
   suggest.propose(form, 'deposit_cents', depositFor(form.kind, form.rent_cents, legal.caps[form.kind ?? '']))
   suggest.propose(form, 'revision_month', monthOf(form.start_on))
 }
-const termHelp = computed(() => (termFor(form.kind, legal.terms, legal.mobility) === undefined && !id.value ? t('help.lease.termNone') : t('help.lease.term')))
+const termHelp = computed(() => form.kind === 'box' ? t('help.lease.termBox') : (termFor(form.kind, legal.terms, legal.mobility) === undefined && !id.value ? t('help.lease.termNone') : t('help.lease.term')))
 watch(() => form.start_on, async (d) => {
   if (await loadLegal(d ?? undefined)) proposeLegal()
 })
@@ -155,6 +159,7 @@ const clauses = computed({
   // The schema types clauses as free objects; tenure-api reads [{ code }].
   set: (codes: string[]) => (form.clauses = codes.map((code) => ({ code })) as unknown as LeaseInput["clauses"]),
 })
+const showRevision = computed(() => form.kind !== 'box' || revisionClause.value)
 const exemption = computed({ get: () => form.rent_exemption ?? '', set: (v: string) => (form.rent_exemption = (v || undefined) as LeaseInput['rent_exemption']) })
 watch(() => form.kind, (k) => {
   if (k !== 'mobility') form.mobility_reason = undefined
@@ -172,6 +177,11 @@ async function save(): Promise<void> {
   if ((form.asset_ids ?? []).length > 1) body.rent_breakdown = (form.asset_ids ?? []).map((a) => ({ asset_id: a, rent_cents: breakdown[a] ?? 0 }))
   else body.rent_breakdown = undefined
   if (!tense.value) body.rent_exemption = undefined
+  if (!showRevision.value) {
+    body.irl_ref_quarter = ''
+    body.irl_ref_value = undefined
+    body.revision_month = undefined
+  }
   let saved: Lease | undefined
   const ok = await submit(async () => {
     saved = existing.value?.id ? await leases.update(existing.value.id, body, existing.value.version ?? 0) : await leases.create(body)
@@ -232,7 +242,12 @@ async function save(): Promise<void> {
         </div>
         <small class="text-slate-500">{{ t('lease.breakdownHint') }}</small>
       </div>
-      <div class="grid gap-5 md:grid-cols-3">
+      <div v-if="form.kind === 'box'" class="flex items-center gap-2">
+        <Checkbox v-model="revisionClause" input-id="revision_clause" binary data-test="revision-clause" />
+        <label for="revision_clause" class="text-sm">{{ t('lease.revisionClause') }}</label>
+        <HelpTip id="revision_clause_help" :text="t('help.lease.revisionClause')" />
+      </div>
+      <div v-if="showRevision" class="grid gap-5 md:grid-cols-3">
         <FormField id="irl_quarter" :help="t('help.lease.irlQuarter')" :label="t('lease.irlQuarter')" :error="errors.irl_ref_quarter" :hint="t('lease.irlQuarterHint')">
           <InputText id="irl_quarter" v-model="form.irl_ref_quarter" placeholder="2025-Q2" :invalid="!!errors.irl_ref_quarter" />
         </FormField>
