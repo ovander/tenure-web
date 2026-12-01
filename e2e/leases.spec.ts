@@ -381,6 +381,7 @@ test('a box lease may have no term and no IRL revision clause (#149)', async ({ 
   await page.getByTestId('save').click()
   await expect(page).toHaveURL(/\/leases\/[^/]+$/)
   const post = (await requests(page)).filter((r) => r.method === 'POST' && r.path === '/leases').at(-1)
+  expect(post).toBeDefined()
   expect(post?.body?.term_months ?? 0).toBe(0)
   expect(post?.body?.irl_ref_quarter ?? '').toBe('')
   expect(post?.body?.irl_ref_value ?? 0).toBe(0)
@@ -422,3 +423,23 @@ test('a lease outside a zone tendue sends no previous rent (#151)', async ({ pag
   await expect(page.locator('#previous_rent')).toHaveCount(0)
   await expect(page.getByTestId('no-recent-tenant')).toHaveCount(0)
 })
+
+test('an invalid previous rent hidden by a long vacancy does not block the save (Graphify, #152)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '3 rue du Fort, Baillargues', surface_hundredths_m2: 4000, tense_zone: true, version: 1, shares: [{ owner_id: owner, bp: 10000 }] }],
+    tenants: [{ id: 't1', names: ['Nina Faure'], language: 'fr', version: 1 }],
+    extraParams: { 'rent_control.previous_rent': { vacancy_months: 17 } },
+  })
+  await page.goto('/leases/new?asset_id=a1')
+  await page.locator('#previous_rent').fill('6x0')
+  await page.locator('#previous_rent').press('Tab')
+  await page.getByTestId('no-recent-tenant').click()
+  await page.locator('.p-multiselect').nth(1).click()
+  await page.getByRole('option', { name: 'Nina Faure' }).click()
+  await page.keyboard.press('Escape')
+  await page.locator('#rent').fill('700')
+  await page.locator('#rent').press('Tab')
+  await page.getByTestId('save').click()
+  await expect(page).toHaveURL(/\/leases\/(?!new)[^/?]+$/)
+})
+

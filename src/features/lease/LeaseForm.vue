@@ -179,7 +179,10 @@ function tenantCreated(x: Tenant): void {
 
 async function save(): Promise<void> {
   const local: Record<string, string> = {}
-  for (const [k, v] of Object.entries(bad)) if (v) local[k] = t('common.invalidNumber')
+  // A field hidden is not sent: what was typed in it no longer counts (Graphify, #152).
+  const hidden = new Set<string>()
+  if (!askPrevious.value || form.no_recent_tenant) hidden.add('previous_rent_cents')
+  for (const [k, v] of Object.entries(bad)) if (v && !hidden.has(k)) local[k] = t('common.invalidNumber')
   const body: LeaseInput = { ...form }
   if ((form.asset_ids ?? []).length > 1) body.rent_breakdown = (form.asset_ids ?? []).map((a) => ({ asset_id: a, rent_cents: breakdown[a] ?? 0 }))
   else body.rent_breakdown = undefined
