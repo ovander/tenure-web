@@ -2405,6 +2405,8 @@ export interface paths {
                     entity_type?: string;
                     /** @description first day (YYYY-MM-DD) */
                     from?: string;
+                    /** @description a lease's whole trail: its events and those of its guarantees and documents */
+                    lease_id?: string;
                     /** @description page, from 1 */
                     page?: number;
                     /** @description page size, 1 to 100 */
@@ -2496,6 +2498,8 @@ export interface paths {
                     entity_type?: string;
                     /** @description first day (YYYY-MM-DD) */
                     from?: string;
+                    /** @description a lease's whole trail: its events and those of its guarantees and documents */
+                    lease_id?: string;
                     /** @description last day (YYYY-MM-DD) */
                     to?: string;
                 };
@@ -20255,6 +20259,19 @@ export interface components {
              * @enum {unknown}
              */
             mobility_reason?: "vocational_training" | "higher_education" | "apprenticeship" | "internship" | "civic_service" | "job_transfer" | "temporary_assignment";
+            /**
+             * @description NoRecentTenant declares that the dwelling had no tenant for longer than
+             *     the vacancy of rent_control.previous_rent, so no previous rent applies;
+             *     it excludes PreviousRentCents.
+             */
+            no_recent_tenant?: boolean;
+            /**
+             * @description PreviousRentCents is the previous tenant's last rent, which the owner
+             *     gives when the previous lease is not in Tenure: in a zone tendue it caps
+             *     the new rent (relocation rule, #364).
+             * @example 65000
+             */
+            previous_rent_cents?: number;
             provision_cents?: number;
             rent_breakdown?: components["schemas"]["lease.RentPart"][];
             rent_cents?: number;
@@ -20612,6 +20629,19 @@ export interface components {
              * @enum {unknown}
              */
             mobility_reason?: "vocational_training" | "higher_education" | "apprenticeship" | "internship" | "civic_service" | "job_transfer" | "temporary_assignment";
+            /**
+             * @description NoRecentTenant declares that the dwelling had no tenant for longer than
+             *     the vacancy of rent_control.previous_rent, so no previous rent applies;
+             *     it excludes PreviousRentCents.
+             */
+            no_recent_tenant?: boolean;
+            /**
+             * @description PreviousRentCents is the previous tenant's last rent, which the owner
+             *     gives when the previous lease is not in Tenure: in a zone tendue it caps
+             *     the new rent (relocation rule, #364).
+             * @example 65000
+             */
+            previous_rent_cents?: number;
             provision_cents?: number;
             rent_breakdown?: components["schemas"]["lease.RentPart"][];
             rent_cents?: number;
