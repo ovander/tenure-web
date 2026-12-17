@@ -245,19 +245,21 @@ test('the facts a listing shows: main rooms on the asset, the DPE\'s GES class a
   await page.getByRole('option', { name: 'E', exact: true }).click()
   await page.locator('#diag_cost_low').fill('900')
   await page.locator('#diag_cost_high').fill('1 240')
-  // A period of years is refused with a word, never cut to « 20212023 » (#147).
-  await page.locator('#diag_cost_year').fill('2021-2023')
+  // A reversed period is refused with a word, never cut to a number (#147).
+  await page.locator('#diag_cost_year').fill('2023-2021')
   await page.locator('#diag_cost_year').press('Tab')
-  await expect(page.locator('#diag_cost_year')).toHaveValue('2021-2023')
+  await expect(page.locator('#diag_cost_year')).toHaveValue('2023-2021')
   await page.getByTestId('save-diagnostic').click()
-  await expect(page.getByTestId('diagnostic-dialog')).toContainText('Une année sur quatre chiffres')
+  await expect(page.getByTestId('diagnostic-dialog')).toContainText('Une année (2023) ou une période (2021-2023)')
   expect((await requests(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics'))).toHaveLength(0)
-  await page.locator('#diag_cost_year').fill('2023')
+  // The prices of several years, as recent reports index them (#155).
+  await page.locator('#diag_cost_year').fill('2021-2023')
   await page.locator('#diag_cost_year').press('Tab')
   await page.getByTestId('save-diagnostic').click()
   await expect(page.getByTestId('diagnostics')).toContainText('15/03/2025')
   const diag = (await requests(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/diagnostics')).at(-1)
-  expect(diag?.body).toMatchObject({ kind: 'dpe', result: 'D', ges_class: 'E', energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023 })
+  expect(diag?.body).toMatchObject({ kind: 'dpe', result: 'D', ges_class: 'E', energy_cost_low_cents: 90000, energy_cost_high_cents: 124000,
+    energy_cost_year: 2023, energy_cost_year_from: 2021 })
 })
 
 test('a photo whose link expired asks for a new one, once (Graphify, #130)', async ({ page }) => {
