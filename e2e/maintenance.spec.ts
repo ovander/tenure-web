@@ -8,7 +8,9 @@ import { watchCSP } from './csp'
 // recorded, a longer interval refused.
 
 const owner = '00000000-0000-7000-8000-000000000001'
-const iso = (d: Date) => d.toISOString().slice(0, 10)
+// The day in Paris, as the app shows it (the browser runs in Europe/Paris):
+// a UTC date is the day before from midnight in Paris to midnight UTC.
+const iso = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d)
 const fr = (s: string) => s.split('-').reverse().join('/')
 async function mock(page: Page): Promise<void> {
   await page.request.post('/__mock/reset')
