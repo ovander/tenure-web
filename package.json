@@ -41,7 +41,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "5.0.5",
     "vue-eslint-parser": "10.4.1",
@@ -51,7 +51,10 @@
     "openapi-typescript": {
       "typescript": "$typescript"
     },
-    "minimatch@>=7 <11.0.7": "11.0.8",
-    "glob": "14.0.6"
+    "minimatch@>=7 <11.0.10": "11.0.10",
+    "glob": "14.0.6",
+    "terser": "5.51.4",
+    "semver@^6": "6.3.2",
+    "semver@^7": "7.8.6"
   }
 }
