@@ -51,6 +51,15 @@ const exported = ref<ListingExport | null>(null)
 
 const draft = computed(() => (listing.value?.state === 'draft' ? listing.value : null))
 const checks = computed(() => draft.value?.checks)
+// The DPE's estimate as the issued listing prints it, with the years of its
+// prices: one, or a period (« de 2021 à 2023 », tenure-api #372).
+const energyCost = computed(() => {
+  const m = checks.value?.mentions
+  if (m?.energy_cost_low_cents == null || m.energy_cost_high_cents == null || !m.energy_cost_year) return ''
+  const from = m.energy_cost_year_from
+  const years = from && from < m.energy_cost_year ? t('listing.energyYears', { from, to: m.energy_cost_year }) : String(m.energy_cost_year)
+  return t('listing.energyCost', { low: money(m.energy_cost_low_cents), high: money(m.energy_cost_high_cents), years })
+})
 const canWrite = computed(() => s.canWrite)
 const modes = computed(() => [
   { value: 'provision', label: t('listing.mode.provision') },
@@ -338,6 +347,7 @@ async function copy(): Promise<void> {
           <p>{{ t('listing.total', { amount: money(checks.mentions.total_cents ?? 0) }) }}</p>
           <p v-if="checks.mentions.deposit_cap_cents != null">{{ t('listing.depositCap', { amount: money(checks.mentions.deposit_cap_cents) }) }}</p>
           <p v-if="checks.mentions.energy_class" data-test="mention-dpe">{{ t('listing.dpe', { energy: checks.mentions.energy_class, ges: checks.mentions.ges_class ?? '—' }) }}</p>
+          <p v-if="energyCost" data-test="mention-energy-cost">{{ energyCost }}</p>
           <p v-if="checks.mentions.excessive_wording" class="font-medium">{{ checks.mentions.excessive_wording }}</p>
           <p v-if="checks.mentions.reference_rent_max_cents != null">{{ t('listing.ceiling', { amount: money(checks.mentions.reference_rent_max_cents) }) }}</p>
           <p v-if="checks.mentions.relocation_limit_cents != null">{{ t('listing.relocation', { amount: money(checks.mentions.relocation_limit_cents) }) }}</p>

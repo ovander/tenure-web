@@ -2142,6 +2142,8 @@
   "listing.total": "Total charges comprises : {amount} par mois",
   "listing.depositCap": "Plafond du dépôt de garantie : {amount}",
   "listing.dpe": "DPE : classe énergie {energy}, classe GES {ges}",
+  "listing.energyCost": "Dépenses annuelles d’énergie estimées : entre {low} et {high} par an (prix moyens de l’énergie de {years})",
+  "listing.energyYears": "{from} à {to}",
   "listing.ceiling": "Loyer de référence majoré pour ce logement : {amount}",
   "listing.relocation": "Loyer du bail précédent révisé : {amount}",
   "listing.issueTitle": "Émettre l’annonce ?",

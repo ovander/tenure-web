@@ -2142,6 +2142,8 @@
   "listing.total": "Total including charges: {amount} a month",
   "listing.depositCap": "Deposit cap: {amount}",
   "listing.dpe": "DPE: energy class {energy}, GHG class {ges}",
+  "listing.energyCost": "Estimated annual energy costs: between {low} and {high} a year (average energy prices of {years})",
+  "listing.energyYears": "{from} to {to}",
   "listing.ceiling": "Increased reference rent for this dwelling: {amount}",
   "listing.relocation": "Previous lease's rent revised: {amount}",
   "listing.issueTitle": "Issue the listing?",
