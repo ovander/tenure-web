@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The hub's overview: details, ownership shares, diagnostics.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -31,6 +31,9 @@ const latestDPE = computed(() => diagnostics.value
   // Two DPEs of the same day: the one recorded last (Graphify, #164).
   .sort((x, y) => (y.done_on ?? '').localeCompare(x.done_on ?? '') || (y.created_at ?? '').localeCompare(x.created_at ?? ''))[0]?.result ?? '')
 
+// The hub keeps this view mounted from one asset to another: the new asset's
+// diagnostics load when its id changes, not only on mount (Graphify, #164).
+watch(() => props.asset.id, (id) => { if (id) void store.loadDiagnostics(id) })
 onMounted(async () => {
   if (props.asset.id) await store.loadDiagnostics(props.asset.id)
   if (props.asset.parent_asset_id && !parent.value) await store.get(props.asset.parent_asset_id).catch(() => undefined)
