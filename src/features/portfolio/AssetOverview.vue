@@ -28,7 +28,8 @@ const dwelling = computed(() => props.asset.kind !== 'box')
 // asset's own field only when no DPE is recorded (#163).
 const latestDPE = computed(() => diagnostics.value
   .filter((d) => d.kind === 'dpe' && d.done_on && d.result && !d.not_required_reason)
-  .sort((x, y) => (y.done_on ?? '').localeCompare(x.done_on ?? ''))[0]?.result ?? '')
+  // Two DPEs of the same day: the one recorded last (Graphify, #164).
+  .sort((x, y) => (y.done_on ?? '').localeCompare(x.done_on ?? '') || (y.created_at ?? '').localeCompare(x.created_at ?? ''))[0]?.result ?? '')
 
 onMounted(async () => {
   if (props.asset.id) await store.loadDiagnostics(props.asset.id)

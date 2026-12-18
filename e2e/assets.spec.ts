@@ -199,3 +199,16 @@ test('the asset sheet shows the class of its latest DPE (#163)', async ({ page }
   await page.goto('/assets/a1/overview')
   await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
 })
+
+test('two DPEs of the same day: the one recorded last shows (Graphify, #164)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', surface_hundredths_m2: 4550, version: 1, shares: [] }],
+    diagnostics: [
+      { id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'F', created_at: '2025-03-16T10:00:00Z', version: 1 },
+      { id: 'd2', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', created_at: '2025-03-20T10:00:00Z', version: 1 },
+    ],
+  })
+  await page.goto('/assets/a1/overview')
+  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+})
+
