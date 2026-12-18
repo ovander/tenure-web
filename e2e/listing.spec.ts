@@ -405,3 +405,33 @@ test('a DPE priced on a single year sends no first year (Graphify, #158)', async
   expect(diag?.body).toMatchObject({ kind: 'dpe', energy_cost_year: 2023 })
   expect(diag?.body).not.toHaveProperty('energy_cost_year_from')
 })
+
+test('a DPE period narrowed to one year, then erased, keeps no first year (Graphify, #158)', async ({ page }) => {
+  await mock(page, { diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', ges_class: 'E',
+    energy_cost_low_cents: 90000, energy_cost_high_cents: 124000, energy_cost_year: 2023, energy_cost_year_from: 2021, version: 1 }] })
+  const stored = async () => ((await (await page.request.get('/api/v1/assets/a1/diagnostics')).json()) as Record<string, unknown>[])[0]
+  await page.goto('/assets/a1/overview')
+  await page.getByTestId('edit-diagnostic').click()
+  await expect(page.locator('#diag_cost_year')).toHaveValue('2021-2023')
+  // Narrowed to one year: the estimate is restated without a first year.
+  await page.locator('#diag_cost_year').fill('2023')
+  await page.locator('#diag_cost_year').press('Tab')
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  expect(await stored()).not.toHaveProperty('energy_cost_year_from')
+  // Back to a period, then the estimate erased as a whole: no first year left.
+  await page.getByTestId('edit-diagnostic').click()
+  await page.locator('#diag_cost_year').fill('2021-2023')
+  await page.locator('#diag_cost_year').press('Tab')
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  expect(await stored()).toMatchObject({ energy_cost_year_from: 2021 })
+  await page.getByTestId('edit-diagnostic').click()
+  for (const f of ['#diag_cost_low', '#diag_cost_high', '#diag_cost_year']) {
+    await page.locator(f).fill('')
+    await page.locator(f).press('Tab')
+  }
+  await page.getByTestId('save-diagnostic').click()
+  await expect(page.getByTestId('diagnostic-dialog')).toBeHidden()
+  expect(await stored()).not.toHaveProperty('energy_cost_year_from')
+})

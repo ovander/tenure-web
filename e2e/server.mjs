@@ -232,11 +232,14 @@ function assets(req, res, path, entry) {
     if (!d) return json(res, 404, { status: 404 })
     if (entry.ifMatch !== `W/"${d.version}"`) return json(res, 412, { type: 'http/stale', status: 412, title: 'Version périmée.' })
     // As tenure-api: a figure not restated is kept, a figure cleared is
-    // erased (tenure-api #317); the flags are not stored.
+    // erased (tenure-api #317); the flags are not stored. The estimate, its
+    // first price year included, is restated or cleared as a whole
+    // (tenure-api #372).
     const { clear_ges_class: clearGES, clear_energy_cost: clearCost, ...rest } = b
+    const estimate = ['energy_cost_low_cents', 'energy_cost_high_cents', 'energy_cost_year', 'energy_cost_year_from']
+    if (clearCost || estimate.some((k) => k in rest)) for (const k of estimate) delete d[k]
     Object.assign(d, rest, { version: d.version + 1 })
     if (clearGES) delete d.ges_class
-    if (clearCost) for (const k of ['energy_cost_low_cents', 'energy_cost_high_cents', 'energy_cost_year']) delete d[k]
     return json(res, 200, d)
   }
   if (!m[1]) {
