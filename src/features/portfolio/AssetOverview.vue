@@ -24,6 +24,11 @@ const nextRefresh = ref(0)
 const diagnostics = computed(() => store.diagnostics[props.asset.id ?? ''] ?? [])
 const parent = computed(() => (props.asset.parent_asset_id ? store.byId[props.asset.parent_asset_id] : undefined))
 const dwelling = computed(() => props.asset.kind !== 'box')
+// The class of the latest DPE carried out, as the lease checks read it; the
+// asset's own field only when no DPE is recorded (#163).
+const latestDPE = computed(() => diagnostics.value
+  .filter((d) => d.kind === 'dpe' && d.done_on && d.result && !d.not_required_reason)
+  .sort((x, y) => (y.done_on ?? '').localeCompare(x.done_on ?? ''))[0]?.result ?? '')
 
 onMounted(async () => {
   if (props.asset.id) await store.loadDiagnostics(props.asset.id)
@@ -41,7 +46,7 @@ const details = computed(() => {
   if (dwelling.value) {
     rows.push(['assets.surface', surface(a.surface_hundredths_m2)])
     rows.push(['assets.furnished', a.furnished ? t('common.yes') : t('common.no')])
-    rows.push(['assets.dpe', a.dpe_class || t('common.none')])
+    rows.push(['assets.dpe', latestDPE.value || a.dpe_class || t('common.none')])
     rows.push(['hub.tenseZone', a.tense_zone || a.controlled_zone ? t('common.yes') : t('common.no')])
     rows.push(['hub.controlledZone', a.controlled_zone ? `${a.rent_control_zone} · ${a.rent_control_category}` : t('common.no')])
   }
