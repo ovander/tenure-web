@@ -118,8 +118,10 @@ async function save(): Promise<void> {
   // tenure-api keeps a DPE's GES class and estimate that an update of the
   // same report does not restate (Q-144): a figure emptied here is erased
   // explicitly (tenure-api #317). The estimate's three figures go together:
-  // erased all three, or kept. A new date is another report, which starts
-  // without them.
+  // erased all three, or kept. Its first price year is restated with them:
+  // the estimate sent without it is a single year, and tenure-api then drops
+  // the stored first year (tenure-api #372). A new date is another report,
+  // which starts without them.
   let clearGES = false
   let clearCost = false
   if (kind === 'dpe' && d && !notRequired.value && form.done_on === d.done_on) {
