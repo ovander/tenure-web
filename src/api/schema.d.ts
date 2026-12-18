@@ -20761,6 +20761,7 @@ export interface components {
             energy_cost_high_cents?: number;
             energy_cost_low_cents?: number;
             energy_cost_year?: number;
+            energy_cost_year_from?: number;
             excessive_wording?: string;
             ges_class?: string;
             main_rooms?: number;
@@ -21495,6 +21496,13 @@ export interface components {
             /** @example 2023 */
             energy_cost_year?: number;
             /**
+             * @description EnergyCostYearFrom is the first year of the prices when the estimate
+             *     rests on several (« 2021, 2022 et 2023 »), EnergyCostYear then being
+             *     the last; absent for a single year (#371).
+             * @example 2021
+             */
+            energy_cost_year_from?: number;
+            /**
              * @description GESClass is a DPE's greenhouse-gas class (A to G), which a listing
              *     shows (Q-144).
              * @example C
@@ -21540,6 +21548,13 @@ export interface components {
             /** @example 2023 */
             energy_cost_year?: number;
             /**
+             * @description EnergyCostYearFrom is the first year of the prices when the estimate
+             *     rests on several (« 2021, 2022 et 2023 »), EnergyCostYear then being
+             *     the last; absent for a single year (#371).
+             * @example 2021
+             */
+            energy_cost_year_from?: number;
+            /**
              * @description GESClass is a DPE's greenhouse-gas class (A to G), which a listing
              *     shows (Q-144).
              * @example C
@@ -21577,6 +21592,13 @@ export interface components {
             energy_cost_low_cents?: number;
             /** @example 2023 */
             energy_cost_year?: number;
+            /**
+             * @description EnergyCostYearFrom is the first year of the prices when the estimate
+             *     rests on several (« 2021, 2022 et 2023 »), EnergyCostYear then being
+             *     the last; absent for a single year (#371).
+             * @example 2021
+             */
+            energy_cost_year_from?: number;
             /**
              * Format: date
              * @description ExpiresOn is the last day the diagnostic is valid, when it expires:
@@ -21960,7 +21982,7 @@ export interface components {
              *     unstamped build; empty when neither is known (go run).
              */
             commit?: string;
-            /** @example go1.27.4 */
+            /** @example go1.27.5 */
             go_version?: string;
             /**
              * @description Modified says an unstamped build was made from a tree with local

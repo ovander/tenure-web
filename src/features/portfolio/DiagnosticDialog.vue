@@ -39,6 +39,7 @@ const form = reactive<Omit<DiagnosticInput, 'kind'> & { kind?: DiagnosticInput['
   energy_cost_low_cents: d?.energy_cost_low_cents ?? undefined,
   energy_cost_high_cents: d?.energy_cost_high_cents ?? undefined,
   energy_cost_year: d?.energy_cost_year ?? undefined,
+  energy_cost_year_from: d?.energy_cost_year_from ?? undefined,
   not_required_reason: d?.not_required_reason ?? '',
 })
 const notRequired = ref(!!d?.not_required_reason)
@@ -67,6 +68,7 @@ watch(() => form.done_on, (on) => {
     form.energy_cost_low_cents = d.energy_cost_low_cents ?? undefined
     form.energy_cost_high_cents = d.energy_cost_high_cents ?? undefined
     form.energy_cost_year = d.energy_cost_year ?? undefined
+    form.energy_cost_year_from = d.energy_cost_year_from ?? undefined
     return
   }
   figuresDropped = true
@@ -74,17 +76,28 @@ watch(() => form.done_on, (on) => {
   form.energy_cost_low_cents = undefined
   form.energy_cost_high_cents = undefined
   form.energy_cost_year = undefined
+  form.energy_cost_year_from = undefined
 })
-// The price year is typed as text: a period such as « 2021-2023 » is refused
-// with a word, never cut to « 20212023 » as a number field would (#147).
-const costYear = ref(form.energy_cost_year != null ? String(form.energy_cost_year) : '')
+// The price year is typed as text: « 2023 », or a period « 2021-2023 » as
+// recent reports index their prices (#155); anything else is refused with a
+// word, never cut to « 20212023 » as a number field would (#147).
+const priceYears = (text: string): { from?: number; year: number } | null => {
+  const m = /^(\d{4})(?:\s*[-–à]\s*(\d{4}))?$/.exec(text.trim())
+  if (!m) return null
+  const a = Number(m[1])
+  const b = m[2] ? Number(m[2]) : a
+  return a > b ? null : a < b ? { from: a, year: b } : { year: b }
+}
+const priceText = (from?: number, year?: number): string => (year == null ? '' : from != null && from < year ? `${from}-${year}` : String(year))
+const costYear = ref(priceText(form.energy_cost_year_from ?? undefined, form.energy_cost_year ?? undefined))
 watch(costYear, (v) => {
-  const y = v.trim()
-  form.energy_cost_year = /^\d{4}$/.test(y) ? Number(y) : undefined
+  const p = priceYears(v)
+  form.energy_cost_year = p?.year
+  form.energy_cost_year_from = p?.from
 })
-watch(() => form.energy_cost_year, (y) => {
-  if (y == null && /^\d{4}$/.test(costYear.value.trim())) costYear.value = ''
-  else if (y != null && costYear.value.trim() !== String(y)) costYear.value = String(y)
+watch(() => [form.energy_cost_year, form.energy_cost_year_from] as const, ([y, f]) => {
+  if (y == null && priceYears(costYear.value)) costYear.value = ''
+  else if (y != null && costYear.value !== priceText(f ?? undefined, y)) costYear.value = priceText(f ?? undefined, y)
 })
 watch(() => form.kind, (k) => {
   if (!k || !errors.value.kind) return
@@ -98,15 +111,17 @@ async function save(): Promise<void> {
     await submit(async () => undefined, { kind: t('diag.kindRequired') })
     return
   }
-  if (kind === 'dpe' && !notRequired.value && costYear.value.trim() !== '' && !/^\d{4}$/.test(costYear.value.trim())) {
+  if (kind === 'dpe' && !notRequired.value && costYear.value.trim() !== '' && !priceYears(costYear.value)) {
     await submit(async () => undefined, { energy_cost_year: t('diag.costYearFormat') })
     return
   }
   // tenure-api keeps a DPE's GES class and estimate that an update of the
   // same report does not restate (Q-144): a figure emptied here is erased
   // explicitly (tenure-api #317). The estimate's three figures go together:
-  // erased all three, or kept. A new date is another report, which starts
-  // without them.
+  // erased all three, or kept. Its first price year is restated with them:
+  // the estimate sent without it is a single year, and tenure-api then drops
+  // the stored first year (tenure-api #372). A new date is another report,
+  // which starts without them.
   let clearGES = false
   let clearCost = false
   if (kind === 'dpe' && d && !notRequired.value && form.done_on === d.done_on) {
@@ -129,7 +144,8 @@ async function save(): Promise<void> {
         kind, done_on: form.done_on, valid_until: form.valid_until || undefined, result: form.result || undefined,
         ...(kind === 'dpe'
           ? { ges_class: form.ges_class || undefined, energy_cost_low_cents: form.energy_cost_low_cents ?? undefined,
-              energy_cost_high_cents: form.energy_cost_high_cents ?? undefined, energy_cost_year: form.energy_cost_year ?? undefined }
+              energy_cost_high_cents: form.energy_cost_high_cents ?? undefined, energy_cost_year: form.energy_cost_year ?? undefined,
+              energy_cost_year_from: form.energy_cost_year_from ?? undefined }
           : {}),
         ...(clearGES ? { clear_ges_class: true } : {}),
         ...(clearCost ? { clear_energy_cost: true } : {}),
