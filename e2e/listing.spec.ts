@@ -118,7 +118,8 @@ test('a listing whose dwelling may not be let says so, with its warnings', async
     listingChecks: { ready: false, missing: [{ code: 'deposit', detail: 'Le dépôt de garantie dépasse son plafond de 700,00 €.' }],
       forbidden: { code: 'dpe_forbidden', detail: 'Un logement classé G ne peut plus être loué à cette date : la classe F au plus est exigée.' },
       warnings: [{ code: 'rent_above_relocation', detail: 'En zone tendue, le loyer ne peut dépasser celui du bail précédent révisé, soit 680,00 €.' }],
-      mentions: { total_cents: 75000, energy_class: 'G', ges_class: 'F', excessive_wording: 'Logement à consommation énergétique excessive', relocation_limit_cents: 68000 } },
+      mentions: { total_cents: 75000, energy_class: 'G', ges_class: 'F', energy_cost_low_cents: 90000, energy_cost_high_cents: 124000,
+        energy_cost_year: 2023, energy_cost_year_from: 2021, excessive_wording: 'Logement à consommation énergétique excessive', relocation_limit_cents: 68000 } },
   })
   await page.goto('/assets/a1/listing')
   await expect(page.getByTestId('check-forbidden')).toContainText('classé G')
@@ -126,6 +127,8 @@ test('a listing whose dwelling may not be let says so, with its warnings', async
   await expect(page.getByTestId('check-missing')).toHaveText(/plafond de 700,00\s€/)
   await expect(page.getByTestId('check-warning')).toContainText('680,00')
   await expect(page.getByTestId('mention-dpe')).toHaveText('DPE : classe énergie G, classe GES F')
+  // The estimate the listing prints, with its price years (#161).
+  await expect(page.getByTestId('mention-energy-cost')).toHaveText(/entre 900,00\s€ et 1\s240,00\s€ par an \(prix moyens de l’énergie de 2021 à 2023\)/)
   await expect(page.getByTestId('mentions')).toContainText('Logement à consommation énergétique excessive')
   await expect(page.getByTestId('l-issue')).toBeDisabled()
 })
