@@ -212,6 +212,19 @@ function checkAsset(b) {
   return errors
 }
 const invalid = (res, errors) => json(res, 422, { type: 'invariant/fields', status: 422, title: 'Données invalides.', errors })
+// As tenure-api #381: an asset's dpe_class is its DPE's class, and a class
+// sent with the asset is ignored.
+function withoutClass(o) {
+  const c = { ...o }
+  delete c.dpe_class
+  return c
+}
+
+function assetView(a) {
+  const d = state.diagnostics.find((x) => x.asset_id === a.id && x.kind === 'dpe' && !x.not_required_reason && x.result)
+  return d ? { ...withoutClass(a), dpe_class: d.result } : withoutClass(a)
+}
+
 function assets(req, res, path, entry) {
   const m = /^\/assets(?:\/([^/]+))?(\/diagnostics)?$/.exec(path) ?? /^\/diagnostics\/([^/]+)$/.exec(path)
   if (path.startsWith('/audit/events')) {
@@ -246,14 +259,14 @@ function assets(req, res, path, entry) {
     if (req.method === 'GET') {
       const q = new URL(req.url, 'http://x').searchParams
       const page = Number(q.get('page') ?? 1), size = Number(q.get('size') ?? 20)
-      return json(res, 200, { items: state.assets.slice((page - 1) * size, page * size), total: state.assets.length, page, size })
+      return json(res, 200, { items: state.assets.slice((page - 1) * size, page * size).map(assetView), total: state.assets.length, page, size })
     }
     const errors = checkAsset(b)
     if (errors.length) return invalid(res, errors)
-    const a = { ...b, tense_zone: !!(b.tense_zone || b.controlled_zone), id: uuid(), version: 1, shares: b.shares ?? [{ owner_id: state.owner.id, bp: 10000 }] }
+    const a = { ...withoutClass(b), tense_zone: !!(b.tense_zone || b.controlled_zone), id: uuid(), version: 1, shares: b.shares ?? [{ owner_id: state.owner.id, bp: 10000 }] }
     state.assets.push(a)
-    record('asset.create', 'asset', a.id, null, a)
-    return json(res, 201, a)
+    record('asset.create', 'asset', a.id, null, assetView(a))
+    return json(res, 201, assetView(a))
   }
   const a = state.assets.find((x) => x.id === m[1])
   if (!a) return json(res, 404, { type: 'http/not-found', status: 404, title: 'Introuvable.' })
@@ -264,16 +277,16 @@ function assets(req, res, path, entry) {
     state.diagnostics.push(d)
     return json(res, 201, d)
   }
-  if (req.method === 'GET') return json(res, 200, a, { ETag: `W/"${a.version}"` })
+  if (req.method === 'GET') return json(res, 200, assetView(a), { ETag: `W/"${a.version}"` })
   if (!entry.ifMatch) return json(res, 428, { type: 'http/precondition-required', status: 428 })
   if (entry.ifMatch !== `W/"${a.version}"`) return json(res, 412, { type: 'http/stale', status: 412, title: 'Version périmée.' })
   if (b.kind !== a.kind) return json(res, 409, { type: 'asset/kind-immutable', status: 409, title: 'Le type d’un bien ne peut pas être modifié.' })
   const errors = checkAsset(b)
   if (errors.length) return invalid(res, errors)
-  const before = { ...a }
-  Object.assign(a, b, { tense_zone: !!(b.tense_zone || b.controlled_zone), version: a.version + 1 })
-  record('asset.update', 'asset', a.id, before, { ...a })
-  return json(res, 200, a)
+  const before = assetView(a)
+  Object.assign(a, withoutClass(b), { tense_zone: !!(b.tense_zone || b.controlled_zone), version: a.version + 1 })
+  record('asset.update', 'asset', a.id, before, assetView(a))
+  return json(res, 200, assetView(a))
 }
 
 async function file(res, name) {

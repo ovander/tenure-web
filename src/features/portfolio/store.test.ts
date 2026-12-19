@@ -21,9 +21,10 @@ beforeEach(() => {
 describe('portfolio store', () => {
   it('builds the PUT body from the asset, shares kept as they are', () => {
     const shares = [{ owner_id: 'o1', bp: 6000 }, { owner_id: 'o2', bp: 4000 }]
-    const input = toInput({ id: 'a', kind: 'apartment', address: '1 rue A', shares, version: 3, dpe_class: '', parent_asset_id: '' })
+    const input = toInput({ id: 'a', kind: 'apartment', address: '1 rue A', shares, version: 3, dpe_class: 'C', parent_asset_id: '' })
     expect(input.shares).toBe(shares)
-    expect(input.dpe_class).toBeUndefined()
+    // The DPE class is the DPE's, read-only (tenure-api #381).
+    expect(input).not.toHaveProperty('dpe_class')
     expect(input.parent_asset_id).toBeUndefined()
     expect(input).not.toHaveProperty('id')
     expect(input).not.toHaveProperty('version')

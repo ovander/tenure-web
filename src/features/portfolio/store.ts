@@ -84,7 +84,6 @@ export function toInput(a: Asset): AssetInput {
     surface_hundredths_m2: a.surface_hundredths_m2 ?? undefined,
     main_rooms: a.main_rooms ?? undefined,
     furnished: a.furnished ?? false,
-    dpe_class: a.dpe_class || undefined,
     tense_zone: (a.tense_zone ?? false) || (a.controlled_zone ?? false),
     controlled_zone: a.controlled_zone ?? false,
     collective_building: a.collective_building ?? false,
