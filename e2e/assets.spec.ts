@@ -186,3 +186,42 @@ test('a diagnostic shows its effective expiry, tabs and job runs are in words', 
   await expect(page.getByTestId('run-job').first()).toHaveText('Appels de loyer du mois')
   expect(violations).toEqual([])
 })
+
+test('the asset sheet shows the class of its latest DPE (#163)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', surface_hundredths_m2: 4550, version: 1, shares: [] }],
+    diagnostics: [
+      { id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2022-01-10', result: 'F', version: 1 },
+      { id: 'd2', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', version: 1 },
+      { id: 'd3', asset_id: 'a1', kind: 'erp', done_on: '2025-06-01', result: 'Aucun risque', version: 1 },
+    ],
+  })
+  await page.goto('/assets/a1/overview')
+  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+})
+
+test('two DPEs of the same day: the one recorded last shows (Graphify, #164)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', surface_hundredths_m2: 4550, version: 1, shares: [] }],
+    diagnostics: [
+      { id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'F', created_at: '2025-03-16T10:00:00Z', version: 1 },
+      { id: 'd2', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', created_at: '2025-03-20T10:00:00Z', version: 1 },
+    ],
+  })
+  await page.goto('/assets/a1/overview')
+  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+})
+
+test('going from an asset to another loads the new one\'s DPE (Graphify, #164)', async ({ page }) => {
+  await mock(page, {
+    assets: [
+      { id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', surface_hundredths_m2: 4550, version: 1, shares: [] },
+      { id: 'b1', kind: 'box', address: '12 rue des Lilas, Lyon', lot: 'Box 3', parent_asset_id: 'a1', version: 1, shares: [] },
+    ],
+    diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'D', version: 1 }],
+  })
+  await page.goto('/assets/b1/overview')
+  await page.getByRole('link', { name: /12 rue des Lilas/ }).first().click()
+  await expect(page).toHaveURL(/\/assets\/a1/)
+  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+})
