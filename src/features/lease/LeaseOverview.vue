@@ -81,7 +81,7 @@ const monthly = computed(() => (l.value.rent_cents ?? 0) + (l.value.provision_ce
       <dl class="grid grid-cols-[12rem_1fr] gap-x-4 gap-y-2 text-sm" data-test="lease-terms">
         <dt class="text-slate-500">{{ t('lease.startOn') }}</dt><dd>{{ date(l.start_on) }}</dd>
         <template v-if="l.end_on"><dt class="text-slate-500">{{ t('lease.endOn') }}</dt><dd>{{ date(l.end_on) }}</dd></template>
-        <dt class="text-slate-500">{{ t('lease.term') }}</dt><dd>{{ l.term_months }}</dd>
+        <dt class="text-slate-500">{{ t('lease.term') }}</dt><dd>{{ l.term_months || t('lease.termIndefinite') }}</dd>
         <dt class="text-slate-500">{{ t('lease.rent') }}</dt><dd class="amount text-left">{{ money(l.rent_cents ?? 0) }}</dd>
         <dt class="text-slate-500">{{ t('lease.provision') }}</dt><dd class="amount text-left">{{ money(l.provision_cents ?? 0) }}</dd>
         <dt class="text-slate-500">{{ t('overview.monthly') }}</dt><dd class="amount text-left font-semibold">{{ money(monthly) }} · {{ t('overview.dueDay', { day: l.due_day ?? '' }) }}</dd>

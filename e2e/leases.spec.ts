@@ -218,6 +218,20 @@ test('a draft is edited with If-Match, and two assets need a rent per asset', as
   expect(put?.body?.rent_breakdown).toEqual([{ asset_id: 'a1', rent_cents: 72000 }, { asset_id: 'a2', rent_cents: 8000 }])
 })
 
+test('a lease of indefinite term reads « Indéterminée », a fixed one its months', async ({ page }) => {
+  await mock(page, {
+    tenants: [{ id: 't1', names: ['Nina Faure'], version: 1 }],
+    leases: [
+      { id: 'l1', kind: 'box', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 0, rent_cents: 8000, version: 1 },
+      { id: 'l2', kind: 'unfurnished', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 36, rent_cents: 80000, version: 1 },
+    ],
+  })
+  await page.goto('/leases/l1')
+  await expect(page.getByTestId('lease-terms')).toContainText('Indéterminée')
+  await page.goto('/leases/l2')
+  await expect(page.getByTestId('lease-terms')).toContainText('36')
+})
+
 test('an accountant reads a lease with no write control and no guarantor', async ({ page }) => {
   await mock(page, {
     role: 'accountant',
