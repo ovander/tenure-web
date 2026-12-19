@@ -158,6 +158,7 @@
   "lease.startOn": "Start date",
   "lease.endOn": "End date",
   "lease.term": "Term (months)",
+  "lease.termIndefinite": "Indefinite",
   "lease.rent": "Rent excluding charges (€)",
   "lease.provision": "Charges provision (€)",
   "lease.deposit": "Deposit (€)",

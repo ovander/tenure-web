@@ -158,6 +158,7 @@
   "lease.startOn": "Date de début",
   "lease.endOn": "Date de fin",
   "lease.term": "Durée (mois)",
+  "lease.termIndefinite": "Indéterminée",
   "lease.rent": "Loyer hors charges (€)",
   "lease.provision": "Provision sur charges (€)",
   "lease.deposit": "Dépôt de garantie (€)",

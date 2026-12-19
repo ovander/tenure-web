@@ -86,6 +86,15 @@ test('a first visit without a profile is invited to create one', async ({ page }
   expect(put?.ifMatch).toBeUndefined()
 })
 
+test('a page needing a portfolio leads a user without a profile to the invitation', async ({ page }) => {
+  await mock(page, { owner: null })
+  await page.goto('/assets')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByTestId('no-profile')).toBeVisible()
+  await page.goto('/settings/profile')
+  await expect(page.locator('#legal_name')).toBeVisible()
+})
+
 test('several scopes show the switcher', async ({ page }) => {
   await mock(page, { extraScopes: [{ owner_id: '00000000-0000-7000-8000-000000000002', legal_name: 'SCI Lumière', role: 'accountant' }] })
   await page.goto('/')
