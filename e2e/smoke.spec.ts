@@ -91,6 +91,9 @@ test('a page needing a portfolio leads a user without a profile to the invitatio
   await page.goto('/assets')
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByTestId('no-profile')).toBeVisible()
+  // A path that only starts like the settings is not one of them (Graphify, #175).
+  await page.goto('/settingsx')
+  await expect(page).toHaveURL(/\/$/)
   await page.goto('/settings/profile')
   await expect(page.locator('#legal_name')).toBeVisible()
 })

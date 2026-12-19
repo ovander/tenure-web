@@ -75,7 +75,7 @@ router.beforeEach(async (to) => {
   }
   // Without a profile only the home (its invitation) and the settings answer;
   // every other page needs a portfolio (tenure-api auth/no-scope).
-  if (!s.scopes.length && to.name !== 'home' && !to.path.startsWith('/settings')) return { name: 'home' }
+  if (!s.scopes.length && to.name !== 'home' && !to.matched.some((r) => r.path === '/settings')) return { name: 'home' }
   if (to.meta.ownerOnly && !s.canWrite) return { name: 'home' }
   if (to.meta.scopeKind && to.meta.scopeKind !== (s.isSCI ? 'sci' : 'person')) return { name: 'home' }
   return true
