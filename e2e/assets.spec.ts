@@ -197,7 +197,7 @@ test('the asset sheet shows the class of its latest DPE (#163)', async ({ page }
     ],
   })
   await page.goto('/assets/a1/overview')
-  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+  await expect(page.getByTestId('details').locator('dt:text-is("DPE") + dd')).toHaveText('D')
 })
 
 test('two DPEs of the same day: the one recorded last shows (Graphify, #164)', async ({ page }) => {
@@ -209,7 +209,7 @@ test('two DPEs of the same day: the one recorded last shows (Graphify, #164)', a
     ],
   })
   await page.goto('/assets/a1/overview')
-  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+  await expect(page.getByTestId('details').locator('dt:text-is("DPE") + dd')).toHaveText('D')
 })
 
 test('going from an asset to another loads the new one\'s DPE (Graphify, #164)', async ({ page }) => {
@@ -223,5 +223,19 @@ test('going from an asset to another loads the new one\'s DPE (Graphify, #164)',
   await page.goto('/assets/b1/overview')
   await page.getByRole('link', { name: /12 rue des Lilas/ }).first().click()
   await expect(page).toHaveURL(/\/assets\/a1/)
-  await expect(page.getByTestId('details')).toContainText(/DPE\s*D/)
+  await expect(page.getByTestId('details').locator('dt:text-is("DPE") + dd')).toHaveText('D')
+})
+
+test('the DPE class comes from the DPE alone: none on the form, the DPE\'s in the list and on the sheet (#165)', async ({ page }) => {
+  await mock(page, {
+    assets: [{ id: 'a1', kind: 'apartment', address: '12 rue des Lilas, Lyon', surface_hundredths_m2: 4550, dpe_class: 'E', version: 1, shares: [] }],
+    diagnostics: [{ id: 'd1', asset_id: 'a1', kind: 'dpe', done_on: '2025-03-15', result: 'C', not_required_reason: '', version: 1 }],
+  })
+  await page.goto('/assets')
+  await expect(page.getByRole('row', { name: /12 rue des Lilas/ }).getByRole('cell', { name: 'C', exact: true })).toBeVisible()
+  await page.goto('/assets/a1/overview')
+  await expect(page.getByTestId('details').locator('dt:text-is("DPE") + dd')).toHaveText('C')
+  await page.goto('/assets/a1/edit')
+  await expect(page.locator('#address')).toHaveValue('12 rue des Lilas, Lyon')
+  await expect(page.locator('#dpe')).toHaveCount(0)
 })

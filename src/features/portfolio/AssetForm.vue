@@ -46,7 +46,6 @@ onMounted(async () => {
 
 const kinds = computed(() => (['house', 'apartment', 'box'] as AssetKind[]).map((k) => ({ value: k, label: t(`kind.${k}` as Key) })))
 const isDwelling = computed(() => !!form.kind && dwellingKinds.includes(form.kind))
-const dpeClasses = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((c) => ({ value: c, label: c }))
 const parents = computed(() => [{ value: '', label: t('form.parentNone') }, ...dwellings.value.map((a) => ({ value: a.id ?? '', label: assetLabel(a) }))])
 // A rent-control area is always a tense area: the switch shows it locked on.
 const tense = computed({ get: () => !!form.tense_zone || !!form.controlled_zone, set: (v: boolean) => (form.tense_zone = v) })
@@ -58,7 +57,7 @@ async function save(): Promise<void> {
   if (badNumber.acquisition) local.acquisition_cents = t('common.invalidNumber')
   const body: AssetInput = { ...form }
   if (!isDwelling.value) {
-    Object.assign(body, { furnished: false, dpe_class: undefined, tense_zone: false, controlled_zone: false, rent_control_zone: '', rent_control_category: '' })
+    Object.assign(body, { furnished: false, tense_zone: false, controlled_zone: false, rent_control_zone: '', rent_control_category: '' })
   } else {
     body.parent_asset_id = undefined
     if (!body.controlled_zone) Object.assign(body, { rent_control_zone: '', rent_control_category: '' })
@@ -107,9 +106,6 @@ async function save(): Promise<void> {
             <label for="furnished" class="text-sm font-medium">{{ t('assets.furnished') }}</label>
             <HelpTip id="furnished" :text="t('help.asset.furnished')" />
           </div>
-          <FormField id="dpe" :help="t('help.asset.dpe')" :label="t('form.dpe')" :error="errors.dpe_class">
-            <Select v-model="form.dpe_class" input-id="dpe" :options="dpeClasses" option-label="label" option-value="value" show-clear class="w-40" />
-          </FormField>
         </div>
         <div class="flex items-center gap-3">
           <ToggleSwitch v-model="tense" input-id="tense_zone" :disabled="!!form.controlled_zone" />
