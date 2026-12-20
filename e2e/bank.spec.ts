@@ -99,6 +99,9 @@ test('auto matching, a suggestion taken, a split, a syndic debit, a line ignored
   await page.locator('#ign_note').fill('frais de tenue de compte')
   await page.getByTestId('ignore-save').click()
   await expect(page.getByTestId('bank-empty')).toBeVisible()
+  // The filters without a visible label still have a name (#180).
+  await expect(page.getByRole('combobox', { name: 'Statut des lignes' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Compte bancaire' })).toBeVisible()
   await page.getByTestId('bank-status').click()
   await page.getByRole('option', { name: 'Ignorées' }).click()
   await expect(page.getByTestId('bank-line')).toContainText('« frais de tenue de compte »')

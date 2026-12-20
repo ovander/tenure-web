@@ -50,9 +50,9 @@ async function save(): Promise<void> {
     <Message v-if="summary" severity="error" :closable="false" class="mb-3" data-test="form-error">{{ summary }}</Message>
     <p class="mb-3 text-sm text-slate-600">{{ t('bank.splitBody', { amount: money(line?.amount_cents ?? 0), label: line?.label ?? '' }) }}</p>
     <div v-for="(r, i) in rows" :key="i" class="mb-2 grid grid-cols-[1fr_9rem_8rem_auto] items-center gap-2" data-test="split-row">
-      <Select v-model="r.leaseId" :options="leaseOptions" option-label="label" option-value="value" :placeholder="t('bank.lease')" class="w-full" data-test="split-lease" />
+      <Select v-model="r.leaseId" :aria-label="t('bank.lease')" :options="leaseOptions" option-label="label" option-value="value" :placeholder="t('bank.lease')" class="w-full" data-test="split-lease" />
       <DecimalInput :id="`split_amount_${i}`" v-model="r.amountCents" suffix="€" data-test="split-amount" />
-      <Select v-model="r.method" :options="methodOptions" option-label="label" option-value="value" />
+      <Select v-model="r.method" :aria-label="t('payments.methodLabel')" :options="methodOptions" option-label="label" option-value="value" />
       <Button icon="pi pi-times" text severity="secondary" :aria-label="t('renewal.removeReference')" :disabled="rows.length === 1" @click="rows.splice(i, 1)" />
     </div>
     <Button :label="t('bank.addPart')" icon="pi pi-plus" text size="small" data-test="split-add" @click="rows.push({ leaseId: '', amountCents: null, method: 'transfer' })" />

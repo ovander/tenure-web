@@ -1451,6 +1451,8 @@
   "bank.rule.amount_date": "montant et date",
   "bank.split": "Répartir sur des baux",
   "bank.splitBody": "Répartissez {amount} (« {label} ») sur un ou plusieurs baux : un tiers qui paie, un virement qui couvre deux loyers.",
+  "bank.accountFilter": "Compte bancaire",
+  "bank.statusFilter": "Statut des lignes",
   "bank.lease": "Bail",
   "bank.addPart": "Ajouter un bail",
   "bank.splitTotal": "Réparti : {total} sur {amount}",

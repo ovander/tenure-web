@@ -69,7 +69,7 @@ function isActive(to: string): boolean {
       <header class="flex h-14 items-center justify-end gap-4 border-b border-slate-200 bg-white px-6">
         <label v-if="s.scopes.length > 1" class="flex items-center gap-2 text-sm text-slate-600">
           {{ t('top.scope') }}
-          <Select v-model="scope" :options="scopeOptions" option-label="label" option-value="value" class="w-72" data-test="scope" />
+          <Select v-model="scope" :aria-label="t('top.scope')" :options="scopeOptions" option-label="label" option-value="value" class="w-72" data-test="scope" />
         </label>
         <span class="text-sm text-slate-700" data-test="user">{{ s.displayName }}</span>
         <Button :label="t('top.logout')" icon="pi pi-sign-out" severity="secondary" text size="small" data-test="logout" @click="s.logout()" />

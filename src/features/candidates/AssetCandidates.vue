@@ -330,7 +330,7 @@ function stateKey(state: string | undefined): Key {
             </p>
             <div v-if="canWrite && isOpen(selected)" class="mt-3 flex flex-wrap items-center gap-2">
               <Select
-                v-model="uploadOf(p).category" :options="categories" option-label="label" option-value="value" :placeholder="t('candidate.category')"
+                v-model="uploadOf(p).category" :aria-label="t('candidate.category')" :options="categories" option-label="label" option-value="value" :placeholder="t('candidate.category')"
                 class="w-60" :data-test="`c-cat-${p.id}`"
               />
               <FilePicker :id="`doc-${p.id}`" v-model="uploadOf(p).file" />

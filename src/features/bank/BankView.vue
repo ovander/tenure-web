@@ -212,8 +212,8 @@ const amountClass = (c?: number) => ((c ?? 0) < 0 ? 'text-red-700' : 'text-emera
   <div class="space-y-4" data-test="bank-view">
     <div class="flex flex-wrap items-end gap-3">
       <h1 class="mr-auto text-xl font-semibold">{{ t('bank.title') }}</h1>
-      <Select v-if="(accs ?? []).length" v-model="account" :options="accountOptions" option-label="label" option-value="value" class="w-64" data-test="bank-account" />
-      <Select v-model="status" :options="statusOptions" option-label="label" option-value="value" class="w-48" data-test="bank-status" />
+      <Select v-if="(accs ?? []).length" v-model="account" :aria-label="t('bank.accountFilter')" :options="accountOptions" option-label="label" option-value="value" class="w-64" data-test="bank-account" />
+      <Select v-model="status" :aria-label="t('bank.statusFilter')" :options="statusOptions" option-label="label" option-value="value" class="w-48" data-test="bank-status" />
       <template v-if="s.canWrite">
         <Button :label="t('bank.addAccount')" icon="pi pi-plus" severity="secondary" size="small" data-test="bank-add-account" @click="adding = true; accLabel = ''; accLast4 = ''" />
         <Button v-if="account" :label="t('bank.import')" icon="pi pi-upload" size="small" data-test="bank-import" @click="importing = true" />

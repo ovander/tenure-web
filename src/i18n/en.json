@@ -1451,6 +1451,8 @@
   "bank.rule.amount_date": "amount and date",
   "bank.split": "Split across leases",
   "bank.splitBody": "Split {amount} (« {label} ») across one or more leases: a third party paying, a transfer covering two rents.",
+  "bank.accountFilter": "Bank account",
+  "bank.statusFilter": "Line status",
   "bank.lease": "Lease",
   "bank.addPart": "Add a lease",
   "bank.splitTotal": "Split: {total} of {amount}",
