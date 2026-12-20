@@ -24,6 +24,14 @@ app.use(PrimeVue, {
   csp: { nonce: cspNonce() },
   ripple: false,
   locale: primevueLocale.fr,
+  // A Select's combobox is a <span>, which <label for> does not name: point it
+  // at its FormField's label instead (#180). An explicit aria-label wins.
+  pt: {
+    select: {
+      label: ({ props }: { props: { inputId?: string; ariaLabel?: string; ariaLabelledby?: string } }) =>
+        props.inputId && !props.ariaLabel && !props.ariaLabelledby ? { 'aria-labelledby': `${props.inputId}-label` } : {},
+    },
+  },
 })
 app.use(ToastService)
 app.mount('#app')

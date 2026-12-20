@@ -39,12 +39,16 @@ test('S13 shows each document number and lists the restitution statements', asyn
   ] } })
   await page.goto('/documents')
   await expect(page.getByTestId('doc-class')).toHaveText(['État des lieux', 'État des lieux', 'Restitution du dépôt de garantie'])
+  // A screen reader names each filter by its label, before and after a choice (#180).
+  await expect(page.getByRole('combobox', { name: 'Bien', exact: true })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Type', exact: true })).toBeVisible()
   // A numbered document shows its number; an upload has none.
   await expect(page.getByTestId('doc-number')).toHaveText(['EE-00000001-2026-0001', 'RD-00000001-2026-0001'])
   await page.locator('#d_class').click()
   await page.getByRole('option', { name: 'Restitution du dépôt de garantie' }).click()
   await expect(page).toHaveURL(/class=restitution/)
   await expect(page.getByTestId('doc-number')).toHaveText(['RD-00000001-2026-0001'])
+  await expect(page.getByRole('combobox', { name: 'Type', exact: true })).toBeVisible()
 })
 
 test('S13: filter and search the archive, download, export a year after step-up, cancel and reissue a rent call', async ({ page }) => {

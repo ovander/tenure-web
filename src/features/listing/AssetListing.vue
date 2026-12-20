@@ -279,7 +279,7 @@ async function copy(): Promise<void> {
             <DecimalInput id="l_charges" v-model="form.charges_cents" suffix="€" :disabled="!canWrite" @update:model-value="edit" />
           </FormField>
           <FormField id="l_mode" :label="t('listing.mode')">
-            <Select id="l_mode" v-model="form.charges_mode" :options="modes" option-label="label" option-value="value" :disabled="!canWrite" data-test="l-mode" @update:model-value="edit" />
+            <Select v-model="form.charges_mode" input-id="l_mode" :options="modes" option-label="label" option-value="value" :disabled="!canWrite" data-test="l-mode" @update:model-value="edit" />
           </FormField>
           <FormField id="l_deposit" :label="t('listing.deposit')">
             <DecimalInput id="l_deposit" v-model="form.deposit_cents" suffix="€" :disabled="!canWrite" @update:model-value="edit" />
