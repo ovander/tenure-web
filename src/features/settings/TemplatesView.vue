@@ -11,16 +11,18 @@ import Skeleton from 'primevue/skeleton'
 import Tag from 'primevue/tag'
 import { t, type Key } from '@/i18n'
 import { dayOf } from '@/i18n/format'
+import { ApiError } from '@/api/client'
 import { current, listTemplates, rendered, shortHash, type Template } from './templates'
 
 const rows = ref<Template[] | null>(null)
-const failed = ref(false)
+const failed = ref('')
 
 onMounted(async () => {
   try {
     rows.value = await listTemplates()
-  } catch {
-    failed.value = true
+  } catch (e) {
+    // Without a profile tenure refuses the route (auth/no-scope): say why (#176).
+    failed.value = e instanceof ApiError ? (e.problem.detail || e.problem.title || t('error.title')) : t('error.network')
     rows.value = []
   }
 })
@@ -35,7 +37,7 @@ function label(x: Template): string {
 <template>
   <section class="space-y-4" data-test="templates">
     <p class="text-sm leading-6 text-slate-600">{{ t('templates.intro') }}</p>
-    <Message v-if="failed" severity="error" :closable="false">{{ t('error.network') }}</Message>
+    <Message v-if="failed" severity="error" :closable="false">{{ failed }}</Message>
     <div v-if="rows === null" class="space-y-2"><Skeleton v-for="i in 3" :key="i" height="4rem" /></div>
     <p v-else-if="!rows.length && !failed" class="text-sm text-slate-500" data-test="templates-none">{{ t('templates.none') }}</p>
     <article v-for="x in rows ?? []" :key="x.name" class="rounded-md border border-slate-200 bg-white p-4" data-test="template" :data-name="x.name">
