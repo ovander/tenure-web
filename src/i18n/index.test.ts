@@ -18,4 +18,10 @@ describe('i18n', () => {
     setLanguage('de')
     expect(t('nav.home')).toBe('Accueil')
   })
+  // Every template class tenure renders (tenure-api templates/) has its
+  // name, never the class shown in Settings › Templates (#178).
+  it.each(['amendment', 'cancellation', 'contract', 'deposit_receipt', 'inventory', 'inventory_completion', 'listing', 'notice', 'receipt',
+    'recovery', 'regularisation', 'renewal', 'rent_call', 'restitution', 'revision_notice', 'surety', 'tax_summary'])('names the template %s', (c) => {
+    for (const l of ['fr', 'en'] as const) expect((dictionariesForTest[l] as Record<string, string>)[`template.name.${c}`], `${l}.${c}`).toBeTruthy()
+  })
 })

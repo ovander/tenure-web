@@ -107,6 +107,10 @@ test('flow 1: from a draft to an active lease, then to its close', async ({ page
   // The contract is listed; the signed copy is uploaded against it.
   await page.getByTestId('tab-contract').click()
   await expect(page.getByTestId('document-card').first()).toContainText('CT-00000001-2026-0001')
+  // The native input is the French button's helper: out of the tab order and
+  // of the accessibility tree, so no « Choose File » is read aloud (#178).
+  await expect(page.getByTestId('file-signed')).toHaveAttribute('tabindex', '-1')
+  await expect(page.getByTestId('file-signed')).toHaveAttribute('aria-hidden', 'true')
   await page.getByTestId('file-signed').setInputFiles(pdf)
   await page.getByTestId('send-signed').click()
   await expect(page.getByText('contrat-signé.pdf')).toBeVisible()
@@ -222,14 +226,17 @@ test('a lease of indefinite term reads « Indéterminée », a fixed one its mon
   await mock(page, {
     tenants: [{ id: 't1', names: ['Nina Faure'], version: 1 }],
     leases: [
-      { id: 'l1', kind: 'box', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 0, rent_cents: 8000, version: 1 },
-      { id: 'l2', kind: 'unfurnished', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 36, rent_cents: 80000, version: 1 },
+      { id: 'l1', kind: 'box', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 0, rent_cents: 8000, due_day: 1, version: 1 },
+      { id: 'l2', kind: 'unfurnished', state: 'draft', asset_ids: ['a1'], tenants: [{ tenant_id: 't1' }], start_on: '2026-12-01', term_months: 36, rent_cents: 80000, due_day: 5, version: 1 },
     ],
   })
   await page.goto('/leases/l1')
   await expect(page.getByTestId('lease-terms')).toContainText('Indéterminée')
+  // The 1st reads as the contract writes it (#178).
+  await expect(page.getByText('le 1er du mois')).toBeVisible()
   await page.goto('/leases/l2')
   await expect(page.getByTestId('lease-terms')).toContainText('36')
+  await expect(page.getByText('le 5 du mois')).toBeVisible()
 })
 
 test('an accountant reads a lease with no write control and no guarantor', async ({ page }) => {
