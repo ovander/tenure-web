@@ -84,7 +84,7 @@ const monthly = computed(() => (l.value.rent_cents ?? 0) + (l.value.provision_ce
         <dt class="text-slate-500">{{ t('lease.term') }}</dt><dd>{{ l.term_months || t('lease.termIndefinite') }}</dd>
         <dt class="text-slate-500">{{ t('lease.rent') }}</dt><dd class="amount text-left">{{ money(l.rent_cents ?? 0) }}</dd>
         <dt class="text-slate-500">{{ t('lease.provision') }}</dt><dd class="amount text-left">{{ money(l.provision_cents ?? 0) }}</dd>
-        <dt class="text-slate-500">{{ t('overview.monthly') }}</dt><dd class="amount text-left font-semibold">{{ money(monthly) }} · {{ t('overview.dueDay', { day: l.due_day ?? '' }) }}</dd>
+        <dt class="text-slate-500">{{ t('overview.monthly') }}</dt><dd class="amount text-left font-semibold">{{ money(monthly) }} · {{ l.due_day === 1 ? t('overview.dueDayFirst') : t('overview.dueDay', { day: l.due_day ?? '' }) }}</dd>
         <dt class="text-slate-500">{{ t('lease.deposit') }}</dt><dd class="amount text-left">{{ money(l.deposit_cents ?? 0) }}</dd>
         <template v-if="l.irl_ref_quarter">
           <dt class="text-slate-500">{{ t('overview.irl') }}</dt>

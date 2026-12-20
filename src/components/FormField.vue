@@ -9,7 +9,7 @@ defineProps<{ id: string; label: string; error?: string; hint?: string; help?: s
 <template>
   <div class="flex flex-col gap-1">
     <span class="flex items-center gap-1">
-      <label :for="id" class="text-sm font-medium">{{ label }}</label>
+      <label :id="`${id}-label`" :for="id" class="text-sm font-medium">{{ label }}</label>
       <HelpTip v-if="help" :id="id" :text="help" />
     </span>
     <slot />
