@@ -84,6 +84,9 @@ test('a grid, a deduction from the quote, the RD statement with its holdback, th
   await page.getByTestId('retain-key').click()
   await page.locator('#ded_cost').fill('25')
   await page.locator('#ded_cost').blur()
+  // The file button carries its field's label: the native input is hidden
+  // from assistive technology (#178, Graphify).
+  await expect(page.getByRole('button', { name: 'Devis ou facture Choisir un fichier PDF' })).toBeVisible()
   await page.getByTestId('file-ded_doc').setInputFiles(pdf)
   await page.getByTestId('ded-save').click()
   await expect(page.getByTestId('deduction')).toHaveCount(2)

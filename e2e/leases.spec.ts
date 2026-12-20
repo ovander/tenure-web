@@ -146,6 +146,7 @@ test('flow 1: from a draft to an active lease, then to its close', async ({ page
   await page.getByRole('option', { name: 'Déposer le PDF signé' }).click()
   await page.locator('#inv_done').fill('01/12/2026')
   await page.locator('#inv_done').press('Tab')
+  await expect(page.getByRole('button', { name: 'Document signé (PDF) Choisir un fichier PDF' })).toBeVisible()
   await page.getByTestId('file-inventory').setInputFiles({ ...pdf, name: 'edl-entree.pdf' })
   await page.getByTestId('save-inventory').click()
   await expect(page.getByTestId('inventories')).toContainText('01/12/2026')

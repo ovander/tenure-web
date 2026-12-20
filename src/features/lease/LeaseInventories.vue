@@ -112,7 +112,7 @@ async function save(): Promise<void> {
       </div>
       <template v-if="!capturing">
         <FormField id="inv_done" :help="t('help.inventory.doneOn')" :label="t('inventory.doneOn')"><DayInput id="inv_done" v-model="doneOn" /></FormField>
-        <FormField id="inv_file" :help="t('help.inventory.file')" :label="t('inventory.file')"><FilePicker id="inventory" v-model="file" accept="application/pdf" /></FormField>
+        <FormField id="inventory" :help="t('help.inventory.file')" :label="t('inventory.file')"><FilePicker id="inventory" v-model="file" accept="application/pdf" /></FormField>
       </template>
       <Button v-if="capturing" :label="t('inventory.create')" icon="pi pi-pencil" :loading="busy" data-test="create-capture" @click="save" />
       <Button v-else :label="t('common.save')" :disabled="!file || !doneOn" :loading="busy" data-test="save-inventory" @click="save" />
