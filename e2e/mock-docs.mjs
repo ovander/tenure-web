@@ -29,6 +29,9 @@ export function docRoutes(ctx) {
   return function route(req, res, path, entry) {
     const b = entry.body
     const q = new URL(req.url, 'http://x').searchParams
+    // tenure refuses a portfolio route to a user without a profile (auth/no-scope).
+    if (path === '/templates' && req.method === 'GET' && !state.owner && !state.extraScopes?.length)
+      return json(res, 403, { type: 'auth/no-scope', status: 403, title: 'Aucun portefeuille n’est associé à votre compte.' })
     if (path === '/templates' && req.method === 'GET')
       return json(res, 200, state.role === 'accountant' ? state.templates.filter((x) => financial.has(x.class)) : state.templates)
     if (path === '/documents' && req.method === 'GET' && !q.get('lease_id')) {

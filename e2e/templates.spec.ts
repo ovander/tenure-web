@@ -48,3 +48,10 @@ test('an accountant reads the financial templates, with no edit control', async 
   await expect(page.getByTestId('template-name')).toHaveText('Appel de loyer')
   await expect(page.locator('[data-test="templates"] button')).toHaveCount(0)
 })
+
+test('S14 without a profile says why, not that the server is down (#176)', async ({ page }) => {
+  await mock(page, { owner: null })
+  await page.goto('/settings/templates')
+  await expect(page.getByText('Aucun portefeuille n’est associé à votre compte.')).toBeVisible()
+  await expect(page.getByText('Le serveur ne répond pas')).toHaveCount(0)
+})
