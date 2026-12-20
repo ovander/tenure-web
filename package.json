@@ -1,6 +1,6 @@
 {
   "name": "tenure-web",
-  "version": "0.40.14",
+  "version": "0.40.15",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
