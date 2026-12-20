@@ -83,6 +83,8 @@ test('a listing: its mentions named, filled, issued into its AN, exported', asyn
   await page.getByTestId('l-body').fill('Proche du métro.')
   await page.locator('#l_available').fill('01/01/2099')
   await page.locator('#l_available').press('Tab')
+  // The charges mode is named by its field label (#180).
+  await expect(page.getByRole('combobox', { name: 'Mode des charges', exact: true })).toBeVisible()
   await page.locator('#l_rent').fill('700')
   await page.locator('#l_rent').press('Tab')
   await expect(page.getByTestId('l-dirty')).toBeVisible()
