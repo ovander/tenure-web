@@ -60,6 +60,8 @@ test('a file: an applicant, the ratio on the listing, documents by category, the
 
   const person = file.locator('[data-test^="c-person-"]').first()
   const pid = ((await person.getAttribute('data-test')) ?? '').replace('c-person-', '')
+  // Each person's category list names the person it uploads for (#180).
+  await expect(page.getByRole('combobox', { name: 'Catégorie de pièce de Test Exemple' })).toBeVisible()
   await choose(page, `[data-test="c-cat-${pid}"]`, 'Pièce d’identité (test)')
   await page.locator(`#doc-${pid}`).setInputFiles({ name: 'id.pdf', mimeType: 'application/pdf', buffer: pdf })
   await page.getByTestId(`c-send-${pid}`).click()

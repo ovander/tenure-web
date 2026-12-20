@@ -2237,6 +2237,7 @@
   "candidate.guarantorIncomeMissing": "a guarantor’s income not entered",
   "candidate.view": "Download",
   "candidate.category": "Document category",
+  "candidate.categoryOf": "Document category for {name}",
   "candidate.file": "File",
   "candidate.filed": "Document filed",
   "candidate.missing": "Missing: {list}",

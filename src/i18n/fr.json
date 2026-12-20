@@ -2237,6 +2237,7 @@
   "candidate.guarantorIncomeMissing": "revenus d’un garant non saisis",
   "candidate.view": "Télécharger",
   "candidate.category": "Catégorie de pièce",
+  "candidate.categoryOf": "Catégorie de pièce de {name}",
   "candidate.file": "Déposer",
   "candidate.filed": "Pièce déposée",
   "candidate.missing": "Manque : {list}",
