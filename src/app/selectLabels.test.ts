@@ -8,7 +8,7 @@ const sources = import.meta.glob('/src/**/*.vue', { query: '?raw', import: 'defa
 
 function unnamedSelects(file: string, src: string): string[] {
   const bad: string[] = []
-  for (const m of src.matchAll(/<Select\b([\s\S]*?)\/?>/g)) {
+  for (const m of src.matchAll(/<Select\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g)) {
     const attrs = m[1] ?? ''
     if (/\baria-label(ledby)?=/.test(attrs) || /:aria-label(ledby)?=/.test(attrs)) continue
     const line = src.slice(0, m.index).split('\n').length
@@ -34,6 +34,8 @@ describe('Select labels', () => {
     expect(unnamedSelects('a.vue', '<FormField id="x" label="X"><Select input-id="x" /></FormField>')).toEqual([])
     expect(unnamedSelects('a.vue', '<Select :aria-label="t(\'k\')" />')).toEqual([])
     expect(unnamedSelects('a.vue', '<Select v-model="v" />')).toEqual(['a.vue:1 has no input-id'])
+    // A '>' inside an attribute value does not end the tag (Graphify, #185).
+    expect(unnamedSelects('a.vue', '<FormField id="x" label="X"><Select @change="(v) => go(v)" input-id="x" /></FormField>')).toEqual([])
   })
   it('names every Select of the app', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(50)
