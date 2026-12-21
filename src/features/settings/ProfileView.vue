@@ -118,7 +118,7 @@ async function save(): Promise<void> {
     </div>
     <div class="flex flex-col gap-1">
       <span class="flex items-center gap-1">
-        <label for="language" class="text-sm font-medium">{{ t('profile.language') }}</label>
+        <label id="language-label" for="language" class="text-sm font-medium">{{ t('profile.language') }}</label>
         <HelpTip id="language" :text="t('help.profile.language')" />
       </span>
       <Select v-model="form.language" input-id="language" :options="languages" option-label="label" option-value="value" class="w-60" />

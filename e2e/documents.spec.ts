@@ -79,6 +79,8 @@ test('S13: filter and search the archive, download, export a year after step-up,
   // Export: step-up first, then the archive is prepared and its link offered.
   await page.goto('/documents')
   await page.getByTestId('export').click()
+  // The per-asset Select is named after its choice (ANO-11, #184).
+  await expect(page.getByRole('combobox', { name: 'Un bien, tout son historique' })).toBeVisible()
   await page.getByTestId('confirm').click()
   await expect(page.getByTestId('step-up')).toBeVisible()
   await page.getByTestId('step-up').getByRole('button', { name: 'Annuler' }).click()

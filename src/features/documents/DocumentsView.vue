@@ -238,8 +238,8 @@ async function cancel(): Promise<void> {
         </div>
         <div class="flex items-center gap-2">
           <RadioButton v-model="exportBy" input-id="ex_asset" value="asset" />
-          <label for="ex_asset" class="text-sm">{{ t('docs.exportAsset') }}</label>
-          <Select v-model="exportAsset" input-id="ex_asset_value" :options="assetOptions.slice(1)" option-label="label" option-value="value" :disabled="exportBy !== 'asset'" class="w-56" />
+          <label id="ex_asset-label" for="ex_asset" class="text-sm">{{ t('docs.exportAsset') }}</label>
+          <Select v-model="exportAsset" input-id="ex_asset_value" aria-labelledby="ex_asset-label" :options="assetOptions.slice(1)" option-label="label" option-value="value" :disabled="exportBy !== 'asset'" class="w-56" />
         </div>
         <Message v-if="exportState?.state === 'pending'" severity="info" :closable="false" data-test="export-pending">{{ t('docs.exportPending') }}</Message>
         <div v-else-if="exportState?.state === 'ready'" class="space-y-2" data-test="export-ready">

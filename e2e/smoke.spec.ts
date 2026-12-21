@@ -96,6 +96,8 @@ test('a page needing a portfolio leads a user without a profile to the invitatio
   await expect(page).toHaveURL(/\/$/)
   await page.goto('/settings/profile')
   await expect(page.locator('#legal_name')).toBeVisible()
+  // The language Select is named after its label, not its value (ANO-11, #184).
+  await expect(page.getByRole('combobox', { name: 'Langue des e-mails et de l’interface' })).toBeVisible()
 })
 
 test('several scopes show the switcher', async ({ page }) => {
