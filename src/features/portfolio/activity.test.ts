@@ -40,6 +40,13 @@ describe('changedLabels', () => {
     for (const v of trailViews) expect(schemas[v], v).toBeDefined()
     expect(fields.length).toBeGreaterThan(100)
   })
+  // Two fields never share a label, or one change would read as the other (Graphify, #185).
+  it.each(['fr', 'en'] as const)('gives each field its own label in %s', (l) => {
+    setLanguage(l)
+    const labels = fields.map((f) => changedLabels({ [f]: 1 }, { [f]: 2 })[0])
+    expect(labels.filter((x, i) => labels.indexOf(x) !== i)).toEqual([])
+    expect(changedLabels({ energy_cost_year: 1, energy_cost_year_from: 1 }, { energy_cost_year: 2, energy_cost_year_from: 2 })).toHaveLength(2)
+  })
   it.each(fields)('labels the field %s', (f) => {
     for (const l of ['fr', 'en'] as const) {
       setLanguage(l)

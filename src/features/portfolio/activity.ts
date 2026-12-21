@@ -15,9 +15,9 @@ export function changedFields(before: unknown, after: unknown): string[] {
 // changedLabels names the changed fields in the reader's language (ANO-10); a
 // field without a label shows its key, so a new one is visible in acceptance.
 export function changedLabels(before: unknown, after: unknown): string[] {
-  return [...new Set(changedFields(before, after).map((k) => {
+  return changedFields(before, after).map((k) => {
     const key = `field.${k}` as Key
     const text = t(key)
     return text === key ? k : text
-  }))]
+  })
 }
