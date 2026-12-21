@@ -110,7 +110,9 @@ test('an owner creates an apartment, edits it after a concurrent change, adds a 
   await page.getByTestId('tab-activity').click()
   await expect(page).toHaveURL(new RegExp(`/assets/${id}/activity$`))
   await expect(page.getByTestId('activity')).toContainText('Bien modifié')
-  await expect(page.getByTestId('activity')).toContainText('lot')
+  // The changed field is named by its label, not its key (ANO-10, #184).
+  await expect(page.getByTestId('activity').getByRole('row').filter({ hasText: 'Bien modifié' })).toContainText(/\bLot\b/)
+  await expect(page.getByTestId('activity')).not.toContainText(/\b[a-z]+_[a-z_]+\b/)
   await expect(page.getByTestId('activity')).toContainText('Bien créé')
   await page.getByTestId('tab-leases').click()
   await expect(page.getByTestId('asset-leases')).toContainText('Aucun bail')
