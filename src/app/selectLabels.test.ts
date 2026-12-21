@@ -20,6 +20,11 @@ function unnamedSelects(file: string, src: string): string[] {
       continue
     }
     const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    // An id names one control: a second one would borrow the first one's label.
+    if (src.split(`input-id="${id}"`).length > 2) {
+      bad.push(`${file}:${line} ${id} is not unique`)
+      continue
+    }
     const inFormField = new RegExp(`<FormField\\b[^>]*:?\\bid="${esc}"`).test(src)
     const labelled = fixed && new RegExp(`\\bid="${esc}-label"`).test(src)
     if (!inFormField && !labelled) bad.push(`${file}:${line} ${id}`)
@@ -35,6 +40,8 @@ describe('Select labels', () => {
     expect(unnamedSelects('a.vue', '<Select :aria-label="t(\'k\')" />')).toEqual([])
     expect(unnamedSelects('a.vue', '<Select v-model="v" />')).toEqual(['a.vue:1 has no input-id'])
     // A '>' inside an attribute value does not end the tag (Graphify, #185).
+    // A FormField elsewhere in the file does not name a Select of the same id: two are refused (Graphify, #185).
+    expect(unnamedSelects('a.vue', '<FormField id="x" label="X"><Select input-id="x" /></FormField>\n<Select input-id="x" />')).toEqual(['a.vue:1 x is not unique', 'a.vue:2 x is not unique'])
     expect(unnamedSelects('a.vue', '<FormField id="x" label="X"><Select @change="(v) => go(v)" input-id="x" /></FormField>')).toEqual([])
   })
   it('names every Select of the app', () => {
