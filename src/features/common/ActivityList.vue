@@ -12,7 +12,7 @@ import type { AuditEvent } from '@/features/portfolio/store'
 import { useSession } from '@/stores/session'
 import { t, type Key } from '@/i18n'
 import { timestamp } from '@/i18n/format'
-import { changedFields } from '@/features/portfolio/activity'
+import { changedLabels } from '@/features/portfolio/activity'
 
 const props = defineProps<{ entityType: 'asset' | 'lease'; entityId: string }>()
 const s = useSession()
@@ -59,7 +59,7 @@ function who(sub: string | undefined): string {
       <Column :header="t('activity.changes')">
         <template #body="{ data }">
           <span v-if="!data.before" class="text-slate-500">{{ t('activity.created') }}</span>
-          <span v-else class="text-sm">{{ changedFields(data.before, data.after).join(', ') }}</span>
+          <span v-else class="text-sm">{{ changedLabels(data.before, data.after).join(', ') }}</span>
         </template>
       </Column>
     </DataTable>
