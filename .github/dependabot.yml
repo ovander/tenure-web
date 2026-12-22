@@ -8,6 +8,10 @@ updates:
       # The app runs on Node 22 (.nvmrc): its types follow that major.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # PrimeVue stays on its latest 4 release, out of PrimeVue 5's
+      # commercial constraints (owner decision).
+      - dependency-name: "primevue"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
