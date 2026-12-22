@@ -24,6 +24,12 @@ describe('i18n', () => {
     'recovery', 'regularisation', 'renewal', 'rent_call', 'restitution', 'revision_notice', 'surety', 'tax_summary'])('names the template %s', (c) => {
     for (const l of ['fr', 'en'] as const) expect((dictionariesForTest[l] as Record<string, string>)[`template.name.${c}`], `${l}.${c}`).toBeTruthy()
   })
+  // Every job of tenure-api's scheduler (RENT-BE-001 §5) has its name in the
+  // home page's last runs, never its raw key (ANO-13, #186).
+  it.each(['archive.retention', 'archive.verify', 'audit.head', 'audit.verify', 'billing.monthly', 'billing.receipts', 'billing.reminders',
+    'candidates.purge', 'charges.reconcile', 'irl.cache', 'irl.fetch', 'tax.annual'])('names the job %s', (j) => {
+    for (const l of ['fr', 'en'] as const) expect((dictionariesForTest[l] as Record<string, string>)[`job.${j}`], `${l}.${j}`).toBeTruthy()
+  })
   // Every action tenure-api records in an owner's audit trail has a label in
   // the activity list, never its raw key (ANO-09, #182). Lifted from the API's
   // audit.Record calls, the composed ones expanded (lease.*, billing.<kind>.issue,
