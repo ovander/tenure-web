@@ -8,6 +8,15 @@ updates:
       # The app runs on Node 22 (.nvmrc): its types follow that major.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # PrimeVue stays on its latest 4 release, out of PrimeVue 5's
+      # commercial constraints (owner decision).
+      - dependency-name: "primevue"
+        update-types: ["version-update:semver-major"]
+      # Every 4.5 release reopens a Select after an option is chosen, and its
+      # panel then covers the next field (e2e completions and listing specs):
+      # 4.4.1 stays until a 4.x release passes the e2e (owner decision).
+      - dependency-name: "primevue"
+        versions: [">= 4.5.0, < 4.6.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
