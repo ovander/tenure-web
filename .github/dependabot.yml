@@ -12,6 +12,11 @@ updates:
       # commercial constraints (owner decision).
       - dependency-name: "primevue"
         update-types: ["version-update:semver-major"]
+      # Every 4.5 release reopens a Select after an option is chosen, and its
+      # panel then covers the next field (e2e completions and listing specs):
+      # 4.4.1 stays until a 4.x release passes the e2e (owner decision).
+      - dependency-name: "primevue"
+        versions: [">= 4.5.0, < 4.6.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
