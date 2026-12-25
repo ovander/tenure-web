@@ -180,7 +180,18 @@ async function api(req, res, path) {
     }
     return json(res, 200, rows)
   }
-  if (path.startsWith('/jobs/runs')) return json(res, 200, { items: state.runs, total: state.runs.length, page: 1, size: 10 })
+  if (path.startsWith('/jobs/runs')) {
+    // As the API: state.runs latest first, a page of size; latest=job keeps
+    // the latest run of each job, dry runs left out (tenure-api #421).
+    const sp = new URL(req.url, 'http://x').searchParams
+    const size = Number(sp.get('size') ?? 10)
+    let items = state.runs
+    if (sp.get('latest') === 'job') {
+      const seen = new Set()
+      items = items.filter((r) => !r.dry_run && !seen.has(r.job) && seen.add(r.job))
+    }
+    return json(res, 200, { items: items.slice(0, size), total: items.length, page: 1, size })
+  }
   if (listingMock(req, res, path, entry)) return
   if (candidateMock(req, res, path, entry)) return
   if (assets(req, res, path, entry)) return

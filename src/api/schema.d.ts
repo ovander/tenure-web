@@ -10281,6 +10281,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description job: the latest run of each job, dry runs left out (#421) */
+                    latest?: "job";
                     /** @description page, from 1 */
                     page?: number;
                     /** @description page size, 1 to 100 */
@@ -21410,6 +21412,11 @@ export interface components {
              */
             collective_building?: boolean;
             controlled_zone?: boolean;
+            /**
+             * @description DPEClass is read-only: the class of the asset's DPE diagnostic, none
+             *     without one or for a DPE declared not required (#381). A class sent
+             *     is ignored, so that older clients still sending it keep working.
+             */
             dpe_class?: string;
             furnished?: boolean;
             /** @enum {unknown} */
@@ -21447,6 +21454,11 @@ export interface components {
             collective_building?: boolean;
             controlled_zone?: boolean;
             created_at?: string;
+            /**
+             * @description DPEClass is read-only: the class of the asset's DPE diagnostic, none
+             *     without one or for a DPE declared not required (#381). A class sent
+             *     is ignored, so that older clients still sending it keep working.
+             */
             dpe_class?: string;
             furnished?: boolean;
             id?: string;
@@ -21528,7 +21540,7 @@ export interface components {
         "portfolio.DiagnosticUpdate": {
             /**
              * @description ClearEnergyCost erases the DPE's estimate of annual energy costs (low,
-             *     high, year of the prices).
+             *     high, the year of the prices and its first year).
              */
             clear_energy_cost?: boolean;
             /** @description ClearGESClass erases the DPE's GES class. */

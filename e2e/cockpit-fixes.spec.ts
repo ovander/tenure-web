@@ -207,3 +207,17 @@ test('a reload that fails after a diagnostic is saved says so above the steps la
   await expect(page.getByTestId('next-step-failed')).toBeVisible()
   await expect(page.getByTestId('next-step')).toBeVisible()
 })
+
+// The last runs list the latest run of each job: eleven hourly receipts do
+// not push the night's failed candidate purge out of the home page (#193).
+test('the last runs keep a daily job behind hourly ones', async ({ page }) => {
+  const hourly = Array.from({ length: 11 }, (_, i) => ({ id: `h${i}`, job: 'billing.receipts', period: `2026-12-22-${String(21 - i).padStart(2, '0')}`,
+    status: 'succeeded', started_at: `2026-12-22T${String(20 - i).padStart(2, '0')}:00:00Z`, finished_at: `2026-12-22T${String(20 - i).padStart(2, '0')}:00:05Z` }))
+  await mock(page, { runs: [...hourly, { id: 'p1', job: 'candidates.purge', period: '2026-12-22', status: 'failed', started_at: '2026-12-22T02:30:00Z', finished_at: '2026-12-22T02:30:04Z' }] })
+  await page.goto('/')
+  const runs = page.getByTestId('runs')
+  await expect(runs).toContainText('Purge des dossiers de candidats')
+  await expect(runs.getByText('Quittances')).toHaveCount(1)
+  const asked = ((await (await page.request.get('/__mock/requests')).json()) as { path: string; query?: string }[]).find((r) => r.path === '/jobs/runs')
+  expect(new URLSearchParams(asked?.query).get('latest')).toBe('job')
+})
