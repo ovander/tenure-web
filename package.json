@@ -34,7 +34,7 @@
     "@vitejs/plugin-vue": "6.0.10",
     "@vue/test-utils": "2.5.1",
     "eslint": "10.14.0",
-    "eslint-plugin-vue": "10.12.0",
+    "eslint-plugin-vue": "10.14.0",
     "jsdom": "31.3.0",
     "openapi-typescript": "7.13.0",
     "swagger2openapi": "7.0.8",
