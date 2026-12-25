@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // S01 Home, the month cockpit (RENT-FE-001 §4b and §4c; tenure-api Q-139,
 // Q-140; Q-W46): « Bien démarrer » for an owner still setting up, the month's
-// five steps, the anomalies by severity, then the next dates and the last job
-// runs. The API applies every rule; nothing here computes one or writes.
+// five steps, the anomalies by severity, then the next dates and the latest run
+// of each job (tenure-api #421). The API applies every rule; nothing here computes one or writes.
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
@@ -108,7 +108,7 @@ onMounted(async () => {
     loadMonth(),
     s.role === 'owner' ? getSetup().then((v) => (setup.value = v)).catch(() => undefined) : Promise.resolve(),
     getCalendar().then((v) => (cal.value = v.items ?? [])).catch(() => (cal.value = null)),
-    api.get<Page<JobRun>>('/jobs/runs', { query: { page: 1, size: 10 } }).then((r) => (runs.value = r.data.items)).catch(() => {
+    api.get<Page<JobRun>>('/jobs/runs', { query: { latest: 'job', page: 1, size: 20 } }).then((r) => (runs.value = r.data.items)).catch(() => {
       failed.value = true
       runs.value = []
     }),
